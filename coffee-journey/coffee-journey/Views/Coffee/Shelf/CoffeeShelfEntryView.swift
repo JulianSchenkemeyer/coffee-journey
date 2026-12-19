@@ -57,13 +57,13 @@ struct CoffeeShelfEntryView: View {
                 
                 Spacer()
                 
-                VStack(spacing: 4) {
-                    Text(Measurement(value: coffee.amountLeft, unit: UnitMass.grams),
-                         format: .measurement(width: .abbreviated, usage: .asProvided)
-                    )
-                        .foregroundStyle(.primary)
-                    
-                    Text("Brews: \(coffee.totalBrews)")
+                VStack(alignment: .trailing, spacing: 4) {
+                    supply
+
+                    // In-stock coffees show the forecast instead; the total is only a summary for used-up ones.
+                    if coffee.amountLeft == 0 {
+                        Text("Brews: \(coffee.totalBrews)")
+                    }
                 }
             }
             .font(.caption)
@@ -71,6 +71,34 @@ struct CoffeeShelfEntryView: View {
         }
     }
     
+    // Brews left take priority over grams; without a brew history there is no forecast yet.
+    @ViewBuilder
+    private var supply: some View {
+        let forecast = SupplyForecast(brews: coffee.brews, amountLeft: coffee.amountLeft)
+        let level = SupplyLevel(brews: coffee.brews, amountLeft: coffee.amountLeft, lastRefill: coffee.lastRefill)
+        let isLow = (level?.fraction ?? 1) < CoffeeConstants.Amount.lowLevelFraction
+        let grams = Text(Measurement(value: coffee.amountLeft, unit: UnitMass.grams),
+                         format: .measurement(width: .abbreviated, usage: .asProvided))
+
+        if forecast == nil {
+            grams.foregroundStyle(.primary)
+        } else {
+            grams
+        }
+
+        if let level {
+            ProgressView(value: level.fraction)
+                .tint(isLow ? .semanticWarning : roast.color)
+                .frame(width: 80)
+        }
+
+        if let forecast {
+            Text("~^[\(forecast.brewsLeft) brew](inflect: true)")
+                .fontWeight(.semibold)
+                .foregroundStyle(isLow ? Color.semanticWarning : .primary)
+        }
+    }
+
     private func roast​Freshness​Color(for date: Date) -> Color {
         let days = Calendar.current.dateComponents([.day], from: date, to: .now).day ?? 0
         switch days {

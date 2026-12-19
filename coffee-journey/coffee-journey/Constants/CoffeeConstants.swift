@@ -11,6 +11,8 @@ enum CoffeeConstants {
         static let step: Double = 5.0
         static let defaultValue: Double = 250.0
         static let lowThreshold: Double = 50.0
+        /// Share of the amount at the last refill below which a coffee counts as running low.
+        static let lowLevelFraction: Double = 0.2
     }
 
     enum Rating {
