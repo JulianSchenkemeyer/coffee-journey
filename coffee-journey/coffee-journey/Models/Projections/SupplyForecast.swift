@@ -6,27 +6,24 @@
 import Foundation
 
 
-// Recent consumption rate and how long the remaining beans last at that rate.
+// Typical dose of the latest brews and how many more brews the remaining beans allow at that dose.
 struct SupplyForecast {
-    static let window: TimeInterval = 14 * 24 * 60 * 60
-    static let minimumBrews = 3
+    static let sampleSize = 5
 
-    let gramsPerDay: Double
-    let daysLeft: Double
+    let gramsPerBrew: Double
+    let brewsLeft: Int
 
-    init?(brews: [Brew], amountLeft: Double, now: Date = .now) {
+    init?(brews: [Brew], amountLeft: Double) {
         guard amountLeft > 0 else { return nil }
 
-        let recent = brews.filter { $0.date > now.addingTimeInterval(-Self.window) && $0.date <= now }
-        guard recent.count >= Self.minimumBrews,
-              let firstBrew = brews.map(\.date).min() else { return nil }
+        let recent = brews.sorted { $0.date > $1.date }.prefix(Self.sampleSize)
+        guard !recent.isEmpty else { return nil }
 
-        // Divide by the days actually covered, so a coffee first brewed 3 days ago isn't averaged over 14.
-        let coveredDays = Swift.max(Swift.min(now.timeIntervalSince(firstBrew), Self.window) / (24 * 60 * 60), 1)
-        let gramsPerDay = recent.map(\.amountCoffee).reduce(0, +) / coveredDays
-        guard gramsPerDay > 0 else { return nil }
+        let gramsPerBrew = recent.map(\.amountCoffee).reduce(0, +) / Double(recent.count)
+        guard gramsPerBrew > 0 else { return nil }
 
-        self.gramsPerDay = gramsPerDay
-        self.daysLeft = amountLeft / gramsPerDay
+        self.gramsPerBrew = gramsPerBrew
+        // Rounded down: a partial dose isn't a brew.
+        self.brewsLeft = Int(amountLeft / gramsPerBrew)
     }
 }

@@ -23,41 +23,48 @@ struct SupplyForecastTests {
         return brew
     }
 
-    @Test func averagesRecentBrewsOverTheWindow() throws {
-        // 14 brews of 18 g, one per day over the last two weeks, with older history before them.
-        let brews = (0..<14).map { makeBrew(daysAgo: Double($0)) } + [makeBrew(daysAgo: 30)]
+    @Test func countsBrewsLeftAtTheAverageDose() throws {
+        let brews = [makeBrew(daysAgo: 3, amount: 18), makeBrew(daysAgo: 2, amount: 20), makeBrew(daysAgo: 1, amount: 19)]
 
-        let forecast = try #require(SupplyForecast(brews: brews, amountLeft: 180, now: now))
+        let forecast = try #require(SupplyForecast(brews: brews, amountLeft: 190))
 
-        #expect(forecast.gramsPerDay == 18)
-        #expect(forecast.daysLeft == 10)
+        #expect(forecast.gramsPerBrew == 19)
+        #expect(forecast.brewsLeft == 10)
     }
 
-    @Test func averagesOverCoveredDaysForANewCoffee() throws {
-        let brews = [makeBrew(daysAgo: 3), makeBrew(daysAgo: 2), makeBrew(daysAgo: 1)]
+    @Test func roundsPartialBrewsDown() throws {
+        let brews = [makeBrew(daysAgo: 1, amount: 19)]
 
-        let forecast = try #require(SupplyForecast(brews: brews, amountLeft: 90, now: now))
+        let forecast = try #require(SupplyForecast(brews: brews, amountLeft: 273.1))
 
-        #expect(forecast.gramsPerDay == 18)
-        #expect(forecast.daysLeft == 5)
+        #expect(forecast.brewsLeft == 14)
     }
 
-    @Test func returnsNilWithTooFewBrews() {
-        let brews = [makeBrew(daysAgo: 1), makeBrew(daysAgo: 2)]
+    @Test func usesOnlyTheLatestBrews() throws {
+        // Older brews at a different dose shouldn't affect the average.
+        let brews = (1...5).map { makeBrew(daysAgo: Double($0), amount: 20) } + (30..<40).map { makeBrew(daysAgo: Double($0), amount: 10) }
 
-        #expect(SupplyForecast(brews: brews, amountLeft: 200, now: now) == nil)
+        let forecast = try #require(SupplyForecast(brews: brews, amountLeft: 100))
+
+        #expect(forecast.gramsPerBrew == 20)
+        #expect(forecast.brewsLeft == 5)
     }
 
-    @Test func ignoresBrewsOutsideTheWindow() {
-        // Plenty of brews, but only two of them in the last 14 days.
-        let brews = [makeBrew(daysAgo: 1), makeBrew(daysAgo: 5)] + (20..<30).map { makeBrew(daysAgo: Double($0)) }
+    @Test func ignoresHowOftenYouBrew() throws {
+        let brews = [makeBrew(daysAgo: 1), makeBrew(daysAgo: 7), makeBrew(daysAgo: 13)]
 
-        #expect(SupplyForecast(brews: brews, amountLeft: 200, now: now) == nil)
+        let forecast = try #require(SupplyForecast(brews: brews, amountLeft: 180))
+
+        #expect(forecast.brewsLeft == 10)
+    }
+
+    @Test func returnsNilWithoutBrews() {
+        #expect(SupplyForecast(brews: [], amountLeft: 200) == nil)
     }
 
     @Test func returnsNilForAnEmptyCoffee() {
         let brews = (0..<5).map { makeBrew(daysAgo: Double($0)) }
 
-        #expect(SupplyForecast(brews: brews, amountLeft: 0, now: now) == nil)
+        #expect(SupplyForecast(brews: brews, amountLeft: 0) == nil)
     }
 }

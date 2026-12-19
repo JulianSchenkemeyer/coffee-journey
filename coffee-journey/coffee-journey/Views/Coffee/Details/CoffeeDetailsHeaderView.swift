@@ -29,8 +29,7 @@ struct CoffeeDetailsHeaderView: View {
                 .fontWeight(.semibold)
 
             if let forecast {
-                let daysLeft = Swift.max(Int(forecast.daysLeft.rounded()), 1)
-                Text("≈ ^[\(daysLeft) day](inflect: true) left · \(forecast.gramsPerDay, format: .number.precision(.fractionLength(0)))\u{00A0}g/day")
+                Text("≈ ^[\(forecast.brewsLeft) brew](inflect: true) left · \(forecast.gramsPerBrew, format: .number.precision(.fractionLength(0...1)))\u{00A0}g/brew")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -123,8 +122,7 @@ struct CoffeeDetailsHeaderView: View {
     @Previewable @Query var coffees: [Coffee]
     let coffee = coffees.max { $0.brews.count < $1.brews.count }
 
-    // Sample brews are months old, so forecast as of the latest one.
-    if let coffee, let latest = coffee.brews.map(\.date).max() {
+    if let coffee {
         CoffeeDetailsHeaderView(
             amount: "250",
             amountLeft: "120",
@@ -132,7 +130,7 @@ struct CoffeeDetailsHeaderView: View {
             lastRefill: .oneWeekAgo,
             totalBrews: coffee.brews.count,
             rating: 4,
-            forecast: SupplyForecast(brews: coffee.brews, amountLeft: 120, now: latest)
+            forecast: SupplyForecast(brews: coffee.brews, amountLeft: 120)
         )
     }
 }
