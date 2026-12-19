@@ -21,7 +21,13 @@ struct DialingInChartView: View {
     @State private var scrollPosition: Double
     // Both rows get the same label width, so their plot areas line up on the shared x axis.
     @ScaledMetric(relativeTo: .caption2) private var yLabelWidth = 56
+    @ScaledMetric(relativeTo: .caption) private var legendMarkerHeight = 11
+    // Room for the axis labels, added to a fixed plot height so large text doesn't squeeze the plot.
+    @ScaledMetric(relativeTo: .caption2) private var axisTextHeight = 50
 
+    // Starts at the latest brews. Give the view a new identity when the brew count changes
+    // (`.id(brews.count)`): a row that first appears in the same update as a scroll change
+    // keeps the old position, so resetting `scrollPosition` in place leaves the rows misaligned.
     init(progress: DialingInProgress) {
         self.progress = progress
         _scrollPosition = State(initialValue: Self.latestWindowStart(brewCount: progress.points.count))
@@ -49,21 +55,27 @@ struct DialingInChartView: View {
                 }
             }
 
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 16) {
                 header
 
                 row(tasteEntries, title: "Taste", labels: [1: "Sour", 3: "Balanced", 5: "Bitter"],
-                    showsXAxis: clarityEntries.isEmpty, height: 180)
+                    showsXAxis: clarityEntries.isEmpty, height: 130 + axisTextHeight)
 
                 if !clarityEntries.isEmpty {
+                    // Keeps the taste labels (Sour at the bottom) from reading as part of the clarity row.
+                    Divider()
+
                     row(clarityEntries, title: "Clarity", labels: [1: "Flat", 3: "Clean", 5: "Harsh"],
-                        showsXAxis: true, height: 130)
-                        // The taste points already read out each brew's clarity.
-                        .accessibilityHidden(true)
+                        showsXAxis: true, height: 80 + axisTextHeight)
                 }
             }
-            .onChange(of: progress.points.count) { _, count in
-                scrollPosition = Self.latestWindowStart(brewCount: count)
+            // A scrolling chart exposes only a few of its marks, so VoiceOver gets one line per brew instead.
+            .accessibilityRepresentation {
+                VStack {
+                    ForEach(progress.points) { point in
+                        Text("\(accessibilityLabel(for: point)): \(summary(of: point))")
+                    }
+                }
             }
         }
     }
@@ -79,10 +91,20 @@ struct DialingInChartView: View {
                         .labelStyle(LegendLabelStyle(color: .blue))
                     Label("Bad", systemImage: "circle")
                         .labelStyle(LegendLabelStyle(color: .red))
-                    Label("Refill", systemImage: "line.diagonal")
+                    if !progress.refillMarkers.isEmpty {
+                        Label {
+                            Text("Refill")
+                        } icon: {
+                            Path { path in
+                                path.move(to: CGPoint(x: 0.5, y: 0))
+                                path.addLine(to: CGPoint(x: 0.5, y: legendMarkerHeight))
+                            }
+                            .stroke(style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
+                            .frame(width: 1, height: legendMarkerHeight)
+                        }
                         .labelStyle(LegendLabelStyle(color: .secondary))
+                    }
                 }
-                .accessibilityHidden(true)
             }
         }
         .font(.caption)
@@ -95,8 +117,7 @@ struct DialingInChartView: View {
 
         return VStack(alignment: .leading, spacing: 4) {
             Text(title)
-                .font(.caption.bold())
-                .foregroundStyle(.secondary)
+                .font(.subheadline.weight(.semibold))
 
             Chart {
                 RectangleMark(
@@ -106,20 +127,17 @@ struct DialingInChartView: View {
                     yEnd: .value(title, 3.5)
                 )
                 .foregroundStyle(Color.accentColor.opacity(0.12))
-                .accessibilityHidden(true)
 
                 // Between the last brew of the old bag and the first of the new one.
                 ForEach(progress.refillMarkers, id: \.self) { number in
                     RuleMark(x: .value("Brew", Double(number) - 0.5))
                         .foregroundStyle(Color.secondary)
                         .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                        .accessibilityHidden(true)
                 }
 
                 if let selectedPoint {
                     RuleMark(x: .value("Brew", Double(selectedPoint.number)))
                         .foregroundStyle(.tertiary)
-                        .accessibilityHidden(true)
                 }
 
                 ForEach(entries) { entry in
@@ -131,7 +149,6 @@ struct DialingInChartView: View {
                     .foregroundStyle(Color.gray.opacity(0.3))
                     .lineStyle(StrokeStyle(lineWidth: 4, lineCap: .round))
                     .interpolationMethod(.catmullRom)
-                    .accessibilityHidden(true)
 
                     LineMark(
                         x: .value("Brew", Double(entry.point.number)),
@@ -140,7 +157,6 @@ struct DialingInChartView: View {
                     )
                     .foregroundStyle(Color.gray.opacity(0.6))
                     .lineStyle(StrokeStyle(lineWidth: 1))
-                    .accessibilityHidden(true)
 
                     PointMark(
                         x: .value("Brew", Double(entry.point.number)),
@@ -152,8 +168,6 @@ struct DialingInChartView: View {
                     .symbol(entry.point.rating == .thumbsUp
                             ? AnyChartSymbolShape(.circle)
                             : AnyChartSymbolShape(.circle.strokeBorder(lineWidth: 2)))
-                    .accessibilityLabel(accessibilityLabel(for: entry.point))
-                    .accessibilityValue(summary(of: entry.point))
                 }
             }
             .chartXScale(domain: 0.5...domainEnd)
@@ -184,6 +198,12 @@ struct DialingInChartView: View {
             .chartXVisibleDomain(length: Double(min(brewCount, Self.visibleBrews)))
             .chartScrollPosition(x: $scrollPosition)
             .chartXSelection(value: $selectedBrew)
+            .chartXAxisLabel(position: .bottom, alignment: .center) {
+                // Brews in order, not dates: gaps between days don't matter for dialing in.
+                if showsXAxis {
+                    Text("Brew number")
+                }
+            }
             .frame(height: height)
         }
     }
