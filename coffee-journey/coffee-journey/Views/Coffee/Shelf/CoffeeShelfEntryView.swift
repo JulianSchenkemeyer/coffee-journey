@@ -12,7 +12,22 @@ struct CoffeeShelfEntryView: View {
     
     var coffee: Coffee
     
+    private var roast: RoastCategory {
+        RoastCategory(rawValue: coffee.roastCategory) ?? .medium
+    }
+
     var body: some View {
+        HStack(spacing: 12) {
+            Capsule()
+                .fill(roast.color.gradient)
+                .frame(width: 5)
+
+            details
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var details: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(coffee.name)
                 .font(.title3)
