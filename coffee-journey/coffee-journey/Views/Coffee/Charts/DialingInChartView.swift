@@ -88,9 +88,9 @@ struct DialingInChartView: View {
             } else {
                 HStack(spacing: 12) {
                     Label("Good", systemImage: "circle.fill")
-                        .labelStyle(LegendLabelStyle(color: .blue))
+                        .labelStyle(LegendLabelStyle(color: .semanticPositive))
                     Label("Bad", systemImage: "circle")
-                        .labelStyle(LegendLabelStyle(color: .red))
+                        .labelStyle(LegendLabelStyle(color: .semanticNegative))
                     if !progress.refillMarkers.isEmpty {
                         Label {
                             Text("Refill")
@@ -162,7 +162,7 @@ struct DialingInChartView: View {
                         x: .value("Brew", Double(entry.point.number)),
                         y: .value(title, entry.value)
                     )
-                    .foregroundStyle(entry.point.rating == .thumbsUp ? Color.blue : Color.red)
+                    .foregroundStyle(entry.point.rating == .thumbsUp ? Color.semanticPositive : Color.semanticNegative)
                     .symbolSize(60)
                     // Filled vs. hollow, so the rating doesn't rely on color alone.
                     .symbol(entry.point.rating == .thumbsUp

@@ -126,8 +126,8 @@ struct BrewTasteDistributionChartView: View {
                 }
             }
             .chartForegroundStyleScale([
-                "Good": .blue.opacity(0.4),
-                "Bad": .red.opacity(0.2)
+                "Good": .semanticPositive.opacity(0.4),
+                "Bad": .semanticNegative.opacity(0.2)
             ])
             .chartXScale(domain: 0...6)
             .chartYScale(domain: {

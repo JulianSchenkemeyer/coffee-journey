@@ -59,12 +59,13 @@ struct CoffeeShelfEntryView: View {
     private func roast​Freshness​Color(for date: Date) -> Color {
         let days = Calendar.current.dateComponents([.day], from: date, to: .now).day ?? 0
         switch days {
-        case ..<8:   return .yellow.opacity(0.5)
-        case ..<35:  return .secondary
-        case ..<45: return .red.opacity(0.4) // getting older
-        case ..<60: return .red.opacity(0.5)
-        case ..<68: return .red.opacity(0.75)
-        case ..<75: return .red
+        case ..<CoffeeConstants.Freshness.peak.lowerBound: return .semanticWarning.opacity(0.5)
+        case CoffeeConstants.Freshness.peak: return .semanticPositive
+        case ..<CoffeeConstants.Freshness.fading.lowerBound: return .secondary
+        case ..<45: return .semanticNegative.opacity(0.4) // getting older
+        case ..<60: return .semanticNegative.opacity(0.5)
+        case ..<68: return .semanticNegative.opacity(0.75)
+        case ..<CoffeeConstants.Freshness.fading.upperBound: return .semanticNegative
         default: return .secondary
         }
     }

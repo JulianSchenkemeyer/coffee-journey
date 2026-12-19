@@ -17,7 +17,7 @@ struct LowCoffeeWarning: View {
             Text("You should refill your coffee supply soon")
         }
         .padding()
-        .glassEffect(.regular.tint(.yellow.opacity(0.15)), in: .rect(cornerRadius: 24))
+        .glassEffect(.regular.tint(.semanticWarning.opacity(0.15)), in: .rect(cornerRadius: 24))
     }
     
 }

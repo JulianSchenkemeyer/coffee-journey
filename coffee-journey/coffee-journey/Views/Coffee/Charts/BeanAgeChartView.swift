@@ -67,8 +67,8 @@ struct BeanAgeChartView: View {
                 }
             }
             .chartForegroundStyleScale([
-                BrewRating.thumbsUp.description: Color.blue,
-                BrewRating.thumbsDown.description: Color.red.opacity(0.7)
+                BrewRating.thumbsUp.description: Color.semanticPositive,
+                BrewRating.thumbsDown.description: Color.semanticNegative.opacity(0.7)
             ])
             .chartLegend(position: .top, alignment: .leading)
             .chartXAxisLabel("Days off roast", alignment: .center)

@@ -139,7 +139,7 @@ struct BrewDrinkModalView: View {
                         .fontWeight(.semibold)
                         .padding()
                 }
-                .tint(.red)
+                .tint(.semanticNegative)
 
                 Spacer()
 
@@ -151,6 +151,7 @@ struct BrewDrinkModalView: View {
                         .fontWeight(.semibold)
                         .padding()
                 }
+                .tint(.semanticPositive)
             }
             .buttonStyle(.glassProminent)
             .frame(maxWidth: .infinity)
