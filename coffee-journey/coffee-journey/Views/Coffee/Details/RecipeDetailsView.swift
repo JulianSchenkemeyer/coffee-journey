@@ -66,13 +66,17 @@ struct RecipeDetailsView: View {
                     }
                 }
 
+                Section("Dialing In") {
+                    DialingInChartView(progress: DialingInProgress(brews: recipe.brews, refills: coffee.refills))
+                        // A new brew restarts the chart at the latest brews, with both rows in step.
+                        .id(recipe.brews.count)
+                }
+
                 Section("Brews") {
                     if recipe.brews.isEmpty {
                         Text("No brews with this recipe yet.")
                             .foregroundStyle(.secondary)
                     } else {
-                        BrewTasteDistributionChartView(brews: recipe.brews, recipe: recipe)
-
                         ForEach(recentBrews) { brew in
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
