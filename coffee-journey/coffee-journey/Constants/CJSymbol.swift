@@ -55,4 +55,11 @@ enum CJSymbol {
         static let addMaintenance = "pencil.and.list.clipboard" //"text.pad.header.badge.plus"
         static let maintenanceInstance = "list.bullet.clipboard"
     }
+
+    enum EquipmentType {
+        static let machine = "cup.and.saucer.fill"
+        static let grinder = "dial.medium.fill"
+        static let kettle = "drop.fill"
+        static let milkFrother = "cloud.fill"
+    }
 }

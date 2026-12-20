@@ -64,12 +64,14 @@ struct EquipmentShelfView: View {
 
         return List(EquipmentType.allCases, id: \.self, selection: selection) { type in
             if let items = groupedEquipment[type] {
-                Section(type.description.capitalized) {
+                Section {
                     ForEach(items) { item in
                         RouteLink(.equipmentDetails(item)) {
                             EquipmentShelfEntryView(equipment: item)
                         }
                     }
+                } header: {
+                    Label(type.description.capitalized, systemImage: type.symbol)
                 }
             }
         }
