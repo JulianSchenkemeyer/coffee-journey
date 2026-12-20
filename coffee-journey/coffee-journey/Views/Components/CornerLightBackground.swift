@@ -62,6 +62,9 @@ extension View {
     func cornerLightBackground() -> some View {
         // The list's own grouped gray would otherwise cover the container background.
         scrollContentBackground(.hidden)
+            // Split view columns resolve the top edge to `.hard`: an opaque band with a sharp bottom line that keeps
+            // the previous tint until the content scrolls. `.soft` blurs the live content instead.
+            .scrollEdgeEffectStyle(.soft, for: .top)
             .containerBackground(for: .navigation) { CornerLightBackground() }
     }
 }
