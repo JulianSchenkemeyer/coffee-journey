@@ -14,13 +14,35 @@ struct CoffeeShelfEntryView: View {
     
     var body: some View {
         HStack(spacing: 12) {
-            Capsule()
-                .fill(coffee.roast.color.gradient)
-                .frame(width: 5)
+            if coffee.amountLeft > 0 {
+                Capsule()
+                    .fill(coffee.roast.color.gradient)
+                    .frame(width: 5)
 
-            details
+                details
+            } else {
+                // Hollow, like an empty bag.
+                Capsule()
+                    .strokeBorder(coffee.roast.color, lineWidth: 1.5)
+                    .frame(width: 5)
+
+                emptyDetails
+            }
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Used-up coffees collapse to a compact archive entry that stays tappable for their history.
+    private var emptyDetails: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(coffee.name)
+                .fontDesign(.serif)
+
+            Text("\(coffee.roaster) · ^[\(coffee.totalBrews) brew](inflect: true)")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var details: some View {
@@ -32,32 +54,16 @@ struct CoffeeShelfEntryView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(coffee.roaster)
-                    
-                    // In-stock coffees show the bean age; used-up ones keep the roast date for reference.
-                    if let latestRefill = coffee.newestRefill {
-                        if coffee.amountLeft > 0 {
-                            freshnessLabel(for: latestRefill.roastDate)
-                        } else {
-                            Text(
-                                latestRefill.roastDate,
-                                format: .dateTime
-                                    .hour(.omitted)
-                                    .minute(.omitted)
-                            )
-                        }
-                    }
 
+                    if let latestRefill = coffee.newestRefill {
+                        freshnessLabel(for: latestRefill.roastDate)
+                    }
                 }
                 
                 Spacer()
                 
                 VStack(alignment: .trailing, spacing: 4) {
                     supply
-
-                    // In-stock coffees show the forecast instead; the total is only a summary for used-up ones.
-                    if coffee.amountLeft == 0 {
-                        Text("Brews: \(coffee.totalBrews)")
-                    }
                 }
             }
             .font(.caption)
