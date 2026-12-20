@@ -18,14 +18,14 @@ struct CornerLightBackground: View {
                 RadialGradient(colors: [Color.accentColor.opacity(0.3), .clear],
                                center: .topLeading, startRadius: 0, endRadius: 520)
             }
-            .ignoresSafeArea()
     }
 }
 
 extension View {
-    /// Replaces a list's grouped gray with `CornerLightBackground`.
+    /// Sets `CornerLightBackground` as the enclosing navigation column's background.
     func cornerLightBackground() -> some View {
+        // The list's own grouped gray would otherwise cover the container background.
         scrollContentBackground(.hidden)
-            .background { CornerLightBackground() }
+            .containerBackground(for: .navigation) { CornerLightBackground() }
     }
 }

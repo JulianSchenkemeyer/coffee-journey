@@ -54,6 +54,7 @@ struct CoffeeShelfView: View {
                                       selection: $router.selection)
                 }
             }
+            .cornerLightBackground()
             .navigationTitle("Coffee Shelf")
             .searchable(text: $searchTerm, placement: .navigationBarDrawer, prompt: "Search Coffees")
             .safeAreaInset(edge: .bottom) {
