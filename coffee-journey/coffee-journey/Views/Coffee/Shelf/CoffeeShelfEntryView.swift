@@ -12,14 +12,10 @@ struct CoffeeShelfEntryView: View {
     
     var coffee: Coffee
     
-    private var roast: RoastCategory {
-        RoastCategory(rawValue: coffee.roastCategory) ?? .medium
-    }
-
     var body: some View {
         HStack(spacing: 12) {
             Capsule()
-                .fill(roast.color.gradient)
+                .fill(coffee.roast.color.gradient)
                 .frame(width: 5)
 
             details
@@ -86,7 +82,7 @@ struct CoffeeShelfEntryView: View {
 
         if let level {
             ProgressView(value: level.fraction)
-                .tint(isLow ? .semanticWarning : roast.color)
+                .tint(isLow ? .semanticWarning : coffee.roast.color)
                 .frame(width: 80)
         }
 

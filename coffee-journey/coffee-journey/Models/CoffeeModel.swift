@@ -44,6 +44,11 @@ extension Coffee {
     var amount: Double {
         newestRefill?.amount ?? 0
     }
+
+    // Stored as a raw string; unknown values fall back to medium, as in the edit form.
+    var roast: RoastCategory {
+        RoastCategory(rawValue: roastCategory) ?? .medium
+    }
 }
 
 extension Coffee: SearchableModel {
