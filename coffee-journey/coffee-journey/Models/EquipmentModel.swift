@@ -16,8 +16,12 @@ enum EquipmentType: String, Codable, CaseIterable, CustomStringConvertible {
     case milkFrother = "Milk Frother"
     
     
+    // The raw value is persisted, so its "Maschine" typo is fixed for display only.
     var description: String {
-        self.rawValue
+        switch self {
+        case .machine: "Espresso Machine"
+        default: rawValue
+        }
     }
 }
 
