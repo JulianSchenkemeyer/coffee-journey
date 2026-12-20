@@ -19,7 +19,7 @@ enum SampleDataFactory {
         let espresso = Coffee(
             name: "Ethiopia Yirgacheffe",
             roaster: "Blue Bottle",
-            roastCategory: "Light",
+            roastCategory: "light",
             amount: 250,
             amountLeft: 250,
             lastRefill: Calendar.current.date(byAdding: .day, value: -3, to: .now) ?? .now,
@@ -38,7 +38,7 @@ enum SampleDataFactory {
         let filter = Coffee(
             name: "Colombia Huila",
             roaster: "Square Mile",
-            roastCategory: "Medium",
+            roastCategory: "medium",
             amount: 250,
             amountLeft: 0,
             lastRefill: Calendar.current.date(byAdding: .day, value: -3, to: .now) ?? .now,
@@ -54,7 +54,7 @@ enum SampleDataFactory {
         let darkRoast = Coffee(
             name: "Sumatra Mandheling",
             roaster: "Local Roasters",
-            roastCategory: "Dark",
+            roastCategory: "dark",
             amount: 250,
             amountLeft: 0,
             lastRefill: Calendar.current.date(byAdding: .day, value: -3, to: .now) ?? .now,

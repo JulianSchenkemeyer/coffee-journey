@@ -1,0 +1,31 @@
+//
+//  CornerLightBackground.swift
+//  coffee-journey
+//
+
+import SwiftUI
+
+
+/// Warm list background: a faint roast fade with caramel light from the top-leading corner.
+struct CornerLightBackground: View {
+    var body: some View {
+        Color(.systemGroupedBackground)
+            .overlay {
+                LinearGradient(colors: [Color.roastMedium.opacity(0.18), Color.roastLight.opacity(0.06)],
+                               startPoint: .top, endPoint: .bottom)
+            }
+            .overlay {
+                RadialGradient(colors: [Color.accentColor.opacity(0.3), .clear],
+                               center: .topLeading, startRadius: 0, endRadius: 520)
+            }
+            .ignoresSafeArea()
+    }
+}
+
+extension View {
+    /// Replaces a list's grouped gray with `CornerLightBackground`.
+    func cornerLightBackground() -> some View {
+        scrollContentBackground(.hidden)
+            .background { CornerLightBackground() }
+    }
+}
