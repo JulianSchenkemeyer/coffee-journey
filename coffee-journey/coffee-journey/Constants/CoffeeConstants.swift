@@ -21,7 +21,7 @@ enum CoffeeConstants {
         static let defaultValue: Double = 3.0
     }
 
-    /// Days off roast. Before `peak` the beans are still resting.
+    /// Days off roast. Before `peak` the beans are still resting; from the end of `fading` they are stale.
     enum Freshness {
         static let peak: Range<Int> = 8..<22
         static let fading: Range<Int> = 35..<75

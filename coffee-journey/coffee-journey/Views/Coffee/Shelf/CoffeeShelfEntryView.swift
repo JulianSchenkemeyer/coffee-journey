@@ -36,20 +36,17 @@ struct CoffeeShelfEntryView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(coffee.roaster)
                     
+                    // In-stock coffees show the bean age; used-up ones keep the roast date for reference.
                     if let latestRefill = coffee.newestRefill {
-                        Text(
-                            latestRefill.roastDate,
-                            format: .dateTime
-                                .hour(.omitted)
-                                .minute(.omitted)
-                        )
-                        
                         if coffee.amountLeft > 0 {
-                            Text(latestRefill.roastDate,
-                                 format: Date.RelativeFormatStyle(
-                                    allowedFields: [.day, .week], presentation: .numeric)
+                            freshnessLabel(for: latestRefill.roastDate)
+                        } else {
+                            Text(
+                                latestRefill.roastDate,
+                                format: .dateTime
+                                    .hour(.omitted)
+                                    .minute(.omitted)
                             )
-                            .foregroundStyle(roast​Freshness​Color(for: latestRefill.roastDate))
                         }
                     }
 
@@ -99,17 +96,44 @@ struct CoffeeShelfEntryView: View {
         }
     }
 
-    private func roast​Freshness​Color(for date: Date) -> Color {
-        let days = Calendar.current.dateComponents([.day], from: date, to: .now).day ?? 0
-        switch days {
-        case ..<CoffeeConstants.Freshness.peak.lowerBound: return .semanticWarning.opacity(0.5)
-        case CoffeeConstants.Freshness.peak: return .semanticPositive
-        case ..<CoffeeConstants.Freshness.fading.lowerBound: return .secondary
-        case ..<45: return .semanticNegative.opacity(0.4) // getting older
-        case ..<60: return .semanticNegative.opacity(0.5)
-        case ..<68: return .semanticNegative.opacity(0.75)
-        case ..<CoffeeConstants.Freshness.fading.upperBound: return .semanticNegative
-        default: return .secondary
+    private func freshnessLabel(for roastDate: Date) -> some View {
+        let freshness = BeanFreshness(roastDate: roastDate)
+
+        return HStack(spacing: 4) {
+            if let symbol = symbol(for: freshness.phase) {
+                Image(systemName: symbol)
+                    .imageScale(.small)
+                    .accessibilityHidden(true)
+            }
+            Text(roastDate, format: Date.RelativeFormatStyle(allowedFields: [.day, .week], presentation: .numeric))
+        }
+        .foregroundStyle(color(for: freshness))
+    }
+
+    private func symbol(for phase: BeanFreshness.Phase) -> String? {
+        switch phase {
+        case .resting: CJSymbol.Freshness.resting
+        case .peak: CJSymbol.Freshness.peak
+        case .good: nil
+        case .fading: CJSymbol.Freshness.fading
+        case .stale: CJSymbol.Freshness.stale
+        }
+    }
+
+    private func color(for freshness: BeanFreshness) -> Color {
+        switch freshness.phase {
+        case .resting: .semanticWarning
+        case .peak: .semanticPositive
+        case .good: .secondary
+        case .fading:
+            // Deepens towards stale.
+            switch freshness.days {
+            case ..<45: .semanticNegative.opacity(0.4)
+            case ..<60: .semanticNegative.opacity(0.5)
+            case ..<68: .semanticNegative.opacity(0.75)
+            default: .semanticNegative
+            }
+        case .stale: .semanticNegative
         }
     }
 }

@@ -29,6 +29,13 @@ enum CJSymbol {
         static let brew = "cup.and.heat.waves.fill"
         static let rating = "star.fill"
     }
+
+    enum Freshness {
+        static let resting = "moon.zzz.fill"
+        static let peak = "sparkles"
+        static let fading = "hourglass.bottomhalf.filled"
+        static let stale = "exclamationmark.circle.fill"
+    }
     
     enum BrewParameter {
         static let coffee = "scalemass.fill"
