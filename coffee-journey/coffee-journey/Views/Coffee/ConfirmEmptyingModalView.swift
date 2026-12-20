@@ -22,6 +22,7 @@ struct ConfirmEmptyingModalView: View {
             VStack(alignment: .leading, spacing: 14) {
                 Text(coffee.name)
                     .font(.title2)
+                    .fontDesign(.serif)
                     .foregroundStyle(.secondary)
 
                 Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 8) {

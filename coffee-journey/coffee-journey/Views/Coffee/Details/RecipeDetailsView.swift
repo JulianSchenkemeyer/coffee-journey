@@ -36,6 +36,7 @@ struct RecipeDetailsView: View {
                             .font(.largeTitle.bold())
                         Text(coffee.name)
                             .font(.subheadline)
+                            .fontDesign(.serif)
                             .foregroundStyle(.secondary)
                     }
                     .listRowBackground(Color.clear)

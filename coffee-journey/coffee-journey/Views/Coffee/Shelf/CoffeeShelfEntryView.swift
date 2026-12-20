@@ -31,6 +31,7 @@ struct CoffeeShelfEntryView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(coffee.name)
                 .font(.title3)
+                .fontDesign(.serif)
             
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
