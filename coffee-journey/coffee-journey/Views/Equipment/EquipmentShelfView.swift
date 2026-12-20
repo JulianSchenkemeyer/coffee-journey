@@ -57,6 +57,7 @@ struct EquipmentShelfView: View {
         } detail: {
             RouterView()
         }
+        .cornerLightTint(for: router.selection)
     }
 
     private func shelf(selection: Binding<Router.Route?>) -> some View {

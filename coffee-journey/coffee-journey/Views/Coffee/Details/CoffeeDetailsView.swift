@@ -106,12 +106,6 @@ struct CoffeeDetailsView: View {
             }
             .padding(.horizontal, 24)
         }
-        .background(alignment: .top) {
-            // Tints the header area in the coffee's roast color and fades into the plain background.
-            LinearGradient(colors: [coffee.roast.color.opacity(0.35), .clear], startPoint: .top, endPoint: .bottom)
-                .frame(height: 420)
-                .ignoresSafeArea()
-        }
         .navigationTitle(coffee.name)
         .navigationSubtitle(coffee.roaster)
         .toolbarBackground(.hidden, for: .navigationBar)
