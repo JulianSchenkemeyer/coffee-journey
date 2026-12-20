@@ -112,10 +112,22 @@ struct CoffeeShelfView: View {
                             sheetCoordinator.present(.refill(coffee))
                         }
                     }
-                    .listRowBackground(Color.secondary.opacity(0.15))
+                    .listRowBackground(
+                        UnevenRoundedRectangle(cornerRadii: previousRowCorners(for: coffee), style: .continuous)
+                            .fill(Color.secondary.opacity(0.15))
+                    )
                 }
             }
         }
+    }
+
+    /// Rounds only the outer corners, so the previous coffees read as one card.
+    private func previousRowCorners(for coffee: Coffee) -> RectangleCornerRadii {
+        let radius: CGFloat = 16
+        let top = coffee.id == emptyCoffees.first?.id ? radius : 0
+        let bottom = coffee.id == emptyCoffees.last?.id ? radius : 0
+        return RectangleCornerRadii(topLeading: top, bottomLeading: bottom,
+                                    bottomTrailing: bottom, topTrailing: top)
     }
 }
 
