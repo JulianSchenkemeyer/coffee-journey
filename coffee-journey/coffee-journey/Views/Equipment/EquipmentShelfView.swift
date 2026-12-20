@@ -43,6 +43,7 @@ struct EquipmentShelfView: View {
                                       selection: $router.selection)
                 }
             }
+            .cornerLightBackground()
             .navigationTitle("Equipment Shelf")
             .searchable(text: $searchTerm, placement: .navigationBarDrawer, prompt: "Search Equipment")
             .toolbar {
