@@ -11,28 +11,38 @@ import SwiftUI
 struct CoffeeShelfEntryView: View {
     
     var coffee: Coffee
-    
+
+    @ScaledMetric(relativeTo: .title3) private var bagHeight: CGFloat = 30
+    @ScaledMetric(relativeTo: .body) private var emptyBagHeight: CGFloat = 22
+
+    private let bagAspectRatio: CGFloat = 22 / 30
+    // Beyond this the bag would dominate the row at accessibility sizes.
+    private let maxBagScale: CGFloat = 1.5
+
     var body: some View {
-        HStack(spacing: 12) {
-            if coffee.amountLeft > 0 {
-                Capsule()
-                    .fill(coffee.roast.color.gradient)
-                    .frame(width: 5)
+        if coffee.amountLeft > 0 {
+            let fraction = SupplyLevel(brews: coffee.brews, amountLeft: coffee.amountLeft,
+                                       lastRefill: coffee.lastRefill)?.fraction ?? 1
 
-                details
-            } else {
-                // Hollow, like an empty bag.
-                Capsule()
-                    .strokeBorder(coffee.roast.color, lineWidth: 1.5)
-                    .frame(width: 5)
-
+            HStack(spacing: 12) {
+                bag(.level(fraction), height: min(bagHeight, 30 * maxBagScale))
+                details(isLow: fraction < CoffeeConstants.Amount.lowLevelFraction)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityValue(Text(fraction, format: .percent.precision(.fractionLength(0))))
+        } else {
+            HStack(spacing: 12) {
+                bag(.empty, height: min(emptyBagHeight, 22 * maxBagScale))
                 emptyDetails
             }
         }
-        .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Used-up coffees collapse to a compact archive entry that stays tappable for their history.
+    private func bag(_ fill: CoffeeBagIndicator.Fill, height: CGFloat) -> some View {
+        CoffeeBagIndicator(roast: coffee.roast, fill: fill)
+            .frame(width: height * bagAspectRatio, height: height)
+    }
+
     private var emptyDetails: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(coffee.name)
@@ -45,7 +55,7 @@ struct CoffeeShelfEntryView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var details: some View {
+    private func details(isLow: Bool) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(coffee.name)
                 .font(.title3)
@@ -63,7 +73,7 @@ struct CoffeeShelfEntryView: View {
                 Spacer()
                 
                 VStack(alignment: .trailing, spacing: 4) {
-                    supply
+                    supply(isLow: isLow)
                 }
             }
             .font(.caption)
@@ -73,10 +83,8 @@ struct CoffeeShelfEntryView: View {
     
     // Brews left take priority over grams; without a brew history there is no forecast yet.
     @ViewBuilder
-    private var supply: some View {
+    private func supply(isLow: Bool) -> some View {
         let forecast = SupplyForecast(brews: coffee.brews, amountLeft: coffee.amountLeft)
-        let level = SupplyLevel(brews: coffee.brews, amountLeft: coffee.amountLeft, lastRefill: coffee.lastRefill)
-        let isLow = (level?.fraction ?? 1) < CoffeeConstants.Amount.lowLevelFraction
         let grams = Text(Measurement(value: coffee.amountLeft, unit: UnitMass.grams),
                          format: .measurement(width: .abbreviated, usage: .asProvided))
 
@@ -84,12 +92,6 @@ struct CoffeeShelfEntryView: View {
             grams.foregroundStyle(.primary)
         } else {
             grams
-        }
-
-        if let level {
-            ProgressView(value: level.fraction)
-                .tint(isLow ? .semanticWarning : coffee.roast.color)
-                .frame(width: 80)
         }
 
         if let forecast {
