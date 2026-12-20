@@ -28,9 +28,11 @@ struct RouterView: View {
                     ContentUnavailableView("No Selection", systemImage: CJSymbol.Navigation.coffee)
                 }
             }
+            .cornerLightBackground()
             // Outside the `if` so the destination stays registered while nothing is selected.
             .navigationDestination(for: Router.Route.self) { route in
                 destinationView(for: route)
+                    .cornerLightBackground()
             }
         }
         .environment(\.navigationNamespace, navigationNamespace)
