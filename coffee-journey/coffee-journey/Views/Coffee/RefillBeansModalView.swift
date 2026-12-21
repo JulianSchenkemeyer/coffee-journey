@@ -18,6 +18,7 @@ struct RefillBeansModalView: View {
     @State private var newBeans = CoffeeConstants.Amount.defaultValue
     @State private var roastDate = Date.now
     @State private var keepOld: Bool = true
+    @State private var didRefill = false
     
     var body: some View {
         NavigationStack {
@@ -58,11 +59,14 @@ struct RefillBeansModalView: View {
                 }
             }
         }
+        // Played after the refill succeeds, so a failed refill never feels successful.
+        .sensoryFeedback(.success, trigger: didRefill) { _, new in new }
     }
     
     private func refillBeans() {
         do {
             _ = try coffeeUseCases.refill(coffee, Refill(amount: newBeans, roastDate: roastDate, date: .now), !keepOld)
+            didRefill = true
             dismiss()
         } catch {
             alertCoordinator.show(error)
