@@ -32,12 +32,16 @@ struct EquipmentShelfEntryView: View {
                     lastMaintained
                 }
                 .foregroundStyle(.secondary)
-                Text("^[\(equipment.usesSinceLastMaintenance ?? 0) use](inflect: true)")
+                Text("^[\(uses) use](inflect: true)")
                     .fontWeight(.semibold)
+                    .contentTransition(.numericText(value: Double(uses)))
             }
         }
         .font(.subheadline)
+        .shelfValueAnimation(value: uses)
     }
+
+    private var uses: Int { equipment.usesSinceLastMaintenance ?? 0 }
 
     private var lastMaintained: Text {
         if let lastMaintenance = equipment.lastMaintenance {

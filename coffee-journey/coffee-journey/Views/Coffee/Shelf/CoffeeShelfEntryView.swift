@@ -30,6 +30,7 @@ struct CoffeeShelfEntryView: View {
             }
             .accessibilityElement(children: .combine)
             .accessibilityValue(Text(fraction, format: .percent.precision(.fractionLength(0))))
+            .shelfValueAnimation(value: coffee.amountLeft)
         } else {
             HStack(spacing: 12) {
                 bag(.empty, height: min(emptyBagHeight, 22 * maxBagScale))
@@ -87,6 +88,7 @@ struct CoffeeShelfEntryView: View {
         let forecast = SupplyForecast(brews: coffee.brews, amountLeft: coffee.amountLeft)
         let grams = Text(Measurement(value: coffee.amountLeft, unit: UnitMass.grams),
                          format: .measurement(width: .abbreviated, usage: .asProvided))
+            .contentTransition(.numericText(value: coffee.amountLeft))
 
         if forecast == nil {
             grams.foregroundStyle(.primary)
@@ -98,6 +100,7 @@ struct CoffeeShelfEntryView: View {
             Text("~^[\(forecast.brewsLeft) brew](inflect: true)")
                 .fontWeight(.semibold)
                 .foregroundStyle(isLow ? Color.semanticWarning : .primary)
+                .contentTransition(.numericText(value: Double(forecast.brewsLeft)))
         }
     }
 
