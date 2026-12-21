@@ -14,15 +14,21 @@ struct MaintenanceView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.alertCoordinator) private var alertCoordinator
     @Environment(\.equipmentUseCases) private var equipmentUseCases
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var maintenanceTemplate: MaintenanceTemplate?
 
     @State private var completedStepIDs: Set<PersistentIdentifier> = []
     @State private var isEditingTemplate = false
+    @State private var didComplete = false
 
     var orderedSteps: [MaintenanceTemplateStep] {
         guard let maintenanceTemplate else { return [] }
         return maintenanceTemplate.steps.sorted(by: { $0.sortOrder < $1.sortOrder })
+    }
+
+    private var allStepsDone: Bool {
+        !orderedSteps.isEmpty && orderedSteps.allSatisfy { completedStepIDs.contains($0.id) }
     }
 
     var body: some View {
@@ -56,9 +62,15 @@ struct MaintenanceView: View {
                 Button {
                     submit()
                 } label: {
-                    Text("Complete Maintenance")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
+                    Label {
+                        Text("Complete Maintenance")
+                    } icon: {
+                        Image(systemName: allStepsDone ? "checkmark" : CJSymbol.Equipment.maintenance)
+                            .contentTransition(.symbolEffect(.replace))
+                            .animation(reduceMotion ? nil : .default, value: allStepsDone)
+                    }
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
                 }
                 .disabled(completedStepIDs.isEmpty)
                 .buttonStyle(.borderedProminent)
@@ -72,6 +84,8 @@ struct MaintenanceView: View {
                 }
             }
         }
+        // Played after the save succeeds, so a failed save never feels successful.
+        .sensoryFeedback(.success, trigger: didComplete) { _, new in new }
     }
     
     private func submit() {
@@ -86,6 +100,7 @@ struct MaintenanceView: View {
         Task {
             do {
                 _ = try await equipmentUseCases.performMaintenance(equipment, completedSteps, uncompletedSteps)
+                didComplete = true
                 dismiss()
             } catch {
                 alertCoordinator.show(error)
