@@ -9,6 +9,8 @@ import SwiftUI
 
 
 struct ChecklistRow: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     let title: String
     var notes: String? = nil
     let isDone: Bool
@@ -20,6 +22,7 @@ struct ChecklistRow: View {
                 Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(isDone ? Color.accentColor : .secondary)
                     .font(.title3)
+                    .contentTransition(.symbolEffect(.replace))
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title)
@@ -35,6 +38,9 @@ struct ChecklistRow: View {
             }
         }
         .buttonStyle(.plain)
+        .animation(reduceMotion ? nil : .snappy, value: isDone)
+        // Only checking gets a tap; unchecking stays quiet so a correction doesn't feel like progress.
+        .sensoryFeedback(trigger: isDone) { _, new in new ? .impact(weight: .light) : nil }
     }
 }
 
