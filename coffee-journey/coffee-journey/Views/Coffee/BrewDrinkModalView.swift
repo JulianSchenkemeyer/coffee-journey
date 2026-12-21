@@ -26,6 +26,7 @@ struct BrewDrinkModalView: View {
     @Environment(\.sheetCoordinator) private var sheetCoordinator
     @Environment(\.brewUseCases) private var brewUseCases
     @Environment(\.alertCoordinator) private var alertCoordinator
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let coffee: Coffee
 
@@ -39,6 +40,10 @@ struct BrewDrinkModalView: View {
     @State private var output = RecipeConstants.Output.defaultValue
     @State private var taste = RecipeConstants.Taste.defaultValue
     @State private var clarity = RecipeConstants.Clarity.defaultValue
+
+    @State private var savedRating: BrewRating?
+    @State private var thumbsUpBounces = 0
+    @State private var thumbsDownBounces = 0
 
     // Starts from `recipe`, or the coffee's last used recipe when none is given.
     init(coffee: Coffee, recipe: Recipe? = nil) {
@@ -112,6 +117,8 @@ struct BrewDrinkModalView: View {
                 }
             }
         }
+        // Played after the save succeeds, so a failed save never feels successful.
+        .sensoryFeedback(.success, trigger: savedRating) { _, new in new != nil }
     }
 
     @ViewBuilder private var bottomBar: some View {
@@ -138,6 +145,7 @@ struct BrewDrinkModalView: View {
                         .labelStyle(.iconOnly)
                         .fontWeight(.semibold)
                         .padding()
+                        .symbolEffect(.bounce.down, options: .speed(1.5), value: thumbsDownBounces)
                 }
                 .tint(.semanticNegative)
 
@@ -150,6 +158,7 @@ struct BrewDrinkModalView: View {
                         .labelStyle(.iconOnly)
                         .fontWeight(.semibold)
                         .padding()
+                        .symbolEffect(.bounce.up, options: .speed(1.5), value: thumbsUpBounces)
                 }
                 .tint(.semanticPositive)
             }
@@ -161,6 +170,13 @@ struct BrewDrinkModalView: View {
 
     private func saveBrew(with rating: BrewRating) {
         guard let selectedRecipe else { return }
+
+        if !reduceMotion {
+            switch rating {
+            case .thumbsUp: thumbsUpBounces += 1
+            case .thumbsDown: thumbsDownBounces += 1
+            }
+        }
 
         let brew = Brew(
             date: .now,
@@ -178,6 +194,7 @@ struct BrewDrinkModalView: View {
         Task {
             do {
                 _ = try await brewUseCases.brew(coffee, brew, selectedRecipe)
+                savedRating = rating
                 sheetCoordinator.dismiss()
             } catch {
                 alertCoordinator.show(error)
