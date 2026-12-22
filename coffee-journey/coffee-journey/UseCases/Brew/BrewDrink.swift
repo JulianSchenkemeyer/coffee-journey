@@ -12,18 +12,20 @@ import Foundation
     let incrementEquipmentUses: IncrementEquipmentUses
     let transaction: any PersistenceTransaction
 
+    // Records the brew and returns the recipe ranges it widened, if any.
     @discardableResult
-    func callAsFunction(coffee: Coffee, brew: Brew, recipe: Recipe) async throws -> Coffee {
+    func callAsFunction(coffee: Coffee, brew: Brew, recipe: Recipe) async throws -> RecipeRangeExpansion {
         try await transaction.perform {
-            let updatedRecipe = try updateRecipeFromBrew(recipe: recipe, brew: brew)
-            brew.recipe = updatedRecipe
+            let expansion = try updateRecipeFromBrew(recipe: recipe, brew: brew)
+            brew.recipe = recipe
 
             if let grinder = recipe.grinder, let brewer = recipe.brewer {
                 try incrementEquipmentUses(equipment: grinder)
                 try incrementEquipmentUses(equipment: brewer)
             }
 
-            return try recordBrew(brew: brew, coffee: coffee)
+            try recordBrew(brew: brew, coffee: coffee)
+            return expansion
         }
     }
 }

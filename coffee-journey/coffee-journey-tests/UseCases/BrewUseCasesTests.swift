@@ -198,19 +198,6 @@ struct BrewDrinkTests {
         #expect(coffee.brews.count == 1)
     }
 
-    @Test func brewReturnsCoffee() async throws {
-        let (useCase, context) = try prepareEnvironment()
-        let coffee = makeCoffee(into: context)
-        let grinder = makeEquipment(type: .grinder, into: context)
-        let brewer = makeEquipment(type: .machine, into: context)
-        let recipe = makeRecipe(brewer: brewer, grinder: grinder, into: context)
-        let brew = makeBrew()
-
-        let result = try await useCase(coffee: coffee, brew: brew, recipe: recipe)
-
-        #expect(result.persistentModelID == coffee.persistentModelID)
-    }
-
     // MARK: - Recipe calibration (thumbsUp)
 
     @Test func thumbsUpUpdatesRecipeLastUsed() async throws {
@@ -277,6 +264,96 @@ struct BrewDrinkTests {
         #expect(recipe.maxTemperature == 95)
         #expect(recipe.maxExtractionTime == 35)
         #expect(recipe.maxOutput == 38.0)
+    }
+
+    // MARK: - Range expansion
+
+    @Test func thumbsUpReportsExpandedParameters() async throws {
+        let (useCase, context) = try prepareEnvironment()
+        let coffee = makeCoffee(into: context)
+        let grinder = makeEquipment(type: .grinder, into: context)
+        let brewer = makeEquipment(type: .machine, into: context)
+        let recipe = makeRecipe(brewer: brewer, grinder: grinder, into: context)   // grind: 8–10, temp: 90–96
+        let brew = Brew(
+            date: .now,
+            beanAge: 14,
+            amountCoffee: 18.0,
+            grindSetting: 7.0,
+            temperature: 93,
+            extractionTime: 30,
+            taste: BrewTaste.balanced.rawValue,
+            output: 38.0,
+            rating: .thumbsUp
+        )
+
+        let expansion = try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+
+        #expect(expansion.parameters == [.grindSetting, .output])
+        #expect(expansion.sweetSpotParameters == [.grindSetting])
+        #expect(expansion.isNewSweetSpot)
+        #expect(recipe.minGrindSetting == 7.0)
+        #expect(recipe.maxOutput == 38.0)
+    }
+
+    @Test func thumbsUpInsideRangesReportsNoExpansion() async throws {
+        let (useCase, context) = try prepareEnvironment()
+        let coffee = makeCoffee(into: context)
+        let grinder = makeEquipment(type: .grinder, into: context)
+        let brewer = makeEquipment(type: .machine, into: context)
+        let recipe = makeRecipe(brewer: brewer, grinder: grinder, into: context)
+        let brew = makeBrew(rating: .thumbsUp)
+
+        let expansion = try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+
+        #expect(expansion == .none)
+        #expect(!expansion.isNewSweetSpot)
+    }
+
+    @Test func expandingOnlyMeasuredResultsIsNotANewSweetSpot() async throws {
+        let (useCase, context) = try prepareEnvironment()
+        let coffee = makeCoffee(into: context)
+        let grinder = makeEquipment(type: .grinder, into: context)
+        let brewer = makeEquipment(type: .machine, into: context)
+        let recipe = makeRecipe(brewer: brewer, grinder: grinder, into: context)   // time: 25–35, output: 30–36
+        let brew = Brew(
+            date: .now,
+            beanAge: 14,
+            amountCoffee: 18.0,
+            grindSetting: 9.0,
+            temperature: 93,
+            extractionTime: 40,
+            taste: BrewTaste.balanced.rawValue,
+            output: 29.0,
+            rating: .thumbsUp
+        )
+
+        let expansion = try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+
+        #expect(expansion.parameters == [.extractionTime, .output])
+        #expect(!expansion.isNewSweetSpot)
+    }
+
+    @Test func thumbsDownNeverReportsExpansion() async throws {
+        let (useCase, context) = try prepareEnvironment()
+        let coffee = makeCoffee(into: context)
+        let grinder = makeEquipment(type: .grinder, into: context)
+        let brewer = makeEquipment(type: .machine, into: context)
+        let recipe = makeRecipe(brewer: brewer, grinder: grinder, into: context)
+        let brew = Brew(
+            date: .now,
+            beanAge: 14,
+            amountCoffee: 20.0,
+            grindSetting: 11.0,
+            temperature: 99,
+            extractionTime: 40,
+            taste: BrewTaste.bitter.rawValue,
+            output: 40.0,
+            rating: .thumbsDown
+        )
+
+        let expansion = try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+
+        #expect(expansion == .none)
     }
 
     // MARK: - Recipe calibration (thumbsDown)
