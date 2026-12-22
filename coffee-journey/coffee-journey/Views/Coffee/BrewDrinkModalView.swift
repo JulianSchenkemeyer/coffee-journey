@@ -26,6 +26,7 @@ struct BrewDrinkModalView: View {
     @Environment(\.sheetCoordinator) private var sheetCoordinator
     @Environment(\.brewUseCases) private var brewUseCases
     @Environment(\.alertCoordinator) private var alertCoordinator
+    @Environment(\.sweetSpotTracker) private var sweetSpotTracker
 
     let coffee: Coffee
 
@@ -181,7 +182,8 @@ struct BrewDrinkModalView: View {
 
         Task {
             do {
-                _ = try await brewUseCases.brew(coffee, brew, selectedRecipe)
+                let expansion = try await brewUseCases.brew(coffee, brew, selectedRecipe)
+                sweetSpotTracker.record(expansion, for: selectedRecipe)
                 savedRating = rating
                 sheetCoordinator.dismiss()
             } catch {

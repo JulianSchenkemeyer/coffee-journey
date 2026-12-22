@@ -16,6 +16,8 @@ struct RangeBar<F: FormatStyle>: View where F.FormatInput == Double, F.FormatOut
     let target: Double
     let format: F
     var unit: String?
+    // A brew just widened this range; shows sparkles next to the value until the page is left.
+    var isNewSweetSpot = false
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -33,9 +35,7 @@ struct RangeBar<F: FormatStyle>: View where F.FormatInput == Double, F.FormatOut
             VStack(alignment: .leading, spacing: 6) {
                 Label(label, systemImage: symbol)
                     .accessibilityHidden(true)
-                Text(valueText)
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                valueLabel
                     .accessibilityHidden(true)
                 RangeBarTrack(min: fraction(of: min), max: fraction(of: max), target: fraction(of: target))
                     .accessibilityElement()
@@ -51,14 +51,27 @@ struct RangeBar<F: FormatStyle>: View where F.FormatInput == Double, F.FormatOut
                     .accessibilityElement()
                     .accessibilityLabel(label)
                     .accessibilityValue(accessibilityValue)
-                Text(valueText)
-                    .monospacedDigit()
+                valueLabel
                     .fixedSize()
-                    .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
                     .gridColumnAlignment(.trailing)
             }
         }
+    }
+
+    private var valueLabel: some View {
+        HStack(spacing: 4) {
+            if isNewSweetSpot {
+                Image(systemName: CJSymbol.Freshness.peak)
+                    .foregroundStyle(.yellow)
+                    .transition(.symbolEffect(.appear))
+            }
+            Text(valueText)
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+        }
+        // Waits for the brew sheet to clear so the sparkles appear in view; none under Reduce Motion.
+        .shelfValueAnimation(value: isNewSweetSpot)
     }
 
     // "18.2–18.6 g", or "18.4 g" once calibrated
@@ -69,10 +82,11 @@ struct RangeBar<F: FormatStyle>: View where F.FormatInput == Double, F.FormatOut
     }
 
     private var accessibilityValue: String {
-        if isCalibrated {
-            return formatted(target)
-        }
-        return String(localized: "\(formatted(min)) to \(formatted(max)), target \(formatted(target))")
+        let value = isCalibrated
+            ? formatted(target)
+            : String(localized: "\(formatted(min)) to \(formatted(max)), target \(formatted(target))")
+        guard isNewSweetSpot else { return value }
+        return String(localized: "\(value), new sweet spot")
     }
 
     private func formatted(_ value: Double) -> String {
@@ -159,6 +173,15 @@ private struct RangeBarTrack: View {
         }
         Section("Calibrated") {
             rangeBars(for: .Mock.espresso)
+        }
+        Section("New Sweet Spot") {
+            Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
+                RangeBar(label: "Grind", symbol: CJSymbol.BrewParameter.grind, bounds: RecipeConstants.GrindSetting.range,
+                         min: 9, max: 12, target: 10.5, format: whole, isNewSweetSpot: true)
+                RangeBar(label: "Temp", symbol: CJSymbol.BrewParameter.temperature,
+                         bounds: Double(RecipeConstants.Temperature.range.lowerBound)...Double(RecipeConstants.Temperature.range.upperBound),
+                         min: 92, max: 96, target: 94, format: whole, unit: RecipeConstants.Temperature.unit)
+            }
         }
     }
 }

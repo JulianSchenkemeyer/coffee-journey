@@ -13,6 +13,7 @@ struct coffee_journeyApp: App {
     let container: ModelContainer
     let context: ModelContext
     let sheetManager = SheetCoordinator()
+    let sweetSpotTracker = SweetSpotTracker()
     
     let coffeeUseCases: CoffeeUseCases
     let recipeUseCases: RecipeUseCases
@@ -46,5 +47,6 @@ struct coffee_journeyApp: App {
         .environment(\.equipmentUseCases, equipmentUseCases)
         .environment(\.brewUseCases, brewUseCases)
         .environment(\.sheetCoordinator, sheetManager)
+        .environment(\.sweetSpotTracker, sweetSpotTracker)
     }
 }

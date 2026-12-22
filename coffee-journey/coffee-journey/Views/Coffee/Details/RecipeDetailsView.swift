@@ -12,6 +12,7 @@ struct RecipeDetailsView: View {
     @Environment(\.router) private var router
     @Environment(\.sheetCoordinator) private var sheetCoordinator
     @Environment(\.alertCoordinator) private var alertCoordinator
+    @Environment(\.sweetSpotTracker) private var sweetSpotTracker
 
     let coffee: Coffee
     let recipe: Recipe
@@ -27,6 +28,7 @@ struct RecipeDetailsView: View {
             let oneDecimal = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(1))
             let whole = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0))
             let recentBrews = recipe.brews.sorted { $0.date > $1.date }.prefix(3)
+            let newSweetSpots = sweetSpotTracker.newSweetSpots(for: recipe)
 
             List {
                 // A wrapping heading instead of a large title, which truncates longer equipment pairs.
@@ -49,14 +51,17 @@ struct RecipeDetailsView: View {
                     Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 10) {
                         RangeBar(label: "Beans", symbol: CJSymbol.BrewParameter.coffee, bounds: RecipeConstants.Beans.range,
                                  min: recipe.minAmountBeans, max: recipe.maxAmountBeans, target: recipe.amountBeans,
-                                 format: oneDecimal, unit: RecipeConstants.Beans.unit)
+                                 format: oneDecimal, unit: RecipeConstants.Beans.unit,
+                                 isNewSweetSpot: newSweetSpots.contains(.amountBeans))
                         RangeBar(label: "Grind", symbol: CJSymbol.BrewParameter.grind, bounds: RecipeConstants.GrindSetting.range,
                                  min: recipe.minGrindSetting, max: recipe.maxGrindSetting, target: recipe.grindSetting,
-                                 format: .number.precision(.fractionLength(recipe.grindFractionDigits)))
+                                 format: .number.precision(.fractionLength(recipe.grindFractionDigits)),
+                                 isNewSweetSpot: newSweetSpots.contains(.grindSetting))
                         RangeBar(label: "Temp", symbol: CJSymbol.BrewParameter.temperature,
                                  bounds: Double(RecipeConstants.Temperature.range.lowerBound)...Double(RecipeConstants.Temperature.range.upperBound),
                                  min: Double(recipe.minTemperature), max: Double(recipe.maxTemperature), target: Double(recipe.temperature),
-                                 format: whole, unit: RecipeConstants.Temperature.unit)
+                                 format: whole, unit: RecipeConstants.Temperature.unit,
+                                 isNewSweetSpot: newSweetSpots.contains(.temperature))
                         RangeBar(label: "Time", symbol: CJSymbol.BrewParameter.time,
                                  bounds: Double(RecipeConstants.ExtractionTime.range.lowerBound)...Double(RecipeConstants.ExtractionTime.range.upperBound),
                                  min: Double(recipe.minExtractionTime), max: Double(recipe.maxExtractionTime), target: Double(recipe.extractionTime),
@@ -101,6 +106,10 @@ struct RecipeDetailsView: View {
             // The bar shows the pair only once the heading has scrolled out of view.
             .navigationTitle(isHeaderScrolledAway ? recipe.equipmentPairName : "")
             .navigationBarTitleDisplayMode(.inline)
+            // Leaving the page counts as having seen the sparkles. A brew sheet on top doesn't.
+            .onDisappear {
+                sweetSpotTracker.markSeen(recipe)
+            }
             .onScrollGeometryChange(for: Bool.self) { geometry in
                 geometry.contentOffset.y + geometry.contentInsets.top > 60
             } action: { _, isScrolledAway in
