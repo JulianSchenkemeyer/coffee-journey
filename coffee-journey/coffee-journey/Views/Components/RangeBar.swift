@@ -42,19 +42,24 @@ struct RangeBar<F: FormatStyle>: View where F.FormatInput == Double, F.FormatOut
                     .accessibilityLabel(label)
                     .accessibilityValue(accessibilityValue)
             }
+            .sweetSpotRow(symbol, isActive: isNewSweetSpot)
         } else {
             // VoiceOver reads the whole row from the track; label and value cells are hidden.
+            // Each cell reports its bounds so the grid can wash the whole row in one shape.
             GridRow {
                 Label(label, systemImage: symbol)
                     .accessibilityHidden(true)
+                    .sweetSpotRow(symbol, isActive: isNewSweetSpot)
                 RangeBarTrack(min: fraction(of: min), max: fraction(of: max), target: fraction(of: target))
                     .accessibilityElement()
                     .accessibilityLabel(label)
                     .accessibilityValue(accessibilityValue)
+                    .sweetSpotRow(symbol, isActive: isNewSweetSpot)
                 valueLabel
                     .fixedSize()
                     .accessibilityHidden(true)
                     .gridColumnAlignment(.trailing)
+                    .sweetSpotRow(symbol, isActive: isNewSweetSpot)
             }
         }
     }
@@ -182,6 +187,7 @@ private struct RangeBarTrack: View {
                          bounds: Double(RecipeConstants.Temperature.range.lowerBound)...Double(RecipeConstants.Temperature.range.upperBound),
                          min: 92, max: 96, target: 94, format: whole, unit: RecipeConstants.Temperature.unit)
             }
+            .sweetSpotWash()
         }
     }
 }

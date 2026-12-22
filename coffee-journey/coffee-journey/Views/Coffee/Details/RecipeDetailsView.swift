@@ -70,6 +70,7 @@ struct RecipeDetailsView: View {
                                  min: recipe.minOutput, max: recipe.maxOutput, target: recipe.output,
                                  format: oneDecimal, unit: RecipeConstants.Output.unit)
                     }
+                    .sweetSpotWash()
                 }
 
                 Section("Dialing In") {
