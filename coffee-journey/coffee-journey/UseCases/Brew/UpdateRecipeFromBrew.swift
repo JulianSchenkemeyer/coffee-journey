@@ -18,42 +18,32 @@ import Foundation
 
         recipe.lastUsed = .now
 
-        var expanded: Set<RecipeRangeExpansion.Parameter> = []
-        if widen(recipe, \.minAmountBeans, \.maxAmountBeans, toInclude: brew.amountCoffee) {
-            expanded.insert(.amountBeans)
+        // Moves the min or max out to `value` if it lies outside; returns `parameter` if either moved.
+        func widen<Value: Comparable>(
+            _ parameter: RecipeRangeExpansion.Parameter,
+            _ min: ReferenceWritableKeyPath<Recipe, Value>,
+            _ max: ReferenceWritableKeyPath<Recipe, Value>,
+            toInclude value: Value
+        ) -> RecipeRangeExpansion.Parameter? {
+            if value < recipe[keyPath: min] {
+                recipe[keyPath: min] = value
+            } else if value > recipe[keyPath: max] {
+                recipe[keyPath: max] = value
+            } else {
+                return nil
+            }
+            return parameter
         }
-        if widen(recipe, \.minGrindSetting, \.maxGrindSetting, toInclude: brew.grindSetting) {
-            expanded.insert(.grindSetting)
-        }
-        if widen(recipe, \.minTemperature, \.maxTemperature, toInclude: brew.temperature) {
-            expanded.insert(.temperature)
-        }
-        if widen(recipe, \.minExtractionTime, \.maxExtractionTime, toInclude: brew.extractionTime) {
-            expanded.insert(.extractionTime)
-        }
-        if widen(recipe, \.minOutput, \.maxOutput, toInclude: brew.output) {
-            expanded.insert(.output)
-        }
+
+        let expanded = [
+            widen(.amountBeans, \.minAmountBeans, \.maxAmountBeans, toInclude: brew.amountCoffee),
+            widen(.grindSetting, \.minGrindSetting, \.maxGrindSetting, toInclude: brew.grindSetting),
+            widen(.temperature, \.minTemperature, \.maxTemperature, toInclude: brew.temperature),
+            widen(.extractionTime, \.minExtractionTime, \.maxExtractionTime, toInclude: brew.extractionTime),
+            widen(.output, \.minOutput, \.maxOutput, toInclude: brew.output),
+        ].compactMap { $0 }
 
         _ = try recipeRepository.update(recipe)
-        return RecipeRangeExpansion(parameters: expanded)
-    }
-
-    // Moves the min or max out to `value` if it lies outside; returns whether either moved.
-    private func widen<Value: Comparable>(
-        _ recipe: Recipe,
-        _ min: ReferenceWritableKeyPath<Recipe, Value>,
-        _ max: ReferenceWritableKeyPath<Recipe, Value>,
-        toInclude value: Value
-    ) -> Bool {
-        if value < recipe[keyPath: min] {
-            recipe[keyPath: min] = value
-            return true
-        }
-        if value > recipe[keyPath: max] {
-            recipe[keyPath: max] = value
-            return true
-        }
-        return false
+        return RecipeRangeExpansion(parameters: Set(expanded))
     }
 }

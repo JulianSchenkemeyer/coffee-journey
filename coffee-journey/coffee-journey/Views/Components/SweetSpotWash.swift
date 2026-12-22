@@ -35,7 +35,7 @@ private struct SweetSpotWashModifier: ViewModifier {
     func body(content: Content) -> some View {
         content.backgroundPreferenceValue(SweetSpotRowKey.self) { rows in
             // A flash is exactly what Reduce Motion asks to avoid; the sparkles still mark the row.
-            if !reduceMotion {
+            if !reduceMotion && !rows.isEmpty {
                 GeometryReader { proxy in
                     ForEach(rows.keys.sorted(), id: \.self) { id in
                         let rect = rows[id, default: []]
@@ -62,7 +62,7 @@ private struct WashFlash: View {
             .keyframeAnimator(initialValue: 0.0, trigger: played) { content, opacity in
                 content.opacity(opacity)
             } keyframes: { _ in
-                LinearKeyframe(0.0, duration: 0.35)
+                LinearKeyframe(0.0, duration: sheetClearDelay)
                 CubicKeyframe(1.0, duration: 0.25)
                 LinearKeyframe(1.0, duration: 0.3)
                 CubicKeyframe(0.0, duration: 1.2)

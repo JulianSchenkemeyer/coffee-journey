@@ -75,7 +75,6 @@ struct RangeBar<F: FormatStyle>: View where F.FormatInput == Double, F.FormatOut
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
         }
-        // Waits for the brew sheet to clear so the sparkles appear in view; none under Reduce Motion.
         .shelfValueAnimation(value: isNewSweetSpot)
     }
 
