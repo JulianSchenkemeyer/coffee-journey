@@ -1,0 +1,23 @@
+# Architecture decisions
+
+This folder collects architecture decision records (ADRs). Each one describes a single decision, the reasons for it and what follows from it.
+
+| ADR | Decision | Status |
+| --- | --- | --- |
+| [0001](0001-identify-recipes-by-equipment-pair.md) | Identify recipes by their equipment pair | Accepted |
+| [0002](0002-read-with-query-write-through-use-cases.md) | Read with `@Query`, write through use cases | Accepted |
+| [0003](0003-inject-use-cases-as-closures.md) | Inject use cases as structs of closures | Accepted |
+| [0004](0004-save-multi-step-changes-in-a-transaction.md) | Save multi-step changes in a transaction | Accepted |
+| [0005](0005-define-models-in-versioned-schemas.md) | Define models in versioned schemas | Accepted |
+| [0006](0006-present-screens-through-coordinators-and-routers.md) | Present screens through coordinators and routers | Accepted |
+| [0007](0007-test-with-an-in-memory-store.md) | Test with an in-memory store instead of mocks | Accepted |
+
+## Adding a decision
+
+Write an ADR when a choice is hard to reverse, affects several parts of the app or would make a future reader ask "why?".
+
+1. Copy [template.md](template.md) to `NNNN-short-title.md`, using the next free number.
+2. Fill it in and add it to the table above.
+3. If the decision changes how the app is built, update the [architecture overview](../architecture.md).
+
+An ADR is `Proposed`, `Accepted` or `Superseded by NNNN`. Don't rewrite an accepted ADR when a decision changes. Write a new one and mark the old one as superseded.

@@ -1,0 +1,143 @@
+# Architecture overview
+
+Coffee Journey is an iPhone app for logging coffee brews and dialing in recipes. It is written in SwiftUI and SwiftData, stores everything on the device and has no third-party dependencies.
+
+This page describes how the app is built today. The reasons behind individual choices are in [decisions](decisions/README.md).
+
+## Layers
+
+```mermaid
+flowchart TD
+    Views["Views<br/>SwiftUI screens and components"]
+    Presentation["Presentation<br/>routers, sheets, alerts"]
+    Projections["Models/Projections<br/>derived read-only values"]
+    UseCases["UseCases<br/>one struct per action"]
+    Repositories["Persistence<br/>repositories and transactions"]
+    Store[("SwiftData store")]
+
+    Views -->|navigate, present| Presentation
+    Views -->|derive values| Projections
+    Views -->|write| UseCases
+    UseCases --> Repositories
+    Repositories --> Store
+    Store -->|"read with @Query"| Views
+```
+
+Reads and writes take different paths ([ADR 0002](decisions/0002-read-with-query-write-through-use-cases.md)):
+
+- **Reads:** views load models with `@Query` or follow relationships such as `coffee.brews`. They don't go through repositories.
+- **Writes:** views call a use case. The use case changes the models and saves through a repository. Views never save the store themselves.
+
+All of this runs on the main actor, which is the default isolation for the app target.
+
+| Folder in [`coffee-journey/coffee-journey`](../coffee-journey/coffee-journey) | Contents |
+| --- | --- |
+| `Views/` | Screens grouped by feature (`Coffee`, `Equipment`, `Search`) and shared `Components` |
+| `Presentation/` | Navigation, sheet and alert state, and zoom transitions |
+| `UseCases/` | Actions grouped by `Brew`, `Coffee`, `Equipment` and `Recipe` |
+| `Models/` | Model extensions, `DTOs/` (inputs for use cases) and `Projections/` |
+| `Persistence/` | Repositories, transactions, schema versions and migrations |
+| `Constants/` | Input ranges, defaults, thresholds and SF Symbol names |
+| `PreviewContent/` | Sample data and preview setup |
+
+## Domain model
+
+```mermaid
+erDiagram
+    Coffee ||--o{ Refill : "is restocked by"
+    Coffee ||--o{ Recipe : has
+    Coffee ||--o{ Brew : logs
+    Recipe |o--o{ Brew : "is used for"
+    Equipment |o--o{ Recipe : "is brewer of"
+    Equipment |o--o{ Recipe : "is grinder of"
+    Equipment |o--o| MaintenanceTemplate : has
+    MaintenanceTemplate |o--o{ MaintenanceTemplateStep : contains
+    MaintenanceTemplate |o--o{ MaintenanceInstance : "was completed as"
+```
+
+- **Coffee** is a bean on the shelf, including its remaining amount.
+- **Recipe** holds the minimum and maximum of each brew parameter for one brewer and grinder on one coffee. It has no name ([ADR 0001](decisions/0001-identify-recipes-by-equipment-pair.md)). The suggested value for a brew is the midpoint of each range.
+- **Brew** is one logged shot with its parameters, taste, clarity and a thumbs-up or thumbs-down rating.
+- **Equipment** counts its uses. A **MaintenanceTemplate** is its checklist, and a **MaintenanceInstance** records one completed run.
+
+Deleting a model affects its relations as follows:
+
+| Deleted | Also deleted | Kept, with the link cleared |
+| --- | --- | --- |
+| Coffee | Its refills, recipes and brews | |
+| Recipe | | Its brews |
+| Equipment | Its maintenance template and steps | Its recipes, and its maintenance history |
+
+### Projections
+
+Values that can be calculated from stored data are not saved. Small structs in `Models/Projections/` derive them from the models, for example `BeanFreshness`, `SupplyForecast` and `DialingInProgress`. They contain no formatting, which belongs to the views.
+
+## Use cases
+
+Each action is a small struct with a `callAsFunction` method, such as `CreateRecipe` or `RefillBeans`. It receives its repositories through its initializer. Rules that must always hold are enforced here, even if a form already checks them.
+
+The actions of one area are bundled into a struct of closures, such as `RecipeUseCases`. Views read it from the SwiftUI environment ([ADR 0003](decisions/0003-inject-use-cases-as-closures.md)):
+
+```swift
+@Environment(\.recipeUseCases) private var recipeUseCases
+```
+
+`UseCaseFactory.makeAll(context:)` wires repositories and use cases together. The app calls it once at launch in `coffee_journeyApp`, and previews call it with an in-memory store. The environment defaults call `fatalError`, so using a bundle that was not injected crashes immediately.
+
+### Example: saving a brew
+
+`BrewDrink` combines three smaller use cases in one transaction:
+
+```mermaid
+sequenceDiagram
+    participant View as BrewDrinkModalView
+    participant Brew as BrewDrink
+    participant Tx as PersistenceTransaction
+    participant Steps as Smaller use cases
+
+    View->>Brew: brew(coffee, brew, recipe)
+    Brew->>Tx: perform
+    Tx->>Steps: UpdateRecipeFromBrew
+    Tx->>Steps: IncrementEquipmentUses (grinder and brewer)
+    Tx->>Steps: RecordBrew
+    Tx->>Tx: save once, or roll back on error
+    Tx-->>View: RecipeRangeExpansion
+```
+
+- A thumbs-up brew widens the recipe's ranges to include its values. A thumbs-down brew leaves the recipe unchanged.
+- Equipment uses are counted only if the recipe has both a brewer and a grinder.
+- `RecordBrew` adds the brew to the coffee and subtracts the dose from the remaining amount.
+- The returned `RecipeRangeExpansion` says which ranges grew. `SweetSpotTracker` keeps this in memory so the recipe can highlight a new sweet spot.
+
+Deleting a brew only removes the brew. It does not restore the bean amount, counters or recipe ranges.
+
+## Persistence
+
+**Repositories** are protocols with SwiftData implementations. `SwiftDataRepositoryBase` provides the common create, update, delete and fetch operations. Failed operations throw a `PersistenceError`.
+
+**Saving:** all repositories share one `SwiftDataPersistenceContext`. Its `commitOrDefer()` saves immediately, unless a transaction is active. In that case the transaction saves once at the end, or rolls everything back if a step throws. Nested transactions join the outer one. Use a transaction when an action has several steps that must succeed together ([ADR 0004](decisions/0004-save-multi-step-changes-in-a-transaction.md)).
+
+**Schema versions:** the model classes live inside versioned schemas in `Persistence/Schema/` ([ADR 0005](decisions/0005-define-models-in-versioned-schemas.md)). The current version is `SchemaV6`. The rest of the app uses typealiases such as `typealias Coffee = SchemaV6.Coffee`, and computed properties are added in extensions in `Models/`.
+
+To change a stored property:
+
+1. Copy the latest schema to a new `SchemaV*` and make the change there. Leave released versions untouched.
+2. Add the schema and a migration stage to `CoffeeJourneyMigrationPlan`. A lightweight stage is enough for a new optional property. Use a custom stage if existing data has to be transformed.
+3. Point the typealiases in `Models/` and the schema in `ContainerFactory` at the new version.
+4. For a custom stage, add a test to `MigrationTests`.
+
+## Navigation and presentation
+
+`ContentView` hosts the Coffee and Equipment tabs. Shared state objects are passed through the environment ([ADR 0006](decisions/0006-present-screens-through-coordinators-and-routers.md)):
+
+- **`Router`:** each tab has its own. The tab is a `NavigationSplitView`: `selection` is the item picked on the shelf, and `path` holds the pages pushed on top of it. `RouterView` maps each `Route` to its screen.
+- **`SheetCoordinator`:** holds the one active sheet for the whole app. `SheetCoordinatorView` maps each `ActiveSheet` to its screen.
+- **`AlertCoordinator`:** views catch errors and pass them to `show(_:)`. Errors that conform to `PresentableError` supply their own title and message. Each sheet has its own coordinator, so an alert appears above the sheet that caused it.
+
+To add a screen, add a case to `Router.Route` or `SheetCoordinator.ActiveSheet` and map it in the matching view.
+
+## Tests, previews and sample data
+
+- **Tests** use Swift Testing and are grouped into `Persistence`, `UseCases` and `Projections`. They run against real repositories on an in-memory store instead of mocks ([ADR 0007](decisions/0007-test-with-an-in-memory-store.md)). Migration tests use a store on disk.
+- **Previews** use `#Preview(traits: .modifier(SampleDataModifier()))`, which provides an in-memory store with sample data and all use cases.
+- **Sample data in the app:** run the `coffee-journey Data seeded` scheme. It passes `-seedSampleData`, which fills the store in debug builds if it has no coffees.
