@@ -133,8 +133,17 @@ To change a stored property:
 - **`Router`:** each tab has its own. The tab is a `NavigationSplitView`: `selection` is the item picked on the shelf, and `path` holds the pages pushed on top of it. `RouterView` maps each `Route` to its screen.
 - **`SheetCoordinator`:** holds the one active sheet for the whole app. `SheetCoordinatorView` maps each `ActiveSheet` to its screen.
 - **`AlertCoordinator`:** views catch errors and pass them to `show(_:)`. Errors that conform to `PresentableError` supply their own title and message. Each sheet has its own coordinator, so an alert appears above the sheet that caused it.
+- **`SweetSpotTracker`:** remembers which recipe ranges a brew just widened, until the recipe page is left. It is kept in memory only, so a sweet spot is not celebrated again after a relaunch.
 
 To add a screen, add a case to `Router.Route` or `SheetCoordinator.ActiveSheet` and map it in the matching view.
+
+## Motion and haptics
+
+- **Haptics confirm success:** a view sets a flag only after its use case has returned, and `.sensoryFeedback(.success, trigger:)` plays on that flag. A failed save never feels successful. Saving a brew, a refill and a maintenance each play one success haptic. Checking a maintenance step plays a light tap, unchecking plays nothing.
+- **Reduce Motion:** use `animationUnlessReduceMotion(_:value:)` instead of `animation(_:value:)`, so changes snap into place when Reduce Motion is on. Haptics still play.
+- **Changes under a closing sheet:** values that change while a sheet still covers them, such as shelf numbers after a brew, use `animationAfterSheet(value:)`. It waits `sheetClearDelay`, so the change is seen once the sheet is gone. Both helpers are in `Views/Components/ReduceMotionAnimation.swift`.
+- **Where the moment happens:** don't animate the button that closes a sheet, because the sheet leaves before the animation is seen. Show the change on the screen underneath instead. Prefer shape changes such as `.symbolEffect(.replace)` over brief motion such as a bounce.
+- **New sweet spot:** the widened `RangeBar` shows sparkles, and `sweetSpotWash()` on the parameters grid flashes the row once. Under Reduce Motion only the sparkles are shown.
 
 ## Tests, previews and sample data
 
