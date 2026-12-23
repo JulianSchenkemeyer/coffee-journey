@@ -16,8 +16,10 @@ This folder collects architecture decision records (ADRs). Each one describes a 
 
 Write an ADR when a choice is hard to reverse, affects several parts of the app or would make a future reader ask "why?".
 
-1. Copy [template.md](template.md) to `NNNN-short-title.md`, using the next free number.
-2. Fill it in and add it to the table above.
-3. If the decision changes how the app is built, update the [architecture overview](../architecture.md).
+1. Copy [template.md](template.md) to `NNNN-short-title.md` and fill it in. Keep `NNNN` as a placeholder in the file name, the heading and any links while you work on the branch.
+2. If the decision changes how the app is built, update the [architecture overview](../architecture.md).
+3. Just before merging, update the branch from `main` and replace `NNNN` with the next free number. Then add the ADR to the table above.
+
+Assigning the number last keeps parallel branches from using the same one. An ADR that is on `main` keeps its number.
 
 An ADR is `Proposed`, `Accepted` or `Superseded by NNNN`. Don't rewrite an accepted ADR when a decision changes. Write a new one and mark the old one as superseded.
