@@ -42,24 +42,22 @@ struct RangeBar<F: FormatStyle>: View where F.FormatInput == Double, F.FormatOut
                     .accessibilityLabel(label)
                     .accessibilityValue(accessibilityValue)
             }
-            .sweetSpotRow(symbol, isActive: isNewSweetSpot)
+            .sweetSpotRow(isActive: isNewSweetSpot)
         } else {
             // VoiceOver reads the whole row from the track; label and value cells are hidden.
-            // Each cell reports its bounds so the grid can wash the whole row in one shape.
             GridRow {
+                // The label is the row's tallest cell, so it gives the wash its height.
                 Label(label, systemImage: symbol)
                     .accessibilityHidden(true)
-                    .sweetSpotRow(symbol, isActive: isNewSweetSpot)
+                    .sweetSpotRow(isActive: isNewSweetSpot)
                 RangeBarTrack(min: fraction(of: min), max: fraction(of: max), target: fraction(of: target))
                     .accessibilityElement()
                     .accessibilityLabel(label)
                     .accessibilityValue(accessibilityValue)
-                    .sweetSpotRow(symbol, isActive: isNewSweetSpot)
                 valueLabel
                     .fixedSize()
                     .accessibilityHidden(true)
                     .gridColumnAlignment(.trailing)
-                    .sweetSpotRow(symbol, isActive: isNewSweetSpot)
             }
         }
     }

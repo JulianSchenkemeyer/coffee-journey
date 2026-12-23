@@ -6,24 +6,24 @@
 import SwiftUI
 
 
-// Bounds of every cell in a row that shows a new sweet spot, keyed by row.
+// Bounds of each row that shows a new sweet spot.
 private struct SweetSpotRowKey: PreferenceKey {
-    static let defaultValue: [String: [Anchor<CGRect>]] = [:]
+    static let defaultValue: [Anchor<CGRect>] = []
 
-    static func reduce(value: inout [String: [Anchor<CGRect>]], nextValue: () -> [String: [Anchor<CGRect>]]) {
-        value.merge(nextValue(), uniquingKeysWith: +)
+    static func reduce(value: inout [Anchor<CGRect>], nextValue: () -> [Anchor<CGRect>]) {
+        value += nextValue()
     }
 }
 
 extension View {
-    /// Marks this view as part of the row `id`, so `sweetSpotWash()` can highlight that row.
-    /// A grid row has to mark each of its cells; the wash covers all of them.
-    func sweetSpotRow(_ id: String, isActive: Bool) -> some View {
-        anchorPreference(key: SweetSpotRowKey.self, value: .bounds) { isActive ? [id: [$0]] : [:] }
+    /// Marks the row this view sits in for `sweetSpotWash()`. Only the view's height is used, so
+    /// in a grid row mark the tallest cell; the wash always spans the full width.
+    func sweetSpotRow(isActive: Bool) -> some View {
+        anchorPreference(key: SweetSpotRowKey.self, value: .bounds) { isActive ? [$0] : [] }
     }
 
     /// Briefly washes each marked row in a soft highlight, once, when it first shows a new sweet
-    /// spot. Drawn here rather than per cell so a grid row gets one seamless shape.
+    /// spot. Drawn behind this whole view so a grid row gets one seamless shape across its cells.
     func sweetSpotWash() -> some View {
         modifier(SweetSpotWashModifier())
     }
@@ -37,14 +37,11 @@ private struct SweetSpotWashModifier: ViewModifier {
             // A flash is exactly what Reduce Motion asks to avoid; the sparkles still mark the row.
             if !reduceMotion && !rows.isEmpty {
                 GeometryReader { proxy in
-                    ForEach(rows.keys.sorted(), id: \.self) { id in
-                        let rect = rows[id, default: []]
-                            .map { proxy[$0] }
-                            .reduce(CGRect.null) { $0.union($1) }
-                            .insetBy(dx: -8, dy: -4)
+                    // Identified by position, so a row that starts flashing later gets its own flash.
+                    ForEach(rows.map { proxy[$0] }, id: \.minY) { row in
                         WashFlash()
-                            .frame(width: rect.width, height: rect.height)
-                            .position(x: rect.midX, y: rect.midY)
+                            .frame(width: proxy.size.width + 16, height: row.height + 8)
+                            .position(x: proxy.size.width / 2, y: row.midY)
                     }
                 }
             }
