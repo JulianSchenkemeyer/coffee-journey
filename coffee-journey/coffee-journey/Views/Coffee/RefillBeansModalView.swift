@@ -60,7 +60,7 @@ struct RefillBeansModalView: View {
             }
         }
         // Played after the refill succeeds, so a failed refill never feels successful.
-        .sensoryFeedback(.success, trigger: didRefill) { _, new in new }
+        .sensoryFeedback(.success, trigger: didRefill)
     }
     
     private func refillBeans() {

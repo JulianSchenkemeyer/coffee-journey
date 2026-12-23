@@ -41,7 +41,7 @@ struct BrewDrinkModalView: View {
     @State private var taste = RecipeConstants.Taste.defaultValue
     @State private var clarity = RecipeConstants.Clarity.defaultValue
 
-    @State private var savedRating: BrewRating?
+    @State private var didSave = false
 
     // Starts from `recipe`, or the coffee's last used recipe when none is given.
     init(coffee: Coffee, recipe: Recipe? = nil) {
@@ -116,7 +116,7 @@ struct BrewDrinkModalView: View {
             }
         }
         // Played after the save succeeds, so a failed save never feels successful.
-        .sensoryFeedback(.success, trigger: savedRating) { _, new in new != nil }
+        .sensoryFeedback(.success, trigger: didSave)
     }
 
     @ViewBuilder private var bottomBar: some View {
@@ -184,7 +184,7 @@ struct BrewDrinkModalView: View {
             do {
                 let expansion = try await brewUseCases.brew(coffee, brew, selectedRecipe)
                 sweetSpotTracker.record(expansion, for: selectedRecipe)
-                savedRating = rating
+                didSave = true
                 sheetCoordinator.dismiss()
             } catch {
                 alertCoordinator.show(error)

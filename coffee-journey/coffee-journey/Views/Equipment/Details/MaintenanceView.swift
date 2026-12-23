@@ -14,7 +14,6 @@ struct MaintenanceView: View {
     @Environment(\.sheetCoordinator) private var sheetCoordinator
     @Environment(\.alertCoordinator) private var alertCoordinator
     @Environment(\.equipmentUseCases) private var equipmentUseCases
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var maintenanceTemplate: MaintenanceTemplate?
 
@@ -67,7 +66,7 @@ struct MaintenanceView: View {
                     } icon: {
                         Image(systemName: allStepsDone ? "checkmark" : CJSymbol.Equipment.maintenance)
                             .contentTransition(.symbolEffect(.replace))
-                            .animation(reduceMotion ? nil : .default, value: allStepsDone)
+                            .animationUnlessReduceMotion(.default, value: allStepsDone)
                     }
                     .font(.headline)
                     .frame(maxWidth: .infinity)
@@ -85,7 +84,7 @@ struct MaintenanceView: View {
             }
         }
         // Played after the save succeeds, so a failed save never feels successful.
-        .sensoryFeedback(.success, trigger: didComplete) { _, new in new }
+        .sensoryFeedback(.success, trigger: didComplete)
     }
     
     private func submit() {

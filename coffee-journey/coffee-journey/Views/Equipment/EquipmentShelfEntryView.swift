@@ -38,7 +38,7 @@ struct EquipmentShelfEntryView: View {
             }
         }
         .font(.subheadline)
-        .shelfValueAnimation(value: uses)
+        .animationAfterSheet(value: uses)
     }
 
     private var uses: Int { equipment.usesSinceLastMaintenance ?? 0 }

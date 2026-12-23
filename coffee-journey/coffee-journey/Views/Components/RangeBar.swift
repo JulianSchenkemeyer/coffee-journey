@@ -73,7 +73,7 @@ struct RangeBar<F: FormatStyle>: View where F.FormatInput == Double, F.FormatOut
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
         }
-        .shelfValueAnimation(value: isNewSweetSpot)
+        .animationAfterSheet(value: isNewSweetSpot)
     }
 
     // "18.2–18.6 g", or "18.4 g" once calibrated

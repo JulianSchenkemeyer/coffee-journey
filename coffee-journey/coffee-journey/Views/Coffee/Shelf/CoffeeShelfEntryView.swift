@@ -30,7 +30,7 @@ struct CoffeeShelfEntryView: View {
             }
             .accessibilityElement(children: .combine)
             .accessibilityValue(Text(fraction, format: .percent.precision(.fractionLength(0))))
-            .shelfValueAnimation(value: coffee.amountLeft)
+            .animationAfterSheet(value: coffee.amountLeft)
         } else {
             HStack(spacing: 12) {
                 bag(.empty, height: min(emptyBagHeight, 22 * maxBagScale))

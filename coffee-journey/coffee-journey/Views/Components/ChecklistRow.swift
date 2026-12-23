@@ -9,8 +9,6 @@ import SwiftUI
 
 
 struct ChecklistRow: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     let title: String
     var notes: String? = nil
     let isDone: Bool
@@ -38,7 +36,7 @@ struct ChecklistRow: View {
             }
         }
         .buttonStyle(.plain)
-        .animation(reduceMotion ? nil : .snappy, value: isDone)
+        .animationUnlessReduceMotion(.snappy, value: isDone)
         // Only checking gets a tap; unchecking stays quiet so a correction doesn't feel like progress.
         .sensoryFeedback(trigger: isDone) { _, new in new ? .impact(weight: .light) : nil }
     }
