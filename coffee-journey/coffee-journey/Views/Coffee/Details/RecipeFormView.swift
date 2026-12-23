@@ -10,7 +10,7 @@ import SwiftData
 
 
 struct RecipeFormView: View {
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.sheetCoordinator) private var sheetCoordinator
     @Environment(\.recipeUseCases) private var recipeUseCases
     @Environment(\.alertCoordinator) private var alertCoordinator
 
@@ -44,7 +44,7 @@ struct RecipeFormView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close) {
-                        dismiss()
+                        sheetCoordinator.dismiss()
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
@@ -89,7 +89,7 @@ struct RecipeFormView: View {
             } else {
                 try createNewRecipe(brewer: selectedBrewer, grinder: selectedGrinder)
             }
-            dismiss()
+            sheetCoordinator.dismiss()
         } catch {
             alertCoordinator.show(error)
         }

@@ -9,7 +9,7 @@ import SwiftUI
 
 
 struct RefillBeansModalView: View {
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.sheetCoordinator) private var sheetCoordinator
     @Environment(\.coffeeUseCases) private var coffeeUseCases
     @Environment(\.alertCoordinator) private var alertCoordinator
     
@@ -54,7 +54,7 @@ struct RefillBeansModalView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(role: .cancel) {
-                        dismiss()
+                        sheetCoordinator.dismiss()
                     }
                 }
             }
@@ -67,7 +67,7 @@ struct RefillBeansModalView: View {
         do {
             _ = try coffeeUseCases.refill(coffee, Refill(amount: newBeans, roastDate: roastDate, date: .now), !keepOld)
             didRefill = true
-            dismiss()
+            sheetCoordinator.dismiss()
         } catch {
             alertCoordinator.show(error)
         }

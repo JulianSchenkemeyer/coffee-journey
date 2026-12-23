@@ -10,7 +10,7 @@ import SwiftUI
 
 
 struct ConfirmEmptyingModalView: View {
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.sheetCoordinator) private var sheetCoordinator
     @Environment(\.alertCoordinator) private var alertCoordinator
     @Environment(\.coffeeUseCases) private var coffeeUseCases
     
@@ -39,14 +39,14 @@ struct ConfirmEmptyingModalView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close) {
-                        dismiss()
+                        sheetCoordinator.dismiss()
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(role: .confirm) {
                         do {
                             _ = try coffeeUseCases.empty(coffee)
-                            dismiss()
+                            sheetCoordinator.dismiss()
                         } catch {
                             alertCoordinator.show(error)
                         }

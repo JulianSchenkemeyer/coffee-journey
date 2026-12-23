@@ -10,7 +10,7 @@ import Foundation
 import SwiftUI
 
 struct EquipmentFormView: View {
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.sheetCoordinator) private var sheetCoordinator
     @Environment(\.equipmentUseCases) private var equipmentUseCases
     @Environment(\.alertCoordinator) private var alertCoordinator
     
@@ -64,7 +64,7 @@ struct EquipmentFormView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close) {
-                        dismiss()
+                        sheetCoordinator.dismiss()
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
@@ -130,7 +130,7 @@ struct EquipmentFormView: View {
                 )
                 _ = try equipmentUseCases.create(request)
             }
-            dismiss()
+            sheetCoordinator.dismiss()
         } catch {
             alertCoordinator.show(error)
         }

@@ -11,7 +11,7 @@ import SwiftUI
 
 
 struct MaintenanceView: View {
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.sheetCoordinator) private var sheetCoordinator
     @Environment(\.alertCoordinator) private var alertCoordinator
     @Environment(\.equipmentUseCases) private var equipmentUseCases
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -101,7 +101,7 @@ struct MaintenanceView: View {
             do {
                 _ = try await equipmentUseCases.performMaintenance(equipment, completedSteps, uncompletedSteps)
                 didComplete = true
-                dismiss()
+                sheetCoordinator.dismiss()
             } catch {
                 alertCoordinator.show(error)
             }

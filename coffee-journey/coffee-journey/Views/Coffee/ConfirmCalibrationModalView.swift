@@ -9,7 +9,7 @@ import SwiftUI
 
 
 struct ConfirmCalibrationModalView: View {
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.sheetCoordinator) private var sheetCoordinator
     @Environment(\.alertCoordinator) private var alertCoordinator
     @Environment(\.recipeUseCases) private var recipeUseCases
     
@@ -43,14 +43,14 @@ struct ConfirmCalibrationModalView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close) {
-                        dismiss()
+                        sheetCoordinator.dismiss()
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(role: .confirm) {
                         do {
                             _ = try recipeUseCases.calibrate(request)
-                            dismiss()
+                            sheetCoordinator.dismiss()
                         } catch {
                             alertCoordinator.show(error)
                         }
