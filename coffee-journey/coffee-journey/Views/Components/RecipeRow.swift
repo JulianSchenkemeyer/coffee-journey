@@ -7,16 +7,33 @@ import SwiftUI
 
 
 struct RecipeRow: View {
+    @Environment(\.sweetSpotTracker) private var sweetSpotTracker
+
     let recipe: Recipe
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(recipe.equipmentPairName)
+            HStack(spacing: 4) {
+                Text(recipe.equipmentPairName)
+                // A hint that the recipe page has a new sweet spot to show; cleared once it's seen there.
+                if isNewSweetSpot {
+                    Image(systemName: CJSymbol.Freshness.peak)
+                        .font(.subheadline)
+                        .foregroundStyle(.yellow)
+                        .transition(.symbolEffect(.appear))
+                        .accessibilityLabel("New sweet spot")
+                }
+            }
+            .animationAfterSheet(value: isNewSweetSpot)
             Text(subtitle)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var isNewSweetSpot: Bool {
+        !sweetSpotTracker.newSweetSpots(for: recipe).isEmpty
     }
 
     // e.g. "18 g → 36 g · 1:2.0 · 94 °C · 30 s"
@@ -42,4 +59,15 @@ struct RecipeRow: View {
         RecipeRow(recipe: .Mock.espresso)
         RecipeRow(recipe: Recipe(temperature: 94, grindSetting: 10, extractionTime: 33, input: 18.4, output: 37.3))
     }
+}
+
+#Preview("New Sweet Spot", traits: .modifier(SampleDataModifier())) {
+    let tracker = SweetSpotTracker()
+    tracker.record(RecipeRangeExpansion(parameters: [.grindSetting]), for: .Mock.espressoUsed)
+
+    return List {
+        RecipeRow(recipe: .Mock.espressoUsed)
+        RecipeRow(recipe: .Mock.espresso)
+    }
+    .environment(\.sweetSpotTracker, tracker)
 }

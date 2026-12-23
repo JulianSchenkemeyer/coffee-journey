@@ -143,7 +143,7 @@ To add a screen, add a case to `Router.Route` or `SheetCoordinator.ActiveSheet` 
 - **Reduce Motion:** use `animationUnlessReduceMotion(_:value:)` instead of `animation(_:value:)`, so changes snap into place when Reduce Motion is on. Haptics still play.
 - **Changes under a closing sheet:** values that change while a sheet still covers them, such as shelf numbers after a brew, use `animationAfterSheet(value:)`. It waits `sheetClearDelay`, so the change is seen once the sheet is gone. Both helpers are in `Views/Components/ReduceMotionAnimation.swift`.
 - **Where the moment happens:** don't animate the button that closes a sheet, because the sheet leaves before the animation is seen. Show the change on the screen underneath instead. Prefer shape changes such as `.symbolEffect(.replace)` over brief motion such as a bounce.
-- **New sweet spot:** the widened `RangeBar` shows sparkles, and `sweetSpotWash()` on the parameters grid flashes the row once. Under Reduce Motion only the sparkles are shown.
+- **New sweet spot:** the widened `RangeBar` shows sparkles, and `sweetSpotWash()` on the parameters grid flashes the row once. Under Reduce Motion only the sparkles are shown. Until the recipe page is seen, `RecipeRow` in the coffee overview and recipe list also shows sparkles after the equipment name.
 
 ## Tests, previews and sample data
 
