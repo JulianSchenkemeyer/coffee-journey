@@ -22,6 +22,12 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		2400F7F330DC64C600A9E3E1 /* docs */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			name = docs;
+			path = ../docs;
+			sourceTree = "<group>";
+		};
 		24BDA1722F5DC82C00895E7C /* coffee-journey-tests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = "coffee-journey-tests";
@@ -55,6 +61,7 @@
 		24CFACAF2EABCA19004C952A = {
 			isa = PBXGroup;
 			children = (
+				2400F7F330DC64C600A9E3E1 /* docs */,
 				24CFACBA2EABCA19004C952A /* coffee-journey */,
 				24BDA1722F5DC82C00895E7C /* coffee-journey-tests */,
 				24CFACB92EABCA19004C952A /* Products */,
