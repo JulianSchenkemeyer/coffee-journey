@@ -264,7 +264,8 @@ extension BrewStatistics {
         /// Only buckets that have brews, oldest first.
         let rateBuckets: [RateBucket]
         let averageRatio: Double?
-        /// In seconds.
+        /// In seconds, over brews with a time. A time of 0 means none was taken, as in
+        /// `BrewSummary.flowRate`. Nil when no brew has one.
         let averageExtractionTime: Double?
         let tasteBalance: TasteBalance
 
@@ -281,7 +282,8 @@ extension BrewStatistics {
 
             let ratios = brews.compactMap { BrewSummary(brew: $0).ratio }
             averageRatio = ratios.isEmpty ? nil : ratios.reduce(0, +) / Double(ratios.count)
-            averageExtractionTime = brews.isEmpty ? nil : Double(brews.map(\.extractionTime).reduce(0, +)) / Double(brews.count)
+            let times = brews.map(\.extractionTime).filter { $0 > 0 }
+            averageExtractionTime = times.isEmpty ? nil : Double(times.reduce(0, +)) / Double(times.count)
 
             let count = { (tastes: [BrewTaste]) in tastes.map { countsByTaste[$0] ?? 0 }.reduce(0, +) }
             tasteBalance = TasteBalance(sourSide: count([.sour, .bright]),
