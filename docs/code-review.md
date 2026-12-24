@@ -96,7 +96,7 @@ Alternatively, let Edit change only the equipment and leave all values to Calibr
 
 **High** · Effort S for a guard, L for a snapshot · Reproduced
 
-**Status:** Guard done. A recipe's equipment is fixed once it exists, with or without brews ([ADR NNNN](decisions/NNNN-fix-a-recipes-equipment-after-creation.md)). Storing the equipment on each brew is still open.
+**Status:** Guard done. A recipe's equipment is fixed once it exists, with or without brews ([ADR 0009](decisions/0009-fix-a-recipes-equipment-after-creation.md)). Storing the equipment on each brew is still open.
 
 **Where:** [`UpdateRecipe.swift:20-21`](../coffee-journey/coffee-journey/UseCases/Recipe/UpdateRecipe.swift#L20-L21), [`SchemaV6.swift:41-56`](../coffee-journey/coffee-journey/Persistence/Schema/SchemaV6.swift#L41-L56), [`BrewHistoryView.swift:86`](../coffee-journey/coffee-journey/Views/Coffee/Details/BrewHistoryView.swift#L86), [`BrewModel.swift:72`](../coffee-journey/coffee-journey/Models/BrewModel.swift#L72)
 

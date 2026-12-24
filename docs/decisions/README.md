@@ -12,6 +12,7 @@ This folder collects architecture decision records (ADRs). Each one describes a 
 | [0006](0006-present-screens-through-coordinators-and-routers.md) | Present screens through coordinators and routers | Accepted |
 | [0007](0007-test-with-an-in-memory-store.md) | Test with an in-memory store instead of mocks | Accepted |
 | [0008](0008-target-the-newest-ios-release.md) | Target the newest iOS release | Proposed |
+| [0009](0009-fix-a-recipes-equipment-after-creation.md) | Fix a recipe's equipment after creation | Accepted |
 
 ## Adding a decision
 
