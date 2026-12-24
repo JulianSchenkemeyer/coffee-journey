@@ -67,9 +67,10 @@ struct BrewStatistics {
         case .month:
             start = calendar.date(byAdding: .day, value: -29, to: today) ?? today
         case .year:
-            // One year back, plus a day, so the period holds 365 (or 366) days including today.
-            let yearAgo = calendar.date(byAdding: .year, value: -1, to: today) ?? today
-            start = calendar.date(byAdding: .day, value: 1, to: yearAgo) ?? today
+            // The current month and the 11 before it, so the monthly charts show 12 whole
+            // months, the last one so far, and the totals cover the same span as the bars.
+            let monthStart = calendar.dateInterval(of: .month, for: today)?.start ?? today
+            start = calendar.date(byAdding: .month, value: -11, to: monthStart) ?? monthStart
         case .all:
             let earliest = (brews.map(\.date) + refills.map(\.date)).min() ?? today
             start = calendar.startOfDay(for: min(earliest, today))
