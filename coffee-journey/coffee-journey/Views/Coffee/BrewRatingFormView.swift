@@ -56,6 +56,8 @@ struct BrewRatingFormView: View {
 }
 
 
+#if DEBUG
+
 #Preview(traits: .modifier(SampleDataModifier())) {
     @Previewable @Query var coffees: [Coffee]
     @Previewable @State var taste = RecipeConstants.Taste.defaultValue
@@ -74,3 +76,5 @@ struct BrewRatingFormView: View {
         )
     }
 }
+
+#endif

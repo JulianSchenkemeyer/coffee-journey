@@ -147,6 +147,8 @@ struct ConsumptionSection: View {
 }
 
 
+#if DEBUG
+
 #Preview(traits: .modifier(SampleDataModifier())) {
     @Previewable @Query var brews: [Brew]
     @Previewable @Query var refills: [Refill]
@@ -156,3 +158,5 @@ struct ConsumptionSection: View {
             .padding(24)
     }
 }
+
+#endif

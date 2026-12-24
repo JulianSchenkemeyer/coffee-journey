@@ -170,6 +170,8 @@ struct RecipeDetailsView: View {
 }
 
 
+#if DEBUG
+
 #Preview(traits: .modifier(SampleDataModifier())) {
     // A stored recipe: the view hides recipes that have no model context, as after a delete.
     @Previewable @Query(filter: #Predicate<Recipe> { !$0.brews.isEmpty }) var recipes: [Recipe]
@@ -181,3 +183,5 @@ struct RecipeDetailsView: View {
         }
     }
 }
+
+#endif

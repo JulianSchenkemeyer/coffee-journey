@@ -164,6 +164,8 @@ struct CoffeeDetailsView: View {
 }
 
 
+#if DEBUG
+
 #Preview(traits: .modifier(SampleDataModifier())) {
     NavigationStack {
         CoffeeDetailsView(coffee: .Mock.espresso)
@@ -222,3 +224,4 @@ private extension Coffee {
     }
 }
 
+#endif

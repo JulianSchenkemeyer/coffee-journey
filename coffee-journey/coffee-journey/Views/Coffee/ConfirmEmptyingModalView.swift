@@ -59,6 +59,8 @@ struct ConfirmEmptyingModalView: View {
 }
 
 
+#if DEBUG
+
 #Preview {
     Text("test")
         .sheet(isPresented: .constant(true)) {
@@ -66,3 +68,5 @@ struct ConfirmEmptyingModalView: View {
                 .presentationDetents([.fraction(0.25)])
         }
 }
+
+#endif

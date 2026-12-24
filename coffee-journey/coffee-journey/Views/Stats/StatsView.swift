@@ -134,6 +134,8 @@ private extension StatsPeriod {
 }
 
 
+#if DEBUG
+
 #Preview(traits: .modifier(SampleDataModifier())) {
     // The sample brews lie further back than a month.
     StatsView(period: .all)
@@ -147,3 +149,5 @@ private extension StatsPeriod {
 #Preview("Empty", traits: .modifier(SampleDataModifier())) {
     StatsView()
 }
+
+#endif

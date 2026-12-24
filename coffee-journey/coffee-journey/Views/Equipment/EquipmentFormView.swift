@@ -137,8 +137,10 @@ struct EquipmentFormView: View {
     }
 }
 
+#if DEBUG
+
 #Preview(traits: .modifier(SampleDataModifier())) {
     EquipmentFormView()
 }
 
-
+#endif

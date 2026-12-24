@@ -150,5 +150,11 @@ To add a screen, add a case to `Router.Route` or `SheetCoordinator.ActiveSheet` 
 ## Tests, previews and sample data
 
 - **Tests** use Swift Testing and are grouped into `Persistence`, `UseCases` and `Projections`. They run against real repositories on an in-memory store instead of mocks ([ADR 0007](decisions/0007-test-with-an-in-memory-store.md)). Migration tests use a store on disk.
-- **Previews** use `#Preview(traits: .modifier(SampleDataModifier()))`, which provides an in-memory store with sample data and all use cases.
+- **Previews** use `#Preview(traits: .modifier(SampleDataModifier()))`, which provides an in-memory store with sample data and all use cases. Sample data and preview helpers exist only in debug builds, so previews have to be wrapped in `#if DEBUG` as well.
+- **Release build:** debug builds and tests don't notice a missing `#if DEBUG`. Before merging, run this in `coffee-journey/`:
+
+  ```sh
+  xcodebuild build -scheme coffee-journey -configuration Release \
+    -destination 'generic/platform=iOS Simulator'
+  ```
 - **Sample data in the app:** run the `coffee-journey Data seeded` scheme. It passes `-seedSampleData`, which fills the store in debug builds if it has no coffees.

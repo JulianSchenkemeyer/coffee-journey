@@ -80,6 +80,8 @@ struct SetupRecipeView: View {
 }
 
 
+#if DEBUG
+
 #Preview(traits: .modifier(SampleDataModifier())) {
     @Previewable @Query var coffees: [Coffee]
     @Previewable @State var isPresented = true
@@ -89,3 +91,5 @@ struct SetupRecipeView: View {
         }
     }
 }
+
+#endif

@@ -99,9 +99,13 @@ struct EquipmentDetailsView: View {
 }
 
 
+#if DEBUG
+
 #Preview(traits: .modifier(SampleDataModifier())) {
     @Previewable @Query var equipment: [Equipment]
     return NavigationStack {
         EquipmentDetailsView(equipment: equipment.first!)
     }
 }
+
+#endif

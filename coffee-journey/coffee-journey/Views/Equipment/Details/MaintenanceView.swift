@@ -109,6 +109,8 @@ struct MaintenanceView: View {
 }
 
 
+#if DEBUG
+
 #Preview {
     MaintenanceView(maintenanceTemplate: MaintenanceTemplate(
         title: "Espresso Machine",
@@ -120,3 +122,5 @@ struct MaintenanceView: View {
         ]
     ))
 }
+
+#endif

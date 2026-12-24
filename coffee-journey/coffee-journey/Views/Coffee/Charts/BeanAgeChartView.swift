@@ -94,6 +94,8 @@ struct BeanAgeChartView: View {
 }
 
 
+#if DEBUG
+
 #Preview(traits: .modifier(SampleDataModifier())) {
     @Previewable @Query var coffees: [Coffee]
     let coffee = coffees.max { $0.brews.count < $1.brews.count }
@@ -110,3 +112,5 @@ struct BeanAgeChartView: View {
         }
     }
 }
+
+#endif

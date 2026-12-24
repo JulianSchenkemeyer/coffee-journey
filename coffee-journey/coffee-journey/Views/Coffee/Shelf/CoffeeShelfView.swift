@@ -119,7 +119,10 @@ struct CoffeeShelfView: View {
 }
 
 
+#if DEBUG
+
 #Preview(traits: .modifier(SampleDataModifier())) {
     CoffeeShelfView()
 }
 
+#endif

@@ -48,6 +48,8 @@ struct RefillHistoryChartView: View {
 }
 
 
+#if DEBUG
+
 #Preview {
     RefillHistoryChartView(refills: [
         Refill(amount: 250, roastDate: Date(), date: Date().addingTimeInterval(-2 * 24 * 60 * 60)),
@@ -56,3 +58,5 @@ struct RefillHistoryChartView: View {
         Refill(amount: 450, roastDate: Date(), date: Date().addingTimeInterval(-35 * 24 * 60 * 60))
     ])
 }
+
+#endif
