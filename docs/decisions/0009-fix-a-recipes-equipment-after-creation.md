@@ -1,6 +1,6 @@
-# NNNN: Fix a recipe's equipment after creation
+# 0009: Fix a recipe's equipment after creation
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-24
 
 ## Context
