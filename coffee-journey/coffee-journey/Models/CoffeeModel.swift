@@ -34,11 +34,7 @@ extension Coffee {
     }
     
     var beanAge: Int? {
-        guard let roastDate = newestRefill?.roastDate else {
-            return nil
-        }
-        
-        return Calendar.current.dateComponents([.day], from: roastDate, to: .now).day
+        newestRefill.map { BeanFreshness.daysOffRoast($0.roastDate) }
     }
     
     var amount: Double {
