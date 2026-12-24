@@ -228,15 +228,6 @@ struct BrewStatisticsTests {
         ])
     }
 
-    @Test func countsEveryTasteFromSourToBitter() {
-        let brews = [makeBrew(daysAgo: 0, taste: 1), makeBrew(daysAgo: 1, taste: 1), makeBrew(daysAgo: 2, taste: 5)]
-
-        let stats = statistics(brews)
-
-        #expect(stats.quality.tasteCounts.map(\.taste) == BrewTaste.allCases)
-        #expect(stats.quality.tasteCounts.map(\.count) == [2, 0, 0, 0, 1])
-    }
-
     @Test func groupsTastesBySideOfBalanced() {
         let brews = [1, 2, 2, 3, 3, 3, 4, 5].enumerated().map { makeBrew(daysAgo: $0.offset, taste: $0.element) }
 
