@@ -32,7 +32,7 @@ All of this runs on the main actor, which is the default isolation for the app t
 
 | Folder in [`coffee-journey/coffee-journey`](../coffee-journey/coffee-journey) | Contents |
 | --- | --- |
-| `Views/` | Screens grouped by feature (`Coffee`, `Equipment`, `Search`) and shared `Components` |
+| `Views/` | Screens grouped by feature (`Coffee`, `Equipment`, `Search`, `Stats`) and shared `Components` |
 | `Presentation/` | Navigation, sheet and alert state, and zoom transitions |
 | `UseCases/` | Actions grouped by `Brew`, `Coffee`, `Equipment` and `Recipe` |
 | `Models/` | Model extensions, `DTOs/` (inputs for use cases) and `Projections/` |
@@ -130,9 +130,9 @@ To change a stored property:
 
 ## Navigation and presentation
 
-`ContentView` hosts the Coffee and Equipment tabs. Shared state objects are passed through the environment ([ADR 0006](decisions/0006-present-screens-through-coordinators-and-routers.md)):
+`ContentView` hosts the Coffee, Equipment and Stats tabs. Shared state objects are passed through the environment ([ADR 0006](decisions/0006-present-screens-through-coordinators-and-routers.md)):
 
-- **`Router`:** each tab has its own. The tab is a `NavigationSplitView`: `selection` is the item picked on the shelf, and `path` holds the pages pushed on top of it. `RouterView` maps each `Route` to its screen.
+- **`Router`:** each tab that pushes pages has its own. The Stats tab only displays numbers, so it has none. The tab is a `NavigationSplitView`: `selection` is the item picked on the shelf, and `path` holds the pages pushed on top of it. `RouterView` maps each `Route` to its screen.
 - **`SheetCoordinator`:** holds the one active sheet for the whole app. `SheetCoordinatorView` maps each `ActiveSheet` to its screen.
 - **`AlertCoordinator`:** views catch errors and pass them to `show(_:)`. Errors that conform to `PresentableError` supply their own title and message. Each sheet has its own coordinator, so an alert appears above the sheet that caused it.
 - **`SweetSpotTracker`:** remembers which recipe ranges a brew just widened, until the recipe page is left. It is kept in memory only, so a sweet spot is not celebrated again after a relaunch.
