@@ -51,16 +51,16 @@ struct QualitySection: View {
             }
 
             if let time = quality.averageExtractionTime {
-                StatsRow(title: "Avg. Brew Time", value: Text("\(time.formatted(.number.precision(.fractionLength(0)))) s"))
+                StatsRow(title: "Avg. Brew Time", value: Text("\(time.formatted(.number.precision(.fractionLength(0)))) \(RecipeConstants.ExtractionTime.unit)"))
             }
         }
     }
 
     private var rateTitle: LocalizedStringKey {
-        switch period.bucketUnit {
-        case .day: "Thumbs Up per Day"
-        case .weekOfYear: "Thumbs Up per Week"
-        default: "Thumbs Up per Month"
+        switch period {
+        case .week: "Thumbs Up per Day"
+        case .month: "Thumbs Up per Week"
+        case .year, .all: "Thumbs Up per Month"
         }
     }
 }
