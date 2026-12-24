@@ -251,6 +251,15 @@ struct BrewStatisticsTests {
 
     @Test func picksTheMostBrewedCoffeeRoasterAndRoast() {
         let ethiopia = makeCoffee(name: "Ethiopia", roaster: "Light House", roast: .light)
+    @Test func leavesBrewsWithoutATimeOutOfTheAverageTime() {
+        let timed = [makeBrew(daysAgo: 0, extractionTime: 28), makeBrew(daysAgo: 1, extractionTime: 32),
+                     makeBrew(daysAgo: 2, extractionTime: 0)]
+        let untimed = [makeBrew(daysAgo: 3, extractionTime: 0)]
+
+        #expect(statistics(timed).quality.averageExtractionTime == 30)
+        #expect(statistics(untimed).quality.averageExtractionTime == nil)
+    }
+
         let brazil = makeCoffee(name: "Brazil", roaster: "Dark Matter", roast: .dark)
         let kenya = makeCoffee(name: "Kenya", roaster: "Light House", roast: .light)
         let brews = [makeBrew(daysAgo: 1, coffee: ethiopia), makeBrew(daysAgo: 2, coffee: ethiopia),
