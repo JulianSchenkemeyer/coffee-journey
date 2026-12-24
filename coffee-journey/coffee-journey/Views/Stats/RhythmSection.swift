@@ -48,9 +48,11 @@ struct RhythmSection: View {
 
             if let peakHour = rhythm.peakHour {
                 StatsBlock(title: "Brews by Time of Day",
-                           caption: Text("Most brews around \(time(at: peakHour), format: .dateTime.hour().minute()).")) {
+                           caption: Text("Most brews around \(ClockHour.date(peakHour), format: ClockHour.format).")) {
                     TimeOfDayChart(byHour: rhythm.byHour)
                 }
+                // Text and Charts format dates in the environment's time zone.
+                .environment(\.timeZone, ClockHour.calendar.timeZone)
             }
 
             if !rhythm.busiestDays.isEmpty {
@@ -75,9 +77,23 @@ struct RhythmSection: View {
         let format = Date.FormatStyle.dateTime.weekday(.wide).day().month()
         return calendar.isDate(day, equalTo: .now, toGranularity: .year) ? format : format.year()
     }
+}
 
-    private func time(at hour: Int) -> Date {
-        calendar.date(bySettingHour: hour, minute: 0, second: 0, of: .now) ?? .now
+
+/// Hours of the day as times on a fixed day in UTC, where no clock change can merge or skip
+/// an hour. Views that show them set this calendar's time zone in the environment, so
+/// 09:00 stays 09:00.
+private enum ClockHour {
+    static let calendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        return calendar
+    }()
+
+    static let format = Date.FormatStyle.dateTime.hour().minute()
+
+    static func date(_ hour: Int) -> Date {
+        Date(timeIntervalSinceReferenceDate: Double(hour) * 60 * 60)
     }
 }
 
@@ -87,28 +103,22 @@ struct RhythmSection: View {
 private struct TimeOfDayChart: View {
     let byHour: [BrewStatistics.HourCount]
 
-    private var calendar: Calendar { .current }
-
     private var shownHours: ClosedRange<Int> {
         let hours = byHour.filter { $0.count > 0 }.map(\.hour)
         guard let first = hours.min(), let last = hours.max() else { return 0...23 }
         return max(first - 1, 0)...min(last + 1, 23)
     }
 
-    // Hours are plotted as times of today, so the axis can show them as clock times.
-    private func time(at hour: Int) -> Date {
-        calendar.date(bySettingHour: hour, minute: 0, second: 0, of: .now) ?? .now
-    }
-
     var body: some View {
         let hours = shownHours
-        let start = time(at: hours.lowerBound)
-        let end = calendar.date(byAdding: .hour, value: 1, to: time(at: hours.upperBound)) ?? start
+        // Plotted as clock times, so the axis can label them that way.
+        let start = ClockHour.date(hours.lowerBound)
+        let end = ClockHour.date(hours.upperBound + 1)
         let labelStride = hours.count > 12 ? 4 : hours.count > 6 ? 2 : 1
 
         Chart(byHour.filter { hours.contains($0.hour) }) { entry in
             BarMark(
-                x: .value("Time", time(at: entry.hour), unit: .hour),
+                x: .value("Time", ClockHour.date(entry.hour), unit: .hour, calendar: ClockHour.calendar),
                 y: .value("Brews", entry.count),
                 width: .ratio(0.7)
             )
@@ -117,9 +127,12 @@ private struct TimeOfDayChart: View {
         }
         .chartXScale(domain: start...end)
         .chartXAxis {
-            AxisMarks(values: .stride(by: .hour, count: labelStride)) { _ in
+            AxisMarks(values: .stride(by: .hour, count: labelStride, calendar: ClockHour.calendar)) { value in
                 AxisTick()
-                AxisValueLabel(format: .dateTime.hour().minute())
+                // A Text label, because only Text formats in the environment's time zone.
+                if let time = value.as(Date.self) {
+                    AxisValueLabel { Text(time, format: ClockHour.format) }
+                }
             }
         }
         .chartYAxis { AxisMarks(values: .automatic(desiredCount: 3)) }
