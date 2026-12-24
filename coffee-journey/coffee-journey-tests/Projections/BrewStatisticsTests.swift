@@ -316,6 +316,18 @@ struct BrewStatisticsTests {
         #expect(best?.brewCount == 5)
     }
 
+    @Test func breaksATieForTheBestCoffeeByTheMostRecentBrew() {
+        let older = makeCoffee(name: "Older")
+        let newer = makeCoffee(name: "Newer")
+        // Both have 5 of 5 thumbs up. Newer was brewed last, at noon today.
+        let olderBrews = (0..<5).map { makeBrew(daysAgo: $0, coffee: older) }
+        let newerBrews = (0..<5).map { makeBrew(daysAgo: $0, hour: 12, coffee: newer) }
+
+        let best = statistics(olderBrews + newerBrews).favorites.bestCoffee
+
+        #expect(best?.coffee == newer)
+    }
+
     // MARK: Empty
 
     @Test func handlesAPeriodWithoutBrews() {
