@@ -85,7 +85,7 @@ struct ConsumptionSection: View {
                     Button {
                         withAnimation { showsAllCoffees.toggle() }
                     } label: {
-                        Text(showsAllCoffees ? "Show Less" : "Show All \(coffees.count) Coffees")
+                        Text(showsAllCoffees ? "Show Less" : "Show All ^[\(coffees.count) Coffee](inflect: true)")
                             .font(.subheadline)
                     }
                     .buttonStyle(.borderless)
@@ -115,10 +115,10 @@ struct ConsumptionSection: View {
     }
 
     private var bucketTitle: LocalizedStringKey {
-        switch period.bucketUnit {
-        case .day: "Beans per Day"
-        case .weekOfYear: "Beans per Week"
-        default: "Beans per Month"
+        switch period {
+        case .week: "Beans per Day"
+        case .month: "Beans per Week"
+        case .year, .all: "Beans per Month"
         }
     }
 
