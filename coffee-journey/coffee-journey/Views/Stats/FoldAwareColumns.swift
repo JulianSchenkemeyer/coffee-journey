@@ -15,9 +15,7 @@ extension GeometryProxy {
     /// as on the inner display held upright, runs across the scrolling content instead and
     /// is left alone, like the system does for scroll views.
     nonisolated var verticalFoldSpan: ClosedRange<CGFloat>? {
-        // Folds are reported from iOS 27.1, and no earlier device has one.
-        guard #available(iOS 27.1, *),
-              let fold = reservedRegions(kind: .division).first(where: { $0.frame.height > $0.frame.width })
+        guard let fold = reservedRegions(kind: .division).first(where: { $0.frame.height > $0.frame.width })
         else { return nil }
         return fold.frame.minX...fold.frame.maxX
     }
