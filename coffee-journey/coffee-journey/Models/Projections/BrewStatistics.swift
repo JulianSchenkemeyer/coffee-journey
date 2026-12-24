@@ -257,21 +257,12 @@ extension BrewStatistics {
         var total: Int { sourSide + balanced + bitterSide }
     }
 
-    struct TasteCount: Identifiable, Equatable {
-        let taste: BrewTaste
-        let count: Int
-
-        var id: Int { taste.rawValue }
-    }
-
     /// How the brews turned out.
     struct Quality {
         /// 0...1, or nil without brews.
         let thumbsUpRate: Double?
         /// Only buckets that have brews, oldest first.
         let rateBuckets: [RateBucket]
-        /// Every taste from sour to bitter.
-        let tasteCounts: [TasteCount]
         let averageRatio: Double?
         /// In seconds.
         let averageExtractionTime: Double?
@@ -287,7 +278,6 @@ extension BrewStatistics {
             }
 
             let countsByTaste = Dictionary(grouping: brews, by: \.tasteDescription).mapValues(\.count)
-            tasteCounts = BrewTaste.allCases.map { TasteCount(taste: $0, count: countsByTaste[$0] ?? 0) }
 
             let ratios = brews.compactMap { BrewSummary(brew: $0).ratio }
             averageRatio = ratios.isEmpty ? nil : ratios.reduce(0, +) / Double(ratios.count)
