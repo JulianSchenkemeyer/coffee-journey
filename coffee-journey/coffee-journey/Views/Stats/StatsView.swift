@@ -43,22 +43,22 @@ struct StatsView: View {
                     } else {
                         let layout = StatsLayout(width: contentWidth)
 
-                        HighlightsSection(stats: stats, columns: layout.highlightColumns)
+                        HighlightsSection(stats: stats, columns: layout.highlightColumns,
+                                          showsIcons: layout.highlightIcons, groupSpacing: 24)
 
                         if layout.sectionsSideBySide {
                             // Two columns, each with one tall and one short section, so their
-                            // heights end up roughly even.
-                            HStack(alignment: .top, spacing: 24) {
+                            // heights end up roughly even. They step aside for the fold.
+                            FoldAwareColumns {
                                 VStack(spacing: 24) {
                                     RhythmSection(rhythm: stats.rhythm)
                                     FavoritesSection(favorites: stats.favorites)
                                 }
-                                .frame(maxWidth: .infinity)
+                            } trailing: {
                                 VStack(spacing: 24) {
                                     ConsumptionSection(consumption: stats.consumption, period: period)
                                     QualitySection(quality: stats.quality, period: period)
                                 }
-                                .frame(maxWidth: .infinity)
                             }
                         } else {
                             RhythmSection(rhythm: stats.rhythm)
@@ -93,10 +93,13 @@ private struct StatsLayout {
     let width: CGFloat
 
     /// 2 cards per row on a phone, all 6 in one row when they fit, 3 in between,
-    /// so no row is left half empty.
+    /// so no row is left half empty. The open iPhone Duo in landscape fits 6.
     var highlightColumns: Int {
-        if width >= 900 { 6 } else if width >= 520 { 3 } else { 2 }
+        if width >= 720 { 6 } else if width >= 520 { 3 } else { 2 }
     }
+
+    /// A row of 6 has room for the icons only from this width on.
+    var highlightIcons: Bool { highlightColumns < 6 || width >= 900 }
 
     /// Side by side, each section gets about as much room as on a phone; any narrower and
     /// the charts get cramped. The open iPhone Duo is just above this width.
