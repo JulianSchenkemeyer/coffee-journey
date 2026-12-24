@@ -72,6 +72,8 @@ Deleting a model affects its relations as follows:
 
 Values that can be calculated from stored data are not saved. Small structs in `Models/Projections/` derive them from the models, for example `BeanFreshness`, `SupplyForecast` and `DialingInProgress`. They contain no formatting, which belongs to the views.
 
+`BrewStatistics` feeds the Stats tab. It takes all brews and refills, a `StatsPeriod`, the current date and a calendar, and derives the rhythm, consumption, quality and favorites for that period. It only sees data that still exists, so the brews of a deleted coffee drop out of the stats.
+
 ## Use cases
 
 Each action is a small struct with a `callAsFunction` method, such as `CreateRecipe` or `RefillBeans`. It receives its repositories through its initializer. Rules that must always hold are enforced here, even if a form already checks them.
