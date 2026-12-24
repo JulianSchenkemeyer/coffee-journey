@@ -36,7 +36,7 @@ struct RecipeFormView: View {
                 extractionTime: $extractionTime,
                 amountBeans: $amountBeans,
                 output: $output,
-                appliesGrinderStartingPoint: !isEditMode,
+                isEquipmentFixed: isEditMode,
                 isDuplicate: isDuplicate
             )
             .navigationTitle(isEditMode ? "Edit Recipe" : "New Recipe")
@@ -61,7 +61,7 @@ struct RecipeFormView: View {
     private var isEditMode: Bool { recipe != nil }
 
     private var isDuplicate: Bool {
-        coffee.hasRecipe(brewer: selectedBrewer, grinder: selectedGrinder, excluding: recipe)
+        !isEditMode && coffee.hasRecipe(brewer: selectedBrewer, grinder: selectedGrinder)
     }
 
     private var isFormValid: Bool {
@@ -85,7 +85,7 @@ struct RecipeFormView: View {
 
         do {
             if let recipe = recipe {
-                try updateRecipe(recipe, brewer: selectedBrewer, grinder: selectedGrinder)
+                try updateRecipe(recipe)
             } else {
                 try createNewRecipe(brewer: selectedBrewer, grinder: selectedGrinder)
             }
@@ -95,10 +95,9 @@ struct RecipeFormView: View {
         }
     }
 
-    private func updateRecipe(_ recipe: Recipe, brewer: Equipment, grinder: Equipment) throws {
+    private func updateRecipe(_ recipe: Recipe) throws {
         let request = UpdateRecipeRequest(
-            brewer: brewer,
-            grinder: grinder,
+            changing: recipe,
             temperature: temperature,
             grindSetting: grindSetting,
             extractionTime: extractionTime,

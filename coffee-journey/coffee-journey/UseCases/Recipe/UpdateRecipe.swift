@@ -13,22 +13,26 @@ import SwiftData
 
     @discardableResult
     func callAsFunction(recipe: Recipe, request: UpdateRecipeRequest) throws -> Recipe {
-        if recipe.coffee?.hasRecipe(brewer: request.brewer, grinder: request.grinder, excluding: recipe) == true {
-            throw RecipeError.duplicateEquipmentPair
+        if let temperature = request.temperature {
+            recipe.minTemperature = temperature
+            recipe.maxTemperature = temperature
         }
-
-        recipe.brewer = request.brewer
-        recipe.grinder = request.grinder
-        recipe.minTemperature = request.temperature
-        recipe.maxTemperature = request.temperature
-        recipe.minGrindSetting = request.grindSetting
-        recipe.maxGrindSetting = request.grindSetting
-        recipe.minExtractionTime = request.extractionTime
-        recipe.maxExtractionTime = request.extractionTime
-        recipe.minAmountBeans = request.amountBeans
-        recipe.maxAmountBeans = request.amountBeans
-        recipe.minOutput = request.output
-        recipe.maxOutput = request.output
+        if let grindSetting = request.grindSetting {
+            recipe.minGrindSetting = grindSetting
+            recipe.maxGrindSetting = grindSetting
+        }
+        if let extractionTime = request.extractionTime {
+            recipe.minExtractionTime = extractionTime
+            recipe.maxExtractionTime = extractionTime
+        }
+        if let amountBeans = request.amountBeans {
+            recipe.minAmountBeans = amountBeans
+            recipe.maxAmountBeans = amountBeans
+        }
+        if let output = request.output {
+            recipe.minOutput = output
+            recipe.maxOutput = output
+        }
         return try repository.update(recipe)
     }
 }

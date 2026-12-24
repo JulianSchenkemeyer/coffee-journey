@@ -189,111 +189,77 @@ struct RecipeUseCasesTests {
 
     // MARK: - UpdateRecipe
 
-    @Test func updateRecipeAppliesRequestFields() throws {
+    @Test func updateRecipeReplacesRangesWithNewValues() throws {
         let (repository, context) = try prepareEnvironment()
         let useCase = UpdateRecipe(repository: repository)
         let recipe = makeWideRecipe(into: context)
-        let brewer = makeEquipment("Robot", type: .machine, into: context)
-        let grinder = makeEquipment("C40", type: .grinder, into: context)
         let request = UpdateRecipeRequest(
-            brewer: brewer,
-            grinder: grinder,
-            temperature: 93,
+            temperature: 91,
             grindSetting: 9.5,
-            extractionTime: 30,
-            amountBeans: 18.0,
+            extractionTime: 31,
+            amountBeans: 18.5,
             output: 36.0
-        )
-
-        try useCase(recipe: recipe, request: request)
-
-        #expect(recipe.brewer?.persistentModelID == brewer.persistentModelID)
-        #expect(recipe.grinder?.persistentModelID == grinder.persistentModelID)
-        #expect(recipe.minTemperature == 93)
-        #expect(recipe.maxTemperature == 93)
-        #expect(recipe.minGrindSetting == 9.5)
-        #expect(recipe.maxGrindSetting == 9.5)
-        #expect(recipe.minExtractionTime == 30)
-        #expect(recipe.maxExtractionTime == 30)
-        #expect(recipe.minAmountBeans == 18.0)
-        #expect(recipe.maxAmountBeans == 18.0)
-        #expect(recipe.minOutput == 36.0)
-        #expect(recipe.maxOutput == 36.0)
-    }
-
-    @Test func updateRecipeCollapsesRangesToSingleValue() throws {
-        let (repository, context) = try prepareEnvironment()
-        let useCase = UpdateRecipe(repository: repository)
-        let recipe = makeWideRecipe(into: context)  // starts with wide ranges
-        let request = UpdateRecipeRequest(
-            brewer: makeEquipment("Robot", type: .machine, into: context),
-            grinder: makeEquipment("C40", type: .grinder, into: context),
-            temperature: 93,
-            grindSetting: 9.0,
-            extractionTime: 30,
-            amountBeans: 18.0,
-            output: 33.0
-        )
-
-        try useCase(recipe: recipe, request: request)
-
-        #expect(recipe.minTemperature == recipe.maxTemperature)
-        #expect(recipe.minGrindSetting == recipe.maxGrindSetting)
-        #expect(recipe.minExtractionTime == recipe.maxExtractionTime)
-        #expect(recipe.minAmountBeans == recipe.maxAmountBeans)
-        #expect(recipe.minOutput == recipe.maxOutput)
-    }
-
-    @Test func updateRecipeReturnsSameRecipe() throws {
-        let (repository, context) = try prepareEnvironment()
-        let useCase = UpdateRecipe(repository: repository)
-        let recipe = makeWideRecipe(into: context)
-        let request = UpdateRecipeRequest(
-            brewer: makeEquipment("Robot", type: .machine, into: context),
-            grinder: makeEquipment("C40", type: .grinder, into: context),
-            temperature: 93,
-            grindSetting: 9.0,
-            extractionTime: 30,
-            amountBeans: 18.0,
-            output: 33.0
         )
 
         let result = try useCase(recipe: recipe, request: request)
 
         #expect(result.persistentModelID == recipe.persistentModelID)
+        #expect(recipe.minTemperature == 91)
+        #expect(recipe.maxTemperature == 91)
+        #expect(recipe.minGrindSetting == 9.5)
+        #expect(recipe.maxGrindSetting == 9.5)
+        #expect(recipe.minExtractionTime == 31)
+        #expect(recipe.maxExtractionTime == 31)
+        #expect(recipe.minAmountBeans == 18.5)
+        #expect(recipe.maxAmountBeans == 18.5)
+        #expect(recipe.minOutput == 36.0)
+        #expect(recipe.maxOutput == 36.0)
     }
 
-    private func makeUpdateRequest(brewer: Equipment, grinder: Equipment) -> UpdateRecipeRequest {
-        UpdateRecipeRequest(
-            brewer: brewer,
-            grinder: grinder,
-            temperature: 93,
-            grindSetting: 9.0,
-            extractionTime: 30,
-            amountBeans: 18.0,
-            output: 33.0
-        )
-    }
-
-    @Test func updateRecipeRejectsPairOfAnotherRecipe() throws {
+    @Test func updateRecipeKeepsAllRangesWhenNothingChanged() throws {
         let (repository, context) = try prepareEnvironment()
-        let create = CreateRecipe(repository: repository)
         let useCase = UpdateRecipe(repository: repository)
-        let coffee = makeCoffee(into: context)
-        let brewer = makeEquipment("Robot", type: .machine, into: context)
-        let c40 = makeEquipment("C40", type: .grinder, into: context)
-        let kUltra = makeEquipment("K-Ultra", type: .grinder, into: context)
-        try create(request: makeCreateRequest(coffee: coffee, brewer: brewer, grinder: c40))
-        let other = try create(request: makeCreateRequest(coffee: coffee, brewer: brewer, grinder: kUltra))
+        let recipe = makeWideRecipe(into: context)
 
-        #expect(throws: RecipeError.self) {
-            try useCase(recipe: other, request: makeUpdateRequest(brewer: brewer, grinder: c40))
-        }
-        #expect(other.grinder?.persistentModelID == kUltra.persistentModelID)
-        #expect(other.minTemperature == 94)
+        try useCase(recipe: recipe, request: makeUnchangedRequest(for: recipe))
+
+        #expect(recipe.minTemperature == 88)
+        #expect(recipe.maxTemperature == 98)
+        #expect(recipe.minGrindSetting == 7.0)
+        #expect(recipe.maxGrindSetting == 12.0)
+        #expect(recipe.minExtractionTime == 22)
+        #expect(recipe.maxExtractionTime == 38)
+        #expect(recipe.minAmountBeans == 16.0)
+        #expect(recipe.maxAmountBeans == 20.0)
+        #expect(recipe.minOutput == 28.0)
+        #expect(recipe.maxOutput == 40.0)
     }
 
-    @Test func updateRecipeAllowsKeepingItsOwnPair() throws {
+    @Test func updateRecipeReplacesOnlyTheChangedRange() throws {
+        let (repository, context) = try prepareEnvironment()
+        let useCase = UpdateRecipe(repository: repository)
+        let recipe = makeWideRecipe(into: context)
+
+        try useCase(recipe: recipe, request: makeUnchangedRequest(for: recipe, temperature: 95))
+
+        #expect(recipe.minTemperature == 95)
+        #expect(recipe.maxTemperature == 95)
+        #expect(recipe.minGrindSetting == 7.0)
+        #expect(recipe.maxGrindSetting == 12.0)
+        #expect(recipe.minAmountBeans == 16.0)
+        #expect(recipe.maxAmountBeans == 20.0)
+    }
+
+    @Test func updateRequestIgnoresStepperRoundingErrors() throws {
+        let (_, context) = try prepareEnvironment()
+        let recipe = makeWideRecipe(into: context)
+
+        let request = makeUnchangedRequest(for: recipe, amountBeans: recipe.amountBeans.nextUp)
+
+        #expect(request.amountBeans == nil)
+    }
+
+    @Test func updateRecipeKeepsItsEquipment() throws {
         let (repository, context) = try prepareEnvironment()
         let create = CreateRecipe(repository: repository)
         let useCase = UpdateRecipe(repository: repository)
@@ -302,9 +268,23 @@ struct RecipeUseCasesTests {
         let grinder = makeEquipment("C40", type: .grinder, into: context)
         let recipe = try create(request: makeCreateRequest(coffee: coffee, brewer: brewer, grinder: grinder))
 
-        try useCase(recipe: recipe, request: makeUpdateRequest(brewer: brewer, grinder: grinder))
+        try useCase(recipe: recipe, request: UpdateRecipeRequest(temperature: 93))
 
         #expect(recipe.minTemperature == 93)
+        #expect(recipe.brewer?.persistentModelID == brewer.persistentModelID)
+        #expect(recipe.grinder?.persistentModelID == grinder.persistentModelID)
+    }
+
+    // What the form sends when it is saved with the values it loaded.
+    private func makeUnchangedRequest(for recipe: Recipe, temperature: Int? = nil, amountBeans: Double? = nil) -> UpdateRecipeRequest {
+        UpdateRecipeRequest(
+            changing: recipe,
+            temperature: temperature ?? recipe.temperature,
+            grindSetting: recipe.grindSetting,
+            extractionTime: recipe.extractionTime,
+            amountBeans: amountBeans ?? recipe.amountBeans,
+            output: recipe.output
+        )
     }
 
     // MARK: - DeleteRecipe

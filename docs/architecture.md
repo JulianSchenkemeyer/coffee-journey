@@ -56,7 +56,7 @@ erDiagram
 ```
 
 - **Coffee** is a bean on the shelf, including its remaining amount.
-- **Recipe** holds the minimum and maximum of each brew parameter for one brewer and grinder on one coffee. It has no name ([ADR 0001](decisions/0001-identify-recipes-by-equipment-pair.md)). The suggested value for a brew is the midpoint of each range.
+- **Recipe** holds the minimum and maximum of each brew parameter for one brewer and grinder on one coffee. It has no name ([ADR 0001](decisions/0001-identify-recipes-by-equipment-pair.md)). The suggested value for a brew is the midpoint of each range. The brewer and grinder are fixed once the recipe exists ([ADR NNNN](decisions/NNNN-fix-a-recipes-equipment-after-creation.md)). Editing a recipe replaces only the ranges whose value was changed, while calibrating replaces all of them.
 - **Brew** is one logged shot with its parameters, taste, clarity and a thumbs-up or thumbs-down rating.
 - **Equipment** counts its uses. A **MaintenanceTemplate** is its checklist, and a **MaintenanceInstance** records one completed run.
 
