@@ -72,7 +72,11 @@ struct EquipmentHeaderView: View {
 }
 
 
+#if DEBUG
+
 #Preview {
     EquipmentHeaderView(equipment: .Mock.leverMachine)
         .padding()
 }
+
+#endif

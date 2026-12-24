@@ -35,6 +35,10 @@ struct ContentView: View {
     }
 }
 
+#if DEBUG
+
 #Preview(traits: .modifier(SampleDataModifier())) {
     ContentView()
 }
+
+#endif

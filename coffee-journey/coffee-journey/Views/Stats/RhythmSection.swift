@@ -142,6 +142,8 @@ private struct TimeOfDayChart: View {
 }
 
 
+#if DEBUG
+
 #Preview(traits: .modifier(SampleDataModifier())) {
     @Previewable @Query var brews: [Brew]
     @Previewable @Query var refills: [Refill]
@@ -151,3 +153,5 @@ private struct TimeOfDayChart: View {
             .padding(24)
     }
 }
+
+#endif

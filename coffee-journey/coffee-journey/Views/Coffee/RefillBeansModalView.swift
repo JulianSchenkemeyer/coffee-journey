@@ -75,6 +75,10 @@ struct RefillBeansModalView: View {
 }
 
 
+#if DEBUG
+
 #Preview {
     RefillBeansModalView(coffee: Coffee.Mock.espresso)
 }
+
+#endif

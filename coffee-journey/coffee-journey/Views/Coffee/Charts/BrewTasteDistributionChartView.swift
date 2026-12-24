@@ -166,6 +166,10 @@ struct BrewTasteDistributionChartView: View {
 }
 
 
+#if DEBUG
+
 #Preview {
     BrewTasteDistributionChartView(brews: Brew.Mock.brews)
 }
+
+#endif

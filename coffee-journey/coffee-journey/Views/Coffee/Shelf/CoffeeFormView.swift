@@ -74,6 +74,8 @@ struct CoffeeFormView: View {
 }
 
 
+#if DEBUG
+
 #Preview {
     @Previewable @State var name = "Ethiopia Yirgacheffe"
     @Previewable @State var roaster = "Local Roaster"
@@ -97,3 +99,5 @@ struct CoffeeFormView: View {
         )
     }
 }
+
+#endif

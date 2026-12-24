@@ -39,6 +39,10 @@ struct SearchResultsView<T: SearchableModel, R: ResultRowRenderer>: View where R
 }
 
 
+#if DEBUG
+
 #Preview {
     SearchResultsView(searchTerm: "Test", renderer: CoffeeRowRenderer(), selection: .constant(nil))
 }
+
+#endif

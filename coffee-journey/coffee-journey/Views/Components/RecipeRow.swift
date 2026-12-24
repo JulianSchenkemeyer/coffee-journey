@@ -53,6 +53,8 @@ struct RecipeRow: View {
 }
 
 
+#if DEBUG
+
 #Preview(traits: .modifier(SampleDataModifier())) {
     List {
         RecipeRow(recipe: .Mock.espressoUsed)
@@ -71,3 +73,5 @@ struct RecipeRow: View {
     }
     .environment(\.sweetSpotTracker, tracker)
 }
+
+#endif

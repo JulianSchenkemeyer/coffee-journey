@@ -54,7 +54,11 @@ struct EquipmentShelfEntryView: View {
     }
 }
 
+#if DEBUG
+
 #Preview {
     EquipmentShelfEntryView(equipment: Equipment.Mock.leverMachine)
     EquipmentShelfEntryView(equipment: Equipment.Mock.kettle)
 }
+
+#endif

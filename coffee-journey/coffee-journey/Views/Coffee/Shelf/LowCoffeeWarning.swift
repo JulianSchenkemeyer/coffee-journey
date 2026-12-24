@@ -23,6 +23,10 @@ struct LowCoffeeWarning: View {
 }
 
 
+#if DEBUG
+
 #Preview {
     LowCoffeeWarning()
 }
+
+#endif

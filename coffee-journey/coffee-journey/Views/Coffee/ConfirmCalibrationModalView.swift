@@ -90,6 +90,8 @@ private struct ComparisonRow<V: Equatable, F: FormatStyle>: View where F.FormatI
     }
 }
 
+#if DEBUG
+
 #Preview {
     @Previewable let request = CalibrateRecipeRequest(
         recipe: .Mock.espresso,
@@ -106,3 +108,5 @@ private struct ComparisonRow<V: Equatable, F: FormatStyle>: View where F.FormatI
                 .presentationDetents([.fraction(0.45)])
         }
 }
+
+#endif

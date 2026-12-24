@@ -143,6 +143,8 @@ private struct RangeBarTrack: View {
 }
 
 
+#if DEBUG
+
 #Preview(traits: .modifier(SampleDataModifier())) {
     let oneDecimal = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(1))
     let whole = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0))
@@ -188,3 +190,5 @@ private struct RangeBarTrack: View {
         }
     }
 }
+
+#endif

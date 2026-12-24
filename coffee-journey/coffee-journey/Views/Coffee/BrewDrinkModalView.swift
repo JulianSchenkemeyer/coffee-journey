@@ -195,6 +195,10 @@ struct BrewDrinkModalView: View {
 }
 
 
+#if DEBUG
+
 #Preview {
     BrewDrinkModalView(coffee: Coffee.Mock.espresso)
 }
+
+#endif
