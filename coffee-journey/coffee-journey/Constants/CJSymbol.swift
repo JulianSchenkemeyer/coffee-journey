@@ -10,6 +10,7 @@ enum CJSymbol {
         static let brewHistory = "square.stack.fill"
         static let coffee = "cup.and.heat.waves"
         static let equipment = "wrench.and.screwdriver"
+        static let stats = "chart.bar.xaxis"
     }
     
     enum Action {
@@ -47,6 +48,15 @@ enum CJSymbol {
         static let flowRate = "waveform.path"
     }
     
+    enum Stats {
+        static let brews = "cup.and.heat.waves.fill"
+        static let brewsPerDay = "calendar"
+        static let beansUsed = "scalemass.fill"
+        static let averageDose = "scalemass"
+        static let thumbsUp = "hand.thumbsup.fill"
+        static let ratio = "divide"
+    }
+
     enum Equipment {
         static let type = "tag.fill"
         static let brand = "building.2.fill"

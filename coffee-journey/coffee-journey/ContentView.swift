@@ -25,6 +25,10 @@ struct ContentView: View {
                         EquipmentShelfView()
                             .environment(\.router, equipmentRouter)
                     }
+                    // Display-only, so it needs no router of its own.
+                    Tab("Stats", systemImage: CJSymbol.Navigation.stats) {
+                        StatsView()
+                    }
                 }
             }
         }
