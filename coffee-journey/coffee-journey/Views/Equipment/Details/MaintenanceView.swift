@@ -19,6 +19,8 @@ struct MaintenanceView: View {
 
     @State private var completedStepIDs: Set<PersistentIdentifier> = []
     @State private var isEditingTemplate = false
+    // Blocks a second tap until the sheet has closed, so a maintenance is stored only once.
+    @State private var isSaving = false
     @State private var didComplete = false
 
     var orderedSteps: [MaintenanceTemplateStep] {
@@ -71,7 +73,7 @@ struct MaintenanceView: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                 }
-                .disabled(completedStepIDs.isEmpty)
+                .disabled(completedStepIDs.isEmpty || isSaving)
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .disabled(maintenanceTemplate == nil)
@@ -88,7 +90,8 @@ struct MaintenanceView: View {
     }
     
     private func submit() {
-        guard let template = maintenanceTemplate, let equipment = template.equipment else { return }
+        guard !isSaving, let template = maintenanceTemplate, let equipment = template.equipment else { return }
+        isSaving = true
         let completedSteps = template.steps
             .filter { completedStepIDs.contains($0.id) }
             .map(\.title)
@@ -102,6 +105,7 @@ struct MaintenanceView: View {
                 didComplete = true
                 sheetCoordinator.dismiss()
             } catch {
+                isSaving = false
                 alertCoordinator.show(error)
             }
         }

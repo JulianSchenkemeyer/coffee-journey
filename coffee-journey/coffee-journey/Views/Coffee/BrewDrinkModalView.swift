@@ -41,6 +41,8 @@ struct BrewDrinkModalView: View {
     @State private var taste = RecipeConstants.Taste.defaultValue
     @State private var clarity = RecipeConstants.Clarity.defaultValue
 
+    // Blocks a second tap until the sheet has closed, so a brew is stored only once.
+    @State private var isSaving = false
     @State private var didSave = false
 
     // Starts from `recipe`, or the coffee's last used recipe when none is given.
@@ -111,6 +113,7 @@ struct BrewDrinkModalView: View {
                         Button("Back") {
                             withAnimation { stage = .parameters }
                         }
+                        .disabled(isSaving)
                     }
                 }
             }
@@ -159,13 +162,15 @@ struct BrewDrinkModalView: View {
                 .tint(.semanticPositive)
             }
             .buttonStyle(.glassProminent)
+            .disabled(isSaving)
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 20)
         }
     }
 
     private func saveBrew(with rating: BrewRating) {
-        guard let selectedRecipe else { return }
+        guard !isSaving, let selectedRecipe else { return }
+        isSaving = true
 
         let brew = Brew(
             date: .now,
@@ -187,6 +192,7 @@ struct BrewDrinkModalView: View {
                 didSave = true
                 sheetCoordinator.dismiss()
             } catch {
+                isSaving = false
                 alertCoordinator.show(error)
             }
         }
