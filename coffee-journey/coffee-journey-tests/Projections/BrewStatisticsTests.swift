@@ -93,12 +93,16 @@ struct BrewStatisticsTests {
         #expect(stats.interval.end == date(daysAgo: -1, hour: 0))
     }
 
-    @Test func yearCoversTheLastYearIncludingToday() {
-        let brews = [makeBrew(daysAgo: 364), makeBrew(daysAgo: 365)]
+    @Test func yearCoversTheCurrentMonthAndTheElevenBefore() {
+        // 1 January 2026 is 357 days before 24 December 2026.
+        let brews = [makeBrew(daysAgo: 357), makeBrew(daysAgo: 358)]
 
         let stats = statistics(brews, period: .year)
 
         #expect(stats.brewCount == 1)
+        #expect(stats.interval.start == date(daysAgo: 357, hour: 0))
+        #expect(stats.consumption.buckets.count == 12)
+        #expect(stats.consumption.buckets.first?.start == date(daysAgo: 357, hour: 0))
     }
 
     @Test func allStartsOnTheDayOfTheEarliestBrewOrRefill() {
@@ -247,10 +251,6 @@ struct BrewStatisticsTests {
         #expect(stats.quality.averageExtractionTime == 30)
     }
 
-    // MARK: Favorites
-
-    @Test func picksTheMostBrewedCoffeeRoasterAndRoast() {
-        let ethiopia = makeCoffee(name: "Ethiopia", roaster: "Light House", roast: .light)
     @Test func leavesBrewsWithoutATimeOutOfTheAverageTime() {
         let timed = [makeBrew(daysAgo: 0, extractionTime: 28), makeBrew(daysAgo: 1, extractionTime: 32),
                      makeBrew(daysAgo: 2, extractionTime: 0)]
@@ -260,6 +260,10 @@ struct BrewStatisticsTests {
         #expect(statistics(untimed).quality.averageExtractionTime == nil)
     }
 
+    // MARK: Favorites
+
+    @Test func picksTheMostBrewedCoffeeRoasterAndRoast() {
+        let ethiopia = makeCoffee(name: "Ethiopia", roaster: "Light House", roast: .light)
         let brazil = makeCoffee(name: "Brazil", roaster: "Dark Matter", roast: .dark)
         let kenya = makeCoffee(name: "Kenya", roaster: "Light House", roast: .light)
         let brews = [makeBrew(daysAgo: 1, coffee: ethiopia), makeBrew(daysAgo: 2, coffee: ethiopia),
