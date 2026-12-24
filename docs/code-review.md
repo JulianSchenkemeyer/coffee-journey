@@ -8,14 +8,14 @@ The foundation is solid. The layers match the documented architecture, multi-ste
 
 Six findings are rated High:
 
-| ID | Finding | Effort |
-| --- | --- | --- |
-| [Q1](#q1-the-release-configuration-does-not-compile) | The Release configuration does not compile | S |
-| [Q2](#q2-a-double-tap-saves-the-same-brew-twice) | A double tap saves the same brew twice | S |
-| [Q3](#q3-bean-age-is-one-day-too-low-for-about-half-of-all-brews) | Bean age is one day too low for about half of all brews | S |
-| [A1](#a1-editing-a-recipe-erases-its-dialed-in-ranges) | Editing a recipe erases its dialed-in ranges | S–M |
-| [A2](#a2-changing-a-recipes-equipment-rewrites-its-brew-history) | Changing a recipe's equipment rewrites its brew history | S or L |
-| [X1](#x1-the-rating-sliders-cannot-be-used-at-the-largest-text-size) | The rating sliders cannot be used at the largest text size | S |
+| ID | Finding | Effort | Status |
+| --- | --- | --- | --- |
+| [Q1](#q1-the-release-configuration-does-not-compile) | The Release configuration does not compile | S | ✅ Fixed |
+| [Q2](#q2-a-double-tap-saves-the-same-brew-twice) | A double tap saves the same brew twice | S | ✅ Fixed |
+| [Q3](#q3-bean-age-is-one-day-too-low-for-about-half-of-all-brews) | Bean age is one day too low for about half of all brews | S | ✅ Fixed |
+| [A1](#a1-editing-a-recipe-erases-its-dialed-in-ranges) | Editing a recipe erases its dialed-in ranges | S–M | ✅ Fixed |
+| [A2](#a2-changing-a-recipes-equipment-rewrites-its-brew-history) | Changing a recipe's equipment rewrites its brew history | S or L | 🟡 Guard in place, snapshot open |
+| [X1](#x1-the-rating-sliders-cannot-be-used-at-the-largest-text-size) | The rating sliders cannot be used at the largest text size | S | Open |
 
 | Area | High | Medium | Low | Total |
 | --- | --- | --- | --- | --- |
@@ -27,7 +27,7 @@ Six findings are rated High:
 
 ### Suggested order
 
-1. **Stop wrong data and unblock releases:** Q1, Q2, Q3, A1 and the short-term guard from A2. Each day of use can add more wrong brews.
+1. ✅ **Stop wrong data and unblock releases (done):** Q1, Q2, Q3, A1 and the short-term guard from A2. Each day of use can add more wrong brews.
 2. **Small fixes with a visible effect:** X1, X2, X4, Q4, Q5, Q6, Q7, M1.
 3. **Protect the data:** A5 and A6, before the next schema change.
 4. **Performance:** P4 and P5 are small. Profile before starting P1, P2 and P3.
@@ -73,7 +73,7 @@ File paths are relative to `coffee-journey/coffee-journey` unless they start wit
 
 **High** · Effort S–M · Reproduced
 
-**Status:** Done. Saving replaces only the ranges whose value was changed.
+**Status:** ✅ Fixed. Saving replaces only the ranges whose value was changed.
 
 **Where:** [`RecipeFormView.swift:71-81`](../coffee-journey/coffee-journey/Views/Coffee/Details/RecipeFormView.swift#L71-L81), [`UpdateRecipe.swift:22-31`](../coffee-journey/coffee-journey/UseCases/Recipe/UpdateRecipe.swift#L22-L31)
 
@@ -96,7 +96,7 @@ Alternatively, let Edit change only the equipment and leave all values to Calibr
 
 **High** · Effort S for a guard, L for a snapshot · Reproduced
 
-**Status:** Guard done. A recipe's equipment is fixed once it exists, with or without brews ([ADR 0009](decisions/0009-fix-a-recipes-equipment-after-creation.md)). Storing the equipment on each brew is still open.
+**Status:** 🟡 Partly fixed. The guard is in place. A recipe's equipment is fixed once it exists, with or without brews ([ADR 0009](decisions/0009-fix-a-recipes-equipment-after-creation.md)). Storing the equipment on each brew is still open.
 
 **Where:** [`UpdateRecipe.swift:20-21`](../coffee-journey/coffee-journey/UseCases/Recipe/UpdateRecipe.swift#L20-L21), [`SchemaV6.swift:41-56`](../coffee-journey/coffee-journey/Persistence/Schema/SchemaV6.swift#L41-L56), [`BrewHistoryView.swift:86`](../coffee-journey/coffee-journey/Views/Coffee/Details/BrewHistoryView.swift#L86), [`BrewModel.swift:72`](../coffee-journey/coffee-journey/Models/BrewModel.swift#L72)
 
@@ -240,7 +240,7 @@ Alternatively, let Edit change only the equipment and leave all values to Calibr
 
 **High** · Effort S · Reproduced
 
-**Status:** Done. The Release build is a documented step before merging. There is no CI yet.
+**Status:** ✅ Fixed. The Release build is a documented step before merging. There is no CI yet.
 
 **Where:** [`DialingInChartView.swift:254-269`](../coffee-journey/coffee-journey/Views/Coffee/Charts/DialingInChartView.swift#L254-L269), [`CoffeeDetailsView.swift:197-223`](../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsView.swift#L197-L223), [`DateHelper.swift:10`](../coffee-journey/coffee-journey/PreviewContent/Helper/DateHelper.swift#L10), and the `#Preview` blocks in most views
 
@@ -259,7 +259,7 @@ xcodebuild build -scheme coffee-journey -configuration Release \
 
 **High** · Effort S · Reproduced
 
-**Status:** Done, including refilling and completing maintenance.
+**Status:** ✅ Fixed, including refilling and completing maintenance.
 
 **Where:** [`BrewDrinkModalView.swift:167-194`](../coffee-journey/coffee-journey/Views/Coffee/BrewDrinkModalView.swift#L167-L194)
 
@@ -285,7 +285,7 @@ Refilling ([`RefillBeansModalView.swift:66-74`](../coffee-journey/coffee-journey
 
 **High** · Effort S, plus a decision about stored values · Reproduced with the exported data
 
-**Status:** Done for new brews. Ages that are already stored stay as they are.
+**Status:** ✅ Fixed for new brews. Ages that are already stored stay as they are.
 
 **Where:** [`CoffeeModel.swift:36-42`](../coffee-journey/coffee-journey/Models/CoffeeModel.swift#L36-L42), [`BeanFreshness.swift:18-20`](../coffee-journey/coffee-journey/Models/Projections/BeanFreshness.swift#L18-L20), stored at [`BrewDrinkModalView.swift:172`](../coffee-journey/coffee-journey/Views/Coffee/BrewDrinkModalView.swift#L172)
 
