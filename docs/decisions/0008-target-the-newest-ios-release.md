@@ -1,4 +1,4 @@
-# NNNN: Target the newest iOS release
+# 0008: Target the newest iOS release
 
 - **Status:** Proposed
 - **Date:** 2026-12-24
@@ -10,10 +10,6 @@ The app targeted iOS 26.0. The Stats tab reads the fold of the iPhone Duo throug
 ## Decision
 
 The app and its tests target the newest iOS release, currently iOS 27.3. New system APIs are used directly, without availability checks.
-
-## Alternatives considered
-
-Not recorded.
 
 ## Consequences
 
