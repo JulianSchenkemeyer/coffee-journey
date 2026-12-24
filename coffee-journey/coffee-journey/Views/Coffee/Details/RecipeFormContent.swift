@@ -21,7 +21,8 @@ struct RecipeFormContent: View {
     @Binding var extractionTime: Int
     @Binding var amountBeans: Double
     @Binding var output: Double
-    var appliesGrinderStartingPoint: Bool = true
+    // An existing recipe keeps its brewer and grinder, so they are shown but cannot be picked.
+    var isEquipmentFixed: Bool = false
     var isDuplicate: Bool = false
 
     private var grindStep: Double { selectedGrinder?.grindStep ?? RecipeConstants.GrindSetting.steppedStep }
@@ -29,43 +30,10 @@ struct RecipeFormContent: View {
 
     var body: some View {
         Form {
-            Section {
-                if brewers.isEmpty {
-                    Text("Add a brewer in the Equipment tab first.")
-                        .foregroundStyle(.secondary)
-                } else {
-                    Picker("Brewer", selection: $selectedBrewer) {
-                        Text("Select…")
-                            .tag(nil as Equipment?)
-                        ForEach(brewers) { brewer in
-                            Text(brewer.name)
-                                .tag(brewer as Equipment?)
-                        }
-                    }
-                }
-
-                if grinders.isEmpty {
-                    Text("Add a grinder in the Equipment tab first.")
-                        .foregroundStyle(.secondary)
-                } else {
-                    Picker("Grinder", selection: $selectedGrinder) {
-                        Text("Select…")
-                            .tag(nil as Equipment?)
-                        ForEach(grinders) { grinder in
-                            Text(grinder.name)
-                                .tag(grinder as Equipment?)
-                        }
-                    }
-                    .onChange(of: selectedGrinder) { _, newGrinder in
-                        guard appliesGrinderStartingPoint, let newGrinder else { return }
-                        grindSetting = newGrinder.startingGrindSetting
-                    }
-                }
-
-                if isDuplicate {
-                    Text("A recipe for this brewer and grinder already exists")
-                        .foregroundStyle(.red)
-                }
+            if isEquipmentFixed {
+                fixedEquipmentSection
+            } else {
+                equipmentPickerSection
             }
 
             Section("Preparation") {
@@ -97,6 +65,60 @@ struct RecipeFormContent: View {
                         value: $output,
                         in: RecipeConstants.Output.range,
                         step: RecipeConstants.Output.step)
+            }
+        }
+    }
+
+    private var fixedEquipmentSection: some View {
+        Section {
+            LabeledContent("Brewer", value: selectedBrewer?.name ?? String(localized: "Unknown Brewer"))
+            LabeledContent("Grinder", value: selectedGrinder?.name ?? String(localized: "Unknown Grinder"))
+        } footer: {
+            if selectedBrewer == nil || selectedGrinder == nil {
+                Text("This recipe can't be edited because its equipment was deleted.")
+            } else {
+                Text("Brewer and grinder can't be changed. Create a new recipe to use other equipment.")
+            }
+        }
+    }
+
+    private var equipmentPickerSection: some View {
+        Section {
+            if brewers.isEmpty {
+                Text("Add a brewer in the Equipment tab first.")
+                    .foregroundStyle(.secondary)
+            } else {
+                Picker("Brewer", selection: $selectedBrewer) {
+                    Text("Select…")
+                        .tag(nil as Equipment?)
+                    ForEach(brewers) { brewer in
+                        Text(brewer.name)
+                            .tag(brewer as Equipment?)
+                    }
+                }
+            }
+
+            if grinders.isEmpty {
+                Text("Add a grinder in the Equipment tab first.")
+                    .foregroundStyle(.secondary)
+            } else {
+                Picker("Grinder", selection: $selectedGrinder) {
+                    Text("Select…")
+                        .tag(nil as Equipment?)
+                    ForEach(grinders) { grinder in
+                        Text(grinder.name)
+                            .tag(grinder as Equipment?)
+                    }
+                }
+                .onChange(of: selectedGrinder) { _, newGrinder in
+                    guard let newGrinder else { return }
+                    grindSetting = newGrinder.startingGrindSetting
+                }
+            }
+
+            if isDuplicate {
+                Text("A recipe for this brewer and grinder already exists")
+                    .foregroundStyle(.red)
             }
         }
     }
