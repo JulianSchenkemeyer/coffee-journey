@@ -18,60 +18,83 @@ struct HighlightsSection: View {
     /// Off when the cards are too narrow for icon and label. A fold always hides them,
     /// so the labels still fit the narrower columns at full size.
     var showsIcons = true
+    /// From `verticalFoldSpan`, read in a view that starts at the same x as this one.
+    var fold: ClosedRange<CGFloat>?
     var groupSpacing: CGFloat = 24
 
     private static let spacing: CGFloat = 12
-    private let missingValue = Text(verbatim: "–")
-
-    /// The active vertical fold within this view, in its own coordinates.
-    @State private var fold: CGRect?
 
     var body: some View {
-        let cards = cards(showingIcons: showsIcons && fold == nil)
-        Group {
-            if fold != nil || columns == cards.count {
-                let half = (cards.count + 1) / 2
-                FoldSplitLayout(fold: fold, spacing: groupSpacing) {
-                    grid(cards[..<half], columns: half)
-                    grid(cards[half...], columns: half)
-                }
-            } else {
-                grid(cards[...], columns: columns)
+        let highlights = Highlight.allCases
+        let showsIcon = showsIcons && fold == nil
+
+        if fold != nil || columns == highlights.count {
+            let half = highlights.count / 2
+            FoldAwareColumns(fold: fold, spacing: groupSpacing) {
+                grid(highlights[..<half], columns: half, showsIcon: showsIcon)
+            } trailing: {
+                grid(highlights[half...], columns: highlights.count - half, showsIcon: showsIcon)
             }
+        } else {
+            grid(highlights[...], columns: columns, showsIcon: showsIcon)
         }
-        .onGeometryChange(for: CGRect?.self) { proxy in
-            FoldSplitLayout.verticalFold(in: proxy)
-        } action: { fold = $0 }
     }
 
-    private func grid(_ cards: ArraySlice<HighlightCard>, columns: Int) -> some View {
+    private func grid(_ highlights: ArraySlice<Highlight>, columns: Int, showsIcon: Bool) -> some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Self.spacing, alignment: .top), count: columns),
                   spacing: Self.spacing) {
-            ForEach(cards.indices, id: \.self) { index in
-                cards[index]
+            ForEach(highlights) { highlight in
+                HighlightCard(title: highlight.title, symbol: highlight.symbol,
+                              value: highlight.value(in: stats), showsIcon: showsIcon)
             }
         }
     }
+}
 
-    private func cards(showingIcons: Bool) -> [HighlightCard] {
-        let cards = [
-            HighlightCard(title: "Brews", symbol: CJSymbol.Stats.brews,
-                          value: Text(StatsFormat.count(stats.brewCount))),
-            HighlightCard(title: "Brews per Day", symbol: CJSymbol.Stats.brewsPerDay,
-                          value: Text(stats.rhythm.brewsPerDay, format: .number.precision(.fractionLength(0...1)))),
-            HighlightCard(title: "Beans Used", symbol: CJSymbol.Stats.beansUsed,
-                          value: Text(StatsFormat.mass(grams: stats.consumption.gramsBrewed))),
-            HighlightCard(title: "Avg. Dose", symbol: CJSymbol.Stats.averageDose,
-                          value: stats.consumption.averageDose.map { Text(StatsFormat.mass(grams: $0, gramDigits: 0...1)) } ?? missingValue),
-            HighlightCard(title: "Thumbs Up", symbol: CJSymbol.Stats.thumbsUp,
-                          value: stats.quality.thumbsUpRate.map { Text($0, format: .percent.precision(.fractionLength(0))) } ?? missingValue),
-            HighlightCard(title: "Avg. Ratio", symbol: CJSymbol.Stats.ratio,
-                          value: stats.quality.averageRatio.map { Text("1:\($0.formatted(.number.precision(.fractionLength(1))))") } ?? missingValue)
-        ]
-        return cards.map { card in
-            var card = card
-            card.showsIcon = showingIcons
-            return card
+
+/// The facts in the order they appear.
+private enum Highlight: CaseIterable, Identifiable {
+    case brews, brewsPerDay, beansUsed, averageDose, thumbsUp, averageRatio
+
+    var id: Self { self }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .brews: "Brews"
+        case .brewsPerDay: "Brews per Day"
+        case .beansUsed: "Beans Used"
+        case .averageDose: "Avg. Dose"
+        case .thumbsUp: "Thumbs Up"
+        case .averageRatio: "Avg. Ratio"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .brews: CJSymbol.Stats.brews
+        case .brewsPerDay: CJSymbol.Stats.brewsPerDay
+        case .beansUsed: CJSymbol.Stats.beansUsed
+        case .averageDose: CJSymbol.Stats.averageDose
+        case .thumbsUp: CJSymbol.Stats.thumbsUp
+        case .averageRatio: CJSymbol.Stats.ratio
+        }
+    }
+
+    func value(in stats: BrewStatistics) -> Text {
+        let missing = Text(verbatim: "–")
+        switch self {
+        case .brews:
+            return Text(StatsFormat.count(stats.brewCount))
+        case .brewsPerDay:
+            return Text(stats.rhythm.brewsPerDay, format: .number.precision(.fractionLength(0...1)))
+        case .beansUsed:
+            return Text(StatsFormat.mass(grams: stats.consumption.gramsBrewed))
+        case .averageDose:
+            return stats.consumption.averageDose.map { Text(StatsFormat.mass(grams: $0, gramDigits: 0...1)) } ?? missing
+        case .thumbsUp:
+            return stats.quality.thumbsUpRate.map { Text($0, format: .percent.precision(.fractionLength(0))) } ?? missing
+        case .averageRatio:
+            return stats.quality.averageRatio.map { Text("1:\($0.formatted(.number.precision(.fractionLength(1))))") } ?? missing
         }
     }
 }
