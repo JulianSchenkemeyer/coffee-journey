@@ -45,6 +45,7 @@ struct RefillBeansModalView: View {
                         .fontWeight(.semibold)
                         .padding()
                 }
+                .disabled(didRefill)
             }
             .buttonStyle(.glassProminent)
             .frame(maxWidth: .infinity)
@@ -64,6 +65,9 @@ struct RefillBeansModalView: View {
     }
     
     private func refillBeans() {
+        // The sheet is still visible while it closes, so a second tap would refill again.
+        guard !didRefill else { return }
+
         do {
             _ = try coffeeUseCases.refill(coffee, Refill(amount: newBeans, roastDate: roastDate, date: .now), !keepOld)
             didRefill = true
