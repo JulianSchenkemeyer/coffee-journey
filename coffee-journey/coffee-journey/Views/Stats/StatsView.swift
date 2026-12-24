@@ -13,20 +13,19 @@ struct StatsView: View {
     @Query private var refills: [Refill]
 
     @State private var period: StatsPeriod
-    /// The width the sections can use, measured inside the horizontal padding.
-    @State private var contentWidth: CGFloat = 0
 
     init(period: StatsPeriod = .month) {
         _period = State(initialValue: period)
     }
 
     var body: some View {
-        // Computed once per update and handed to each section.
+        // Computed once per change of data or period and handed to each section. The layout
+        // state lives in `StatsContent`, so resizing or folding doesn't compute it again.
         let stats = BrewStatistics(brews: brews, refills: refills, period: period)
 
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: StatsContent.spacing) {
                     Picker("Period", selection: $period) {
                         ForEach(StatsPeriod.allCases, id: \.self) { period in
                             Text(period.label).tag(period)
@@ -41,41 +40,8 @@ struct StatsView: View {
                                                systemImage: CJSymbol.Navigation.stats,
                                                description: Text("Brews you log in this period show up here."))
                     } else {
-                        let layout = StatsLayout(width: contentWidth)
-
-                        HighlightsSection(stats: stats, columns: layout.highlightColumns,
-                                          showsIcons: layout.highlightIcons, groupSpacing: 24)
-
-                        if layout.sectionsSideBySide {
-                            // Two columns, each with one tall and one short section, so their
-                            // heights end up roughly even. They step aside for the fold.
-                            FoldAwareColumns {
-                                VStack(spacing: 24) {
-                                    RhythmSection(rhythm: stats.rhythm)
-                                    FavoritesSection(favorites: stats.favorites)
-                                }
-                            } trailing: {
-                                VStack(spacing: 24) {
-                                    ConsumptionSection(consumption: stats.consumption, period: period)
-                                    QualitySection(quality: stats.quality, period: period)
-                                }
-                            }
-                        } else {
-                            RhythmSection(rhythm: stats.rhythm)
-                            ConsumptionSection(consumption: stats.consumption, period: period)
-                            QualitySection(quality: stats.quality, period: period)
-                            FavoritesSection(favorites: stats.favorites)
-                        }
-
-                        Text("Stats cover the coffees on your shelf. Deleting a coffee also removes its brews from them.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
+                        StatsContent(stats: stats)
                     }
-                }
-                .onGeometryChange(for: CGFloat.self) { proxy in
-                    proxy.size.width
-                } action: { width in
-                    contentWidth = width
                 }
                 .padding(.horizontal, 24)
                 .padding(.bottom, 24)
@@ -83,6 +49,55 @@ struct StatsView: View {
             .cornerLightBackground()
             .navigationTitle("Stats")
         }
+    }
+}
+
+
+/// The facts and sections, arranged for the width they get and around a fold.
+private struct StatsContent: View {
+    static let spacing: CGFloat = 24
+
+    let stats: BrewStatistics
+
+    /// The width the sections can use, measured inside the horizontal padding.
+    @State private var width: CGFloat = 0
+    /// Read once here and handed down: the facts and the columns both start at x = 0.
+    @State private var fold: ClosedRange<CGFloat>?
+
+    var body: some View {
+        let layout = StatsLayout(width: width)
+
+        VStack(alignment: .leading, spacing: Self.spacing) {
+            HighlightsSection(stats: stats, columns: layout.highlightColumns,
+                              showsIcons: layout.highlightIcons, fold: fold, groupSpacing: Self.spacing)
+
+            if layout.sectionsSideBySide {
+                // Two columns, each with one tall and one short section, so their
+                // heights end up roughly even. They step aside for the fold.
+                FoldAwareColumns(fold: fold, spacing: Self.spacing) {
+                    RhythmSection(rhythm: stats.rhythm)
+                    FavoritesSection(favorites: stats.favorites)
+                } trailing: {
+                    ConsumptionSection(consumption: stats.consumption, period: stats.period)
+                    QualitySection(quality: stats.quality, period: stats.period)
+                }
+            } else {
+                RhythmSection(rhythm: stats.rhythm)
+                ConsumptionSection(consumption: stats.consumption, period: stats.period)
+                QualitySection(quality: stats.quality, period: stats.period)
+                FavoritesSection(favorites: stats.favorites)
+            }
+
+            Text("Stats cover the coffees on your shelf. Deleting a coffee also removes its brews from them.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.width
+        } action: { width = $0 }
+        .onGeometryChange(for: ClosedRange<CGFloat>?.self) { proxy in
+            proxy.verticalFoldSpan
+        } action: { fold = $0 }
     }
 }
 
