@@ -340,15 +340,18 @@ extension BrewStatistics {
                 return EquipmentPairKey(brewer: recipe.brewer?.persistentModelID, grinder: recipe.grinder?.persistentModelID)
             }, subject: \.recipe)
 
+            // Ranked by rate, then brews, then the latest brew, so a tie has a stable winner.
             bestCoffee = Dictionary(grouping: brews.filter { $0.coffee != nil }) { $0.coffee?.persistentModelID }
                 .values
                 .filter { $0.count >= Self.minimumBrewsForBest }
-                .compactMap { group -> BestCoffee? in
+                .compactMap { group -> (best: BestCoffee, latest: Date)? in
                     guard let coffee = group.first?.coffee else { return nil }
                     let rate = Double(group.filter { $0.rating == .thumbsUp }.count) / Double(group.count)
-                    return BestCoffee(coffee: coffee, thumbsUpRate: rate, brewCount: group.count)
+                    return (BestCoffee(coffee: coffee, thumbsUpRate: rate, brewCount: group.count),
+                            group.map(\.date).max() ?? .distantPast)
                 }
-                .max { ($0.thumbsUpRate, $0.brewCount) < ($1.thumbsUpRate, $1.brewCount) }
+                .max { ($0.best.thumbsUpRate, $0.best.brewCount, $0.latest) < ($1.best.thumbsUpRate, $1.best.brewCount, $1.latest) }?
+                .best
         }
 
         /// The group of brews with the most members. A tie goes to the group brewed most recently.
