@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import OSLog
 import SwiftData
 
 
@@ -13,16 +14,40 @@ import SwiftData
 enum ContainerFactory {
     private static let isPreview = ProcessInfo.processInfo
             .environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
+
+    static let defaultConfiguration = ModelConfiguration(isStoredInMemoryOnly: false)
     
-    static func create(configuration: [ModelConfiguration]) -> ModelContainer {
+    /// Opens the store on disk, and migrates it if it has an older schema. The store is copied
+    /// before a migration, and not migrated if that fails. The copy is deleted once the store is
+    /// open. Always throws a `StoreOpeningError`.
+    static func open(
+        _ configuration: ModelConfiguration,
+        migrationPlan: any SchemaMigrationPlan.Type = CoffeeJourneyMigrationPlan.self
+    ) throws -> ModelContainer {
+        let start = Date.now
+        let backup = StoreBackup(storeURL: configuration.url)
+
         do {
-            return try ModelContainer(
+            if try backup.needsMigration(to: SchemaV6.models) {
+                do {
+                    try backup.copyStore()
+                } catch {
+                    throw StoreOpeningError.copyFailed(error)
+                }
+            }
+
+            let container = try ModelContainer(
                 for: Schema(SchemaV6.models),
-                migrationPlan: CoffeeJourneyMigrationPlan.self,
-                configurations: configuration
+                migrationPlan: migrationPlan,
+                configurations: [configuration]
             )
+            backup.deleteCopy()
+            return container
         } catch {
-            fatalError("Create Failed")
+            let openingError = error as? StoreOpeningError
+                ?? .openFailed(error, cause: StoreOpeningError.coreDataLog(since: start))
+            Logger.persistence.fault("\(openingError.content.title, privacy: .public): \(openingError.technicalDetails, privacy: .public)")
+            throw openingError
         }
     }
     
@@ -34,15 +59,15 @@ enum ContainerFactory {
                 configurations: [ModelConfiguration(isStoredInMemoryOnly: true)]
             )
         } catch {
-            fatalError("CreateInMemory Failed")
+            fatalError("CreateInMemory failed: \(error)")
         }
     }
     
-    static func createDefault() -> ModelContainer {
+    static func openDefault() throws -> ModelContainer {
         if isPreview {
             createInMemory()
         } else {
-            create(configuration: [ModelConfiguration(isStoredInMemoryOnly: false)])
+            try open(defaultConfiguration)
         }
     }
 }
