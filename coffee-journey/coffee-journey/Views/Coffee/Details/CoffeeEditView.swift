@@ -17,11 +17,21 @@ struct CoffeeEditView: View {
 
     let coffee: Coffee
 
-    @State private var name: String = ""
-    @State private var roaster: String = ""
-    @State private var roastCategory: RoastCategory = .medium
-    @State private var rating: Double = CoffeeConstants.Rating.defaultValue
-    @State private var notes: String = ""
+    @State private var name: String
+    @State private var roaster: String
+    @State private var roastCategory: RoastCategory
+    @State private var rating: Double
+    @State private var notes: String
+
+    // Not loaded in `onAppear`, which runs again after a tab switch and would discard unsaved edits.
+    init(coffee: Coffee) {
+        self.coffee = coffee
+        name = coffee.name
+        roaster = coffee.roaster
+        roastCategory = coffee.roast
+        rating = coffee.rating
+        notes = coffee.notes
+    }
 
     var body: some View {
         CoffeeFormView(
@@ -42,9 +52,6 @@ struct CoffeeEditView: View {
                 Button(role: .confirm) { submit() }
                     .disabled(!isFormValid)
             }
-        }
-        .onAppear {
-            loadCoffeeData()
         }
     }
 
@@ -70,14 +77,6 @@ struct CoffeeEditView: View {
         guard isRoasterValid else { return false }
         guard !isDuplicate else { return false }
         return true
-    }
-
-    private func loadCoffeeData() {
-        self.name = coffee.name
-        self.roaster = coffee.roaster
-        self.roastCategory = .init(rawValue: coffee.roastCategory) ?? .medium
-        self.rating = coffee.rating
-        self.notes = coffee.notes
     }
 
     private func submit() {
