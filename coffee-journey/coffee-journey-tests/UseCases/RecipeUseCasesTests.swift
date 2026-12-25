@@ -301,6 +301,29 @@ struct RecipeUseCasesTests {
         #expect(remaining.isEmpty)
     }
 
+    @Test func deleteRecipeKeepsItsBrewsWithoutARecipe() throws {
+        let (repository, context) = try prepareEnvironment()
+        let useCase = DeleteRecipe(repository: repository)
+        let coffee = makeCoffee(into: context)
+        let recipe = makeWideRecipe(into: context)
+        let brew = Brew(
+            date: .now, beanAge: 10, amountCoffee: 18, grindSetting: 9, temperature: 93,
+            extractionTime: 30, taste: 3, output: 36, rating: .thumbsUp
+        )
+        coffee.recipes.append(recipe)
+        coffee.brews.append(brew)
+        brew.recipe = recipe
+        try context.save()
+
+        try useCase(recipe: recipe)
+
+        // Fresh context so the result comes from the store, not from the in-memory objects.
+        let brews = try ModelContext(context.container).fetch(FetchDescriptor<Brew>())
+        #expect(brews.count == 1)
+        #expect(brews.first?.recipe == nil)
+        #expect(brews.first?.coffee?.name == "Ethiopia")
+    }
+
     // MARK: - CalibrateRecipe
 
     @Test func calibrateRecipeLockAllRanges() throws {
