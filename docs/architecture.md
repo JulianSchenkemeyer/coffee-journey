@@ -106,7 +106,8 @@ sequenceDiagram
     Tx-->>View: RecipeRangeExpansion
 ```
 
-- A thumbs-up brew widens the recipe's ranges to include its values. A thumbs-down brew leaves the recipe unchanged.
+- A thumbs-up brew widens the recipe's ranges to include its values. A thumbs-down brew leaves the ranges unchanged. Both mark the recipe as last used, so the next brew starts with it.
+- Doses, grind settings and outputs are rounded to one decimal before they are stored, because steppers add up rounding errors. The recipe use cases do the same.
 - Equipment uses are counted only if the recipe has both a brewer and a grinder.
 - `RecordBrew` adds the brew to the coffee and subtracts the dose from the remaining amount.
 - The returned `RecipeRangeExpansion` says which ranges grew. `SweetSpotTracker` keeps this in memory so the recipe can highlight a new sweet spot.

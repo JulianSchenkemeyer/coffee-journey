@@ -370,6 +370,39 @@ struct RecipeUseCasesTests {
         #expect(result.persistentModelID == recipe.persistentModelID)
     }
 
+    // MARK: - Stored values
+
+    @Test func recipeUseCasesStoreValuesRoundedToOneDecimal() throws {
+        let (repository, context) = try prepareEnvironment()
+        let noisy = 18.500000000000007
+        let recipe = try CreateRecipe(repository: repository)(request: CreateRecipeRequest(
+            grinder: makeEquipment("C40", type: .grinder, into: context),
+            brewer: makeEquipment("Robot", type: .machine, into: context),
+            coffee: makeCoffee(into: context),
+            temperature: 94,
+            grindSetting: noisy,
+            extractionTime: 30,
+            amountBeans: noisy,
+            output: noisy
+        ))
+        func expectRounded(_ value: Double) {
+            #expect([recipe.minGrindSetting, recipe.maxGrindSetting] == [value, value])
+            #expect([recipe.minAmountBeans, recipe.maxAmountBeans] == [value, value])
+            #expect([recipe.minOutput, recipe.maxOutput] == [value, value])
+        }
+        expectRounded(18.5)
+
+        try UpdateRecipe(repository: repository)(recipe: recipe, request: UpdateRecipeRequest(
+            grindSetting: noisy + 1, amountBeans: noisy + 1, output: noisy + 1
+        ))
+        expectRounded(19.5)
+
+        try CalibrateRecipe(repository: repository)(request: CalibrateRecipeRequest(
+            recipe: recipe, temperature: 94, grindSetting: noisy, extractionTime: 30, amountBeans: noisy, output: noisy
+        ))
+        expectRounded(18.5)
+    }
+
     // MARK: - Recipe.grindSetting rounding
 
     private func makeRecipe(grinder: Equipment?, into context: ModelContext) -> Recipe {

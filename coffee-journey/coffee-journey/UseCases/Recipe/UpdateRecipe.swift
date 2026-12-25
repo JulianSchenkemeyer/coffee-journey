@@ -17,7 +17,7 @@ import SwiftData
             recipe.minTemperature = temperature
             recipe.maxTemperature = temperature
         }
-        if let grindSetting = request.grindSetting {
+        if let grindSetting = request.grindSetting?.roundTo(places: 1) {
             recipe.minGrindSetting = grindSetting
             recipe.maxGrindSetting = grindSetting
         }
@@ -25,11 +25,11 @@ import SwiftData
             recipe.minExtractionTime = extractionTime
             recipe.maxExtractionTime = extractionTime
         }
-        if let amountBeans = request.amountBeans {
+        if let amountBeans = request.amountBeans?.roundTo(places: 1) {
             recipe.minAmountBeans = amountBeans
             recipe.maxAmountBeans = amountBeans
         }
-        if let output = request.output {
+        if let output = request.output?.roundTo(places: 1) {
             recipe.minOutput = output
             recipe.maxOutput = output
         }

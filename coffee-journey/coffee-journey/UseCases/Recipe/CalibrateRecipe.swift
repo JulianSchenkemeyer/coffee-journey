@@ -20,14 +20,14 @@ import Foundation
         recipe.maxExtractionTime = request.extractionTime
         recipe.minExtractionTime = request.extractionTime
         
-        recipe.maxAmountBeans = request.amountBeans
-        recipe.minAmountBeans = request.amountBeans
+        recipe.maxAmountBeans = request.amountBeans.roundTo(places: 1)
+        recipe.minAmountBeans = request.amountBeans.roundTo(places: 1)
         
-        recipe.maxGrindSetting = request.grindSetting
-        recipe.minGrindSetting = request.grindSetting
+        recipe.maxGrindSetting = request.grindSetting.roundTo(places: 1)
+        recipe.minGrindSetting = request.grindSetting.roundTo(places: 1)
         
-        recipe.maxOutput = request.output
-        recipe.minOutput = request.output
+        recipe.maxOutput = request.output.roundTo(places: 1)
+        recipe.minOutput = request.output.roundTo(places: 1)
         
         return try repository.update(recipe)
     }
