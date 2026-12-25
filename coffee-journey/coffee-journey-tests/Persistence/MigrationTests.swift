@@ -15,14 +15,15 @@ struct CoffeeJourneyMigrationTests {
 
     // MARK: - Helpers
 
+    // A folder per store, because the copy made before a migration is stored next to it.
     private func makeStoreURL() -> URL {
-        FileManager.default.temporaryDirectory.appending(path: "migration-\(UUID().uuidString).store")
+        let folder = FileManager.default.temporaryDirectory.appending(path: "migration-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder.appending(path: "test.store")
     }
 
     private func removeStore(at url: URL) {
-        for suffix in ["", "-shm", "-wal"] {
-            try? FileManager.default.removeItem(at: URL(filePath: url.path() + suffix))
-        }
+        try? FileManager.default.removeItem(at: url.deletingLastPathComponent())
     }
 
     private func makeV5Coffee(_ name: String) -> SchemaV5.Coffee {
@@ -124,11 +125,7 @@ struct CoffeeJourneyMigrationTests {
     }
 
     private func openMigratedStore(at url: URL) throws -> ModelContainer {
-        try ModelContainer(
-            for: Schema(versionedSchema: SchemaV6.self),
-            migrationPlan: CoffeeJourneyMigrationPlan.self,
-            configurations: ModelConfiguration(url: url)
-        )
+        try ContainerFactory.open(ModelConfiguration(url: url))
     }
 
     private func recipes(of coffeeName: String, in context: ModelContext) throws -> [SchemaV6.Recipe] {
@@ -192,5 +189,136 @@ struct CoffeeJourneyMigrationTests {
         #expect(brews.allSatisfy { $0.recipe != nil && $0.coffee?.name == "Ethiopia" })
         #expect(try context.fetchCount(FetchDescriptor<SchemaV6.Equipment>()) == 3)
         #expect(try context.fetchCount(FetchDescriptor<SchemaV6.Coffee>()) == 2)
+    }
+
+    // MARK: - Older versions
+
+    private func seedV1Store(at url: URL) throws {
+        let container = try ModelContainer(
+            for: Schema(versionedSchema: SchemaV1.self),
+            configurations: ModelConfiguration(url: url)
+        )
+        let context = ModelContext(container)
+
+        let coffee = SchemaV1.Coffee(
+            name: "Ethiopia", roaster: "Roaster", roastCategory: RoastCategory.light.rawValue,
+            lastRefill: Date(timeIntervalSince1970: 100), amountLeft: 232, totalBrews: 1,
+            brewsSinceRefill: 1, rating: 4, notes: "Floral"
+        )
+        let brewer = SchemaV1.Equipment(name: "Robot", brand: "Cafelat", typeDescription: EquipmentType.machine.rawValue, notes: "")
+        let grinder = SchemaV1.Equipment(name: "C40", brand: "Comandante", typeDescription: EquipmentType.grinder.rawValue, notes: "")
+        let recipe = SchemaV1.Recipe(
+            name: "Espresso", minTemperature: 90, maxTemperature: 94, minGrindSetting: 9, maxGrindSetting: 10,
+            minExtractionTime: 28, maxExtractionTime: 32, minAmountBeans: 18, maxAmountBeans: 18.5,
+            minOutput: 36, maxOutput: 37
+        )
+        let brew = SchemaV1.Brew(
+            date: Date(timeIntervalSince1970: 200), amountCoffee: 18, grindSetting: 9.5, temperature: 93,
+            extractionTime: 30, taste: 3, output: 36, ratingString: BrewRating.thumbsUp.rawValue
+        )
+        let refill = SchemaV1.Refill(
+            amount: 250, roastDate: Date(timeIntervalSince1970: 50), date: Date(timeIntervalSince1970: 100)
+        )
+        context.insert(coffee)
+        context.insert(brewer)
+        context.insert(grinder)
+        coffee.recipes.append(recipe)
+        coffee.brews.append(brew)
+        coffee.refills.append(refill)
+        recipe.brewer = brewer
+        recipe.grinder = grinder
+        brew.recipe = recipe
+
+        try context.save()
+    }
+
+    @Test func migrationFromTheFirstVersionKeepsAllData() throws {
+        let url = makeStoreURL()
+        defer { removeStore(at: url) }
+        try seedV1Store(at: url)
+
+        let context = ModelContext(try openMigratedStore(at: url))
+
+        let coffees = try context.fetch(FetchDescriptor<Coffee>())
+        #expect(coffees.count == 1)
+        let coffee = try #require(coffees.first)
+        #expect(coffee.name == "Ethiopia")
+        #expect(coffee.amountLeft == 232)
+        #expect(coffee.totalBrews == 1)
+        #expect(coffee.rating == 4)
+        #expect(coffee.notes == "Floral")
+        #expect(coffee.refills.map(\.amount) == [250])
+        #expect(coffee.refills.map(\.roastDate) == [Date(timeIntervalSince1970: 50)])
+
+        let recipe = try #require(coffee.recipes.first)
+        #expect(coffee.recipes.count == 1)
+        #expect(recipe.brewer?.name == "Robot")
+        #expect(recipe.grinder?.name == "C40")
+        #expect(recipe.minTemperature == 90)
+        #expect(recipe.maxAmountBeans == 18.5)
+
+        let brew = try #require(coffee.brews.first)
+        #expect(coffee.brews.count == 1)
+        #expect(brew.recipe == recipe)
+        #expect(brew.date == Date(timeIntervalSince1970: 200))
+        #expect(brew.grindSetting == 9.5)
+        #expect(brew.rating == .thumbsUp)
+        #expect(brew.beanAge == nil)
+        #expect(brew.clarity == nil)
+
+        #expect(try context.fetchCount(FetchDescriptor<Equipment>()) == 2)
+    }
+
+    // Version 4 is the last one before the grinder options. It covers the maintenance models
+    // from version 2, the bean age from version 3 and its own clarity.
+    @Test func migrationFromVersionFourKeepsMaintenanceBeanAgeAndClarity() throws {
+        let url = makeStoreURL()
+        defer { removeStore(at: url) }
+        do {
+            let container = try ModelContainer(
+                for: Schema(versionedSchema: SchemaV4.self),
+                configurations: ModelConfiguration(url: url)
+            )
+            let context = ModelContext(container)
+            let grinder = SchemaV4.Equipment(name: "C40", brand: "Comandante", type: EquipmentType.grinder.rawValue, notes: "")
+            grinder.maintenanceCounter = 1
+            grinder.totalUses = 12
+            grinder.usesSinceLastMaintenance = 5
+            context.insert(grinder)
+            let template = SchemaV4.MaintenanceTemplate(
+                title: "Cleaning",
+                equipment: grinder,
+                steps: [SchemaV4.MaintenanceTemplateStep(title: "Brush burrs", notes: "Gently", sortOrder: 0)]
+            )
+            grinder.maintenanceTemplate = template
+            context.insert(SchemaV4.MaintenanceInstance(
+                template: template, completedAt: Date(timeIntervalSince1970: 300),
+                completedSteps: ["Brush burrs"], uncompletedSteps: ["Wipe"]
+            ))
+            context.insert(SchemaV4.Brew(
+                date: .now, beanAge: 12, amountCoffee: 18, grindSetting: 9, temperature: 93,
+                extractionTime: 30, taste: 3, output: 36, rating: .thumbsDown, clarity: 2
+            ))
+            try context.save()
+        }
+
+        let context = ModelContext(try openMigratedStore(at: url))
+
+        let grinder = try #require(try context.fetch(FetchDescriptor<Equipment>()).first)
+        #expect(grinder.maintenanceCounter == 1)
+        #expect(grinder.totalUses == 12)
+        #expect(grinder.usesSinceLastMaintenance == 5)
+        #expect(grinder.grinderOptions == nil)
+
+        let template = try #require(grinder.maintenanceTemplate)
+        #expect(template.steps.map(\.title) == ["Brush burrs"])
+        #expect(template.steps.map(\.notes) == ["Gently"])
+        #expect(template.instances.map(\.completedSteps) == [["Brush burrs"]])
+        #expect(template.instances.map(\.uncompletedSteps) == [["Wipe"]])
+
+        let brew = try #require(try context.fetch(FetchDescriptor<Brew>()).first)
+        #expect(brew.beanAge == 12)
+        #expect(brew.clarity == 2)
+        #expect(brew.rating == .thumbsDown)
     }
 }
