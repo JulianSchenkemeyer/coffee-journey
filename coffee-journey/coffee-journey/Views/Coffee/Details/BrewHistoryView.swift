@@ -116,27 +116,29 @@ struct BrewHistoryList: View {
                     }
                 }
 
-                // Clarity with visual indicator
-                VStack(alignment: .leading, spacing: 4) {
-                    // Clarity scale bar
-                    HStack(spacing: 4) {
-                        ForEach(1...5, id: \.self) { value in
-                            RoundedRectangle(cornerRadius: 2)
-                                .fill(value == brew.clarityDescription.rawValue ? Color.accentColor : Color.gray.opacity(0.3))
-                                .frame(height: 6)
+                // Clarity with visual indicator, left out if it was never rated
+                if let clarity = brew.clarityDescription {
+                    VStack(alignment: .leading, spacing: 4) {
+                        // Clarity scale bar
+                        HStack(spacing: 4) {
+                            ForEach(1...5, id: \.self) { value in
+                                RoundedRectangle(cornerRadius: 2)
+                                    .fill(value == clarity.rawValue ? Color.accentColor : Color.gray.opacity(0.3))
+                                    .frame(height: 6)
+                            }
+                        }
+                    
+                        HStack {
+                            Text("Clarity:")
+                                .fontWeight(.medium)
+                            Text(clarity.description)
+                                .foregroundStyle(.secondary)
                         }
                     }
-                    
-                    HStack {
-                        Text("Clarity:")
-                            .fontWeight(.medium)
-                        Text(brew.clarityDescription.description)
-                            .foregroundStyle(.secondary)
-                    }
-                    
-                    Divider()
                 }
-                
+
+                Divider()
+
                 // Brew parameters
                 BrewSummaryGrid(summary: BrewSummary(brew: brew), grindFractionDigits: brew.grindFractionDigits)
             }

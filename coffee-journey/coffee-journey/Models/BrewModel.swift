@@ -59,9 +59,9 @@ extension Brew {
         BrewTaste(rawValue: taste) ?? .balanced
     }
     
-    var clarityDescription: BrewClarity {
-        guard let clarity else { return .clean }
-        return BrewClarity(rawValue: clarity) ?? .clean
+    // nil for brews saved before clarity was rated.
+    var clarityDescription: BrewClarity? {
+        clarity.flatMap(BrewClarity.init(rawValue:))
     }
     
     var rating: BrewRating {
