@@ -9,9 +9,6 @@ import SwiftData
 
 /// Overall numbers across every coffee on the shelf. Read-only: nothing here changes data.
 struct StatsView: View {
-    @Query private var brews: [Brew]
-    @Query private var refills: [Refill]
-
     @State private var period: StatsPeriod
 
     init(period: StatsPeriod = .month) {
@@ -19,10 +16,6 @@ struct StatsView: View {
     }
 
     var body: some View {
-        // Computed once per change of data or period and handed to each section. The layout
-        // state lives in `StatsContent`, so resizing or folding doesn't compute it again.
-        let stats = BrewStatistics(brews: brews, refills: refills, period: period)
-
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: StatsContent.spacing) {
@@ -35,19 +28,47 @@ struct StatsView: View {
                     // Four segments don't need the full width of a wide display.
                     .frame(maxWidth: 480, alignment: .leading)
 
-                    if stats.brewCount == 0 {
-                        ContentUnavailableView("No Brews",
-                                               systemImage: CJSymbol.Navigation.stats,
-                                               description: Text("Brews you log in this period show up here."))
-                    } else {
-                        StatsContent(stats: stats)
-                    }
+                    StatsPeriodView(period: period)
                 }
                 .padding(.horizontal, 24)
                 .padding(.bottom, 24)
             }
             .cornerLightBackground()
             .navigationTitle("Stats")
+        }
+    }
+}
+
+
+/// Loads only the brews and refills of one period.
+private struct StatsPeriodView: View {
+    let period: StatsPeriod
+
+    @Query private var brews: [Brew]
+    @Query private var refills: [Refill]
+
+    init(period: StatsPeriod) {
+        self.period = period
+        if let start = period.start() {
+            _brews = Query(filter: #Predicate { $0.date >= start })
+            _refills = Query(filter: #Predicate { $0.date >= start })
+        } else {
+            _brews = Query()
+            _refills = Query()
+        }
+    }
+
+    var body: some View {
+        // Computed once per change of data or period and handed to each section. The layout
+        // state lives in `StatsContent`, so resizing or folding doesn't compute it again.
+        let stats = BrewStatistics(brews: brews, refills: refills, period: period)
+
+        if stats.brewCount == 0 {
+            ContentUnavailableView("No Brews",
+                                   systemImage: CJSymbol.Navigation.stats,
+                                   description: Text("Brews you log in this period show up here."))
+        } else {
+            StatsContent(stats: stats)
         }
     }
 }

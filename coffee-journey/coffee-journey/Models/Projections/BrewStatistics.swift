@@ -22,6 +22,24 @@ enum StatsPeriod: CaseIterable, Hashable {
         case .year, .all: .month
         }
     }
+
+    /// The first day of the period, or nil for `all`, which starts with the oldest data.
+    func start(now: Date = .now, calendar: Calendar = .current) -> Date? {
+        let today = calendar.startOfDay(for: now)
+        switch self {
+        case .week:
+            return calendar.date(byAdding: .day, value: -6, to: today) ?? today
+        case .month:
+            return calendar.date(byAdding: .day, value: -29, to: today) ?? today
+        case .year:
+            // The current month and the 11 before it, so the monthly charts show 12 whole
+            // months, the last one so far, and the totals cover the same span as the bars.
+            let monthStart = calendar.dateInterval(of: .month, for: today)?.start ?? today
+            return calendar.date(byAdding: .month, value: -11, to: monthStart) ?? monthStart
+        case .all:
+            return nil
+        }
+    }
 }
 
 
@@ -40,43 +58,31 @@ struct BrewStatistics {
     let favorites: Favorites
 
     init(brews allBrews: [Brew], refills allRefills: [Refill], period: StatsPeriod, now: Date = .now, calendar: Calendar = .current) {
-        let interval = Self.interval(of: period, brews: allBrews, refills: allRefills, now: now, calendar: calendar)
-        let brews = allBrews.filter { interval.contains($0.date) && $0.date < interval.end }
-        let refills = allRefills.filter { interval.contains($0.date) && $0.date < interval.end }
+        // Reading a stored property is slow compared with plain values, so each one is read once.
+        let datedBrews = allBrews.map { (date: $0.date, brew: $0) }
+        let datedRefills = allRefills.map { (date: $0.date, refill: $0) }
 
         let today = calendar.startOfDay(for: now)
+        let start = period.start(now: now, calendar: calendar)
+            ?? calendar.startOfDay(for: min((datedBrews.map(\.date) + datedRefills.map(\.date)).min() ?? today, today))
+        let interval = DateInterval(start: start, end: calendar.date(byAdding: .day, value: 1, to: today) ?? now)
+
+        let dates = interval.start..<interval.end
+        var bucketing = Bucketing(unit: period.bucketUnit, calendar: calendar)
+        let brews = datedBrews.filter { dates.contains($0.date) }
+            .map { BrewEntry($0.brew, date: $0.date, bucketing: &bucketing) }
+        let refills = datedRefills.filter { dates.contains($0.date) }
+            .map { RefillEntry(amount: $0.refill.amount, bucket: bucketing.bucketStart(ofDay: calendar.startOfDay(for: $0.date))) }
+
         let buckets = Self.bucketStarts(from: interval.start, to: today, unit: period.bucketUnit, calendar: calendar)
 
         self.period = period
         self.interval = interval
         self.brewCount = brews.count
         self.rhythm = Rhythm(brews: brews, today: today, calendar: calendar)
-        self.consumption = Consumption(brews: brews, refills: refills, bucketStarts: buckets, unit: period.bucketUnit, calendar: calendar)
-        self.quality = Quality(brews: brews, bucketStarts: buckets, unit: period.bucketUnit, calendar: calendar)
+        self.consumption = Consumption(brews: brews, refills: refills, bucketStarts: buckets)
+        self.quality = Quality(brews: brews, bucketStarts: buckets)
         self.favorites = Favorites(brews: brews)
-    }
-
-    private static func interval(of period: StatsPeriod, brews: [Brew], refills: [Refill], now: Date, calendar: Calendar) -> DateInterval {
-        let today = calendar.startOfDay(for: now)
-        let end = calendar.date(byAdding: .day, value: 1, to: today) ?? now
-
-        let start: Date
-        switch period {
-        case .week:
-            start = calendar.date(byAdding: .day, value: -6, to: today) ?? today
-        case .month:
-            start = calendar.date(byAdding: .day, value: -29, to: today) ?? today
-        case .year:
-            // The current month and the 11 before it, so the monthly charts show 12 whole
-            // months, the last one so far, and the totals cover the same span as the bars.
-            let monthStart = calendar.dateInterval(of: .month, for: today)?.start ?? today
-            start = calendar.date(byAdding: .month, value: -11, to: monthStart) ?? monthStart
-        case .all:
-            let earliest = (brews.map(\.date) + refills.map(\.date)).min() ?? today
-            start = calendar.startOfDay(for: min(earliest, today))
-        }
-
-        return DateInterval(start: start, end: end)
     }
 
     /// The start of every bucket that overlaps `start...last`, oldest first, including empty ones.
@@ -91,9 +97,71 @@ struct BrewStatistics {
         }
         return starts
     }
+}
 
-    private static func bucketStart(of date: Date, unit: Calendar.Component, calendar: Calendar) -> Date {
-        calendar.dateInterval(of: unit, for: date)?.start ?? calendar.startOfDay(for: date)
+
+// MARK: - Entries
+
+extension BrewStatistics {
+    /// A brew with everything the stats need, read from the model once.
+    struct BrewEntry {
+        let date: Date
+        /// The start of the day the brew was made on.
+        let day: Date
+        let weekday: Int
+        let hour: Int
+        /// The start of the chart bucket the brew falls into.
+        let bucket: Date
+
+        let amountCoffee: Double
+        let extractionTime: Int
+        let isThumbsUp: Bool
+        let taste: BrewTaste
+        let ratio: Double?
+
+        let coffee: Coffee?
+        let recipe: Recipe?
+
+        fileprivate init(_ brew: Brew, date: Date, bucketing: inout Bucketing) {
+            let components = bucketing.calendar.dateComponents([.weekday, .hour], from: date)
+            self.date = date
+            day = bucketing.calendar.startOfDay(for: date)
+            weekday = components.weekday ?? 1
+            hour = components.hour ?? 0
+            bucket = bucketing.bucketStart(ofDay: day)
+            let summary = BrewSummary(brew: brew)
+            amountCoffee = summary.amountCoffee
+            extractionTime = summary.extractionTime
+            ratio = summary.ratio
+            isThumbsUp = brew.rating == .thumbsUp
+            taste = brew.tasteDescription
+            coffee = brew.coffee
+            recipe = brew.recipe
+        }
+    }
+
+    struct RefillEntry {
+        let amount: Double
+        let bucket: Date
+    }
+
+    /// Finds the bucket of a day, and remembers it for the other brews of that day.
+    fileprivate struct Bucketing {
+        let unit: Calendar.Component
+        let calendar: Calendar
+        private var startsByDay: [Date: Date] = [:]
+
+        init(unit: Calendar.Component, calendar: Calendar) {
+            self.unit = unit
+            self.calendar = calendar
+        }
+
+        mutating func bucketStart(ofDay day: Date) -> Date {
+            if let start = startsByDay[day] { return start }
+            let start = calendar.dateInterval(of: unit, for: day)?.start ?? day
+            startsByDay[day] = start
+            return start
+        }
     }
 }
 
@@ -140,8 +208,8 @@ extension BrewStatistics {
         /// The days with the most brews, most brews first and more recent first on a tie.
         let busiestDays: [DayCount]
 
-        init(brews: [Brew], today: Date, calendar: Calendar) {
-            let countsByDay = Dictionary(grouping: brews) { calendar.startOfDay(for: $0.date) }.mapValues(\.count)
+        init(brews: [BrewEntry], today: Date, calendar: Calendar) {
+            let countsByDay = Dictionary(grouping: brews, by: \.day).mapValues(\.count)
 
             if let firstDay = countsByDay.keys.min() {
                 let dayCount = (calendar.dateComponents([.day], from: firstDay, to: today).day ?? 0) + 1
@@ -150,13 +218,13 @@ extension BrewStatistics {
                 brewsPerDay = 0
             }
 
-            let countsByWeekday = Dictionary(grouping: brews) { calendar.component(.weekday, from: $0.date) }.mapValues(\.count)
+            let countsByWeekday = Dictionary(grouping: brews, by: \.weekday).mapValues(\.count)
             byWeekday = (0..<7).map { offset in
                 let weekday = (calendar.firstWeekday - 1 + offset) % 7 + 1
                 return WeekdayCount(weekday: weekday, count: countsByWeekday[weekday] ?? 0)
             }
 
-            let countsByHour = Dictionary(grouping: brews) { calendar.component(.hour, from: $0.date) }.mapValues(\.count)
+            let countsByHour = Dictionary(grouping: brews, by: \.hour).mapValues(\.count)
             byHour = (0..<24).map { HourCount(hour: $0, count: countsByHour[$0] ?? 0) }
             // Comparing the hours in reverse makes the earlier hour win a tie.
             peakHour = byHour.filter { $0.count > 0 }.max { ($0.count, $1.hour) < ($1.count, $0.hour) }?.hour
@@ -203,11 +271,11 @@ extension BrewStatistics {
         /// One entry per bucket of the period, including empty ones.
         let buckets: [ConsumptionBucket]
 
-        init(brews: [Brew], refills: [Refill], bucketStarts: [Date], unit: Calendar.Component, calendar: Calendar) {
+        init(brews: [BrewEntry], refills: [RefillEntry], bucketStarts: [Date]) {
             gramsBrewed = brews.map(\.amountCoffee).reduce(0, +)
             gramsBought = refills.map(\.amount).reduce(0, +)
             averageDose = brews.isEmpty ? nil : gramsBrewed / Double(brews.count)
-            var groups: [PersistentIdentifier: (coffee: Coffee, brews: [Brew])] = [:]
+            var groups: [PersistentIdentifier: (coffee: Coffee, brews: [BrewEntry])] = [:]
             for brew in brews {
                 guard let coffee = brew.coffee else { continue }
                 groups[coffee.persistentModelID, default: (coffee, [])].brews.append(brew)
@@ -222,9 +290,9 @@ extension BrewStatistics {
                 .sorted { ($0.usage.gramsBrewed, $0.latest) > ($1.usage.gramsBrewed, $1.latest) }
                 .map(\.usage)
 
-            let brewed = Dictionary(grouping: brews) { BrewStatistics.bucketStart(of: $0.date, unit: unit, calendar: calendar) }
+            let brewed = Dictionary(grouping: brews, by: \.bucket)
                 .mapValues { $0.map(\.amountCoffee).reduce(0, +) }
-            let bought = Dictionary(grouping: refills) { BrewStatistics.bucketStart(of: $0.date, unit: unit, calendar: calendar) }
+            let bought = Dictionary(grouping: refills, by: \.bucket)
                 .mapValues { $0.map(\.amount).reduce(0, +) }
 
             buckets = bucketStarts.map {
@@ -270,18 +338,18 @@ extension BrewStatistics {
         let averageExtractionTime: Double?
         let tasteBalance: TasteBalance
 
-        init(brews: [Brew], bucketStarts: [Date], unit: Calendar.Component, calendar: Calendar) {
+        init(brews: [BrewEntry], bucketStarts: [Date]) {
             thumbsUpRate = Self.thumbsUpRate(of: brews)
 
-            let brewsByBucket = Dictionary(grouping: brews) { BrewStatistics.bucketStart(of: $0.date, unit: unit, calendar: calendar) }
+            let brewsByBucket = Dictionary(grouping: brews, by: \.bucket)
             rateBuckets = bucketStarts.compactMap { start in
                 guard let bucket = brewsByBucket[start], let rate = Self.thumbsUpRate(of: bucket) else { return nil }
                 return RateBucket(start: start, thumbsUpRate: rate, brewCount: bucket.count)
             }
 
-            let countsByTaste = Dictionary(grouping: brews, by: \.tasteDescription).mapValues(\.count)
+            let countsByTaste = Dictionary(grouping: brews, by: \.taste).mapValues(\.count)
 
-            let ratios = brews.compactMap { BrewSummary(brew: $0).ratio }
+            let ratios = brews.compactMap(\.ratio)
             averageRatio = ratios.isEmpty ? nil : ratios.reduce(0, +) / Double(ratios.count)
             let times = brews.map(\.extractionTime).filter { $0 > 0 }
             averageExtractionTime = times.isEmpty ? nil : Double(times.reduce(0, +)) / Double(times.count)
@@ -292,9 +360,9 @@ extension BrewStatistics {
                                         bitterSide: count([.dry, .bitter]))
         }
 
-        private static func thumbsUpRate(of brews: [Brew]) -> Double? {
+        private static func thumbsUpRate(of brews: [BrewEntry]) -> Double? {
             guard !brews.isEmpty else { return nil }
-            return Double(brews.filter { $0.rating == .thumbsUp }.count) / Double(brews.count)
+            return Double(brews.filter(\.isThumbsUp).count) / Double(brews.count)
         }
     }
 }
@@ -334,11 +402,11 @@ extension BrewStatistics {
             let grinder: PersistentIdentifier?
         }
 
-        init(brews: [Brew]) {
+        init(brews: [BrewEntry]) {
             coffee = Self.favorite(in: brews, key: { $0.coffee?.persistentModelID }, subject: \.coffee)
             roaster = Self.favorite(in: brews, key: { $0.coffee?.roaster }, subject: { $0.coffee?.roaster })
             roast = Self.favorite(in: brews, key: { $0.coffee?.roast }, subject: { $0.coffee?.roast })
-            equipmentPair = Self.favorite(in: brews, key: { (brew: Brew) -> EquipmentPairKey? in
+            equipmentPair = Self.favorite(in: brews, key: { (brew: BrewEntry) -> EquipmentPairKey? in
                 guard let recipe = brew.recipe, recipe.brewer != nil || recipe.grinder != nil else { return nil }
                 return EquipmentPairKey(brewer: recipe.brewer?.persistentModelID, grinder: recipe.grinder?.persistentModelID)
             }, subject: \.recipe)
@@ -349,7 +417,7 @@ extension BrewStatistics {
                 .filter { $0.count >= Self.minimumBrewsForBest }
                 .compactMap { group -> (best: BestCoffee, latest: Date)? in
                     guard let coffee = group.first?.coffee else { return nil }
-                    let rate = Double(group.filter { $0.rating == .thumbsUp }.count) / Double(group.count)
+                    let rate = Double(group.filter(\.isThumbsUp).count) / Double(group.count)
                     return (BestCoffee(coffee: coffee, thumbsUpRate: rate, brewCount: group.count),
                             group.map(\.date).max() ?? .distantPast)
                 }
@@ -359,11 +427,11 @@ extension BrewStatistics {
 
         /// The group of brews with the most members. A tie goes to the group brewed most recently.
         private static func favorite<Key: Hashable, Subject>(
-            in brews: [Brew],
-            key: (Brew) -> Key?,
-            subject: (Brew) -> Subject?
+            in brews: [BrewEntry],
+            key: (BrewEntry) -> Key?,
+            subject: (BrewEntry) -> Subject?
         ) -> Favorite<Subject>? {
-            var groups: [Key: [Brew]] = [:]
+            var groups: [Key: [BrewEntry]] = [:]
             for brew in brews {
                 guard let key = key(brew) else { continue }
                 groups[key, default: []].append(brew)
