@@ -30,7 +30,7 @@ Six findings are rated High:
 1. ✅ **Stop wrong data and unblock releases (done):** Q1, Q2, Q3, A1 and the short-term guard from A2. Each day of use can add more wrong brews.
 2. ✅ **Small fixes with a visible effect (done):** X1, X2, X4, Q4, Q5, Q6, Q7, M1. M3 was done along with X1 and X2.
 3. ✅ **Protect the data (done):** A5 and A6, before the next schema change.
-4. **Performance:** P4 and P5 are small. Profile before starting P1, P2 and P3.
+4. ✅ **Performance (done):** P4 and P5 are small. Profile before starting P1, P2 and P3.
 5. **The rest:** when the affected files are next touched.
 
 ### Decisions for you
@@ -494,11 +494,15 @@ Add a test with a late roast time and an early brew time. The current tests use 
 
 ## Performance
 
-Nothing here was profiled. The impact is estimated for one person logging a few brews a day over several years, so about 1,000 to 5,000 brews. The exported data has 358 brews, and at that size none of this should be noticeable.
+The impact in the findings is estimated for one person logging a few brews a day over several years, so about 1,000 to 5,000 brews. The exported data has 358 brews, and at that size none of this should be noticeable.
+
+The times in the status lines were measured on 25 December 2026 with an optimized build in the iPhone 17 simulator on a Mac. An iPhone is probably slower.
 
 ### P1. The Stats tab loads every brew and calculates everything while drawing
 
 **Medium** · Effort M · Confirmed in code, duration not measured
+
+**Status:** ✅ Fixed. The queries load only the selected period, and each brew is read once. At 5,000 brews, "All" went from 195 to 100 ms and "Month" from 45 to 9 ms. Calculating in the background was not needed.
 
 **Where:** [`StatsView.swift:12-24`](../coffee-journey/coffee-journey/Views/Stats/StatsView.swift#L12-L24), [`BrewStatistics.swift:42-57`](../coffee-journey/coffee-journey/Models/Projections/BrewStatistics.swift#L42-L57), [`BrewStatistics.swift:372-374`](../coffee-journey/coffee-journey/Models/Projections/BrewStatistics.swift#L372-L374)
 
@@ -516,6 +520,8 @@ Nothing here was profiled. The impact is estimated for one person logging a few 
 
 **Medium** · Effort M · Confirmed in code, duration not measured
 
+**Status:** ✅ Fixed differently. Most of the time went into sorting, which read each date many times. Reading it once brought a row with 1,000 brews from 31 to 10 ms, and one with 200 brews from 5 to 2 ms. Separate queries per row were not needed.
+
 **Where:** [`CoffeeShelfEntryView.swift:24`](../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L24), [`CoffeeShelfEntryView.swift:88`](../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L88), [`SupplyForecast.swift:19`](../coffee-journey/coffee-journey/Models/Projections/SupplyForecast.swift#L19), [`SupplyLevel.swift:17-20`](../coffee-journey/coffee-journey/Models/Projections/SupplyLevel.swift#L17-L20)
 
 **Problem:** A row needs the last five brews and those since the last refill. It loads all of them and sorts them.
@@ -527,6 +533,8 @@ Nothing here was profiled. The impact is estimated for one person logging a few 
 ### P3. Selecting a brew in the dialing-in chart rebuilds both charts
 
 **Medium** · Effort M · Rebuild confirmed in code, dropped frames not measured
+
+**Status:** ✅ Fixed. The impact was higher than estimated: with 300 brews, every finger movement took 131 ms. Now the chart only changes when another brew is selected, which takes about 20 ms regardless of the number of brews.
 
 **Where:** [`DialingInChartView.swift:19`](../coffee-journey/coffee-journey/Views/Coffee/Charts/DialingInChartView.swift#L19), [`DialingInChartView.swift:138-178`](../coffee-journey/coffee-journey/Views/Coffee/Charts/DialingInChartView.swift#L138-L178)
 
@@ -540,6 +548,8 @@ Nothing here was profiled. The impact is estimated for one person logging a few 
 
 **Medium** · Effort S · Confirmed in code
 
+**Status:** ✅ Fixed. Confirmed by counting: scrolling past the heading three times recalculated the chart three times, now not at all.
+
 **Where:** [`RecipeDetailsView.swift:21-30`](../coffee-journey/coffee-journey/Views/Coffee/Details/RecipeDetailsView.swift#L21-L30), [`RecipeDetailsView.swift:114-118`](../coffee-journey/coffee-journey/Views/Coffee/Details/RecipeDetailsView.swift#L114-L118), [`CoffeeDetailsView.swift:44`](../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsView.swift#L44), [`DialingInProgress.swift:29-54`](../coffee-journey/coffee-journey/Models/Projections/DialingInProgress.swift#L29-L54)
 
 **Problem:** On the recipe page, scrolling past the heading or opening the delete alert runs the whole `body` again. It sorts all brews twice and rebuilds the chart data. The coffee page does the same when its delete alert opens.
@@ -551,6 +561,8 @@ Nothing here was profiled. The impact is estimated for one person logging a few 
 ### P5. Opening a sheet or alert may rebuild all tabs
 
 **Low** · Effort S · Likely
+
+**Status:** ✅ Fixed. Confirmed by counting: every sheet rebuilt the tabs when opening and closing, now not at all.
 
 **Where:** [`SheetCoordinatorView.swift:19-24`](../coffee-journey/coffee-journey/Presentation/SheetCoordinatorView.swift#L19-L24), [`AlertCoordinatorView.swift:17-22`](../coffee-journey/coffee-journey/Presentation/AlertCoordinatorView.swift#L17-L22)
 
