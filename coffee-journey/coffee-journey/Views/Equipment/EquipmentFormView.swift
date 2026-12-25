@@ -16,13 +16,22 @@ struct EquipmentFormView: View {
     
     var equipment: Equipment?
 
-    @State private var name: String = ""
-    @State private var brand: String = ""
-    @State private var type: EquipmentType = .machine
-    @State private var isStepless = false
-    @State private var startingPoint: Double = RecipeConstants.GrindSetting.defaultValue
-    @State private var notes: String = ""
+    @State private var name: String
+    @State private var brand: String
+    @State private var type: EquipmentType
+    @State private var isStepless: Bool
+    @State private var startingPoint: Double
+    @State private var notes: String
 
+    init(equipment: Equipment? = nil) {
+        self.equipment = equipment
+        name = equipment?.name ?? ""
+        brand = equipment?.brand ?? ""
+        type = equipment?.type ?? .machine
+        isStepless = equipment?.grinderOptions?.isStepless ?? false
+        startingPoint = equipment?.grinderOptions?.startingPoint ?? RecipeConstants.GrindSetting.defaultValue
+        notes = equipment?.notes ?? ""
+    }
 
     var body: some View {
         NavigationStack {
@@ -72,9 +81,6 @@ struct EquipmentFormView: View {
                         .disabled(!isFormValid)
                 }
             }
-            .onAppear {
-                loadEquipmentData()
-            }
         }
     }
 
@@ -85,19 +91,6 @@ struct EquipmentFormView: View {
     private var isFormValid: Bool {
         guard isNameValid else { return false }
         return true
-    }
-
-    private func loadEquipmentData() {
-        guard let equipment else { return }
-
-        name = equipment.name
-        brand = equipment.brand
-        type = equipment.type
-        notes = equipment.notes
-        if let options = equipment.grinderOptions {
-            isStepless = options.isStepless
-            startingPoint = options.startingPoint
-        }
     }
 
     private func submit() {

@@ -17,8 +17,15 @@ struct MaintenanceTemplateForm: View {
 
     let template: MaintenanceTemplate
     
-    @State private var steps: [StepItem] = []
+    @State private var steps: [StepItem]
     @FocusState private var focusedStepID: UUID?
+
+    init(template: MaintenanceTemplate) {
+        self.template = template
+        steps = template.steps
+            .sorted { $0.sortOrder < $1.sortOrder }
+            .map { StepItem(persistentID: $0.id, title: $0.title, notes: $0.notes) }
+    }
     
     var body: some View {
         List {
@@ -42,11 +49,6 @@ struct MaintenanceTemplateForm: View {
             ToolbarItem(placement: .confirmationAction) {
                 Button(role: .confirm) { submit() }
             }
-        }
-        .onAppear {
-            steps = template.steps
-                .sorted { $0.sortOrder < $1.sortOrder }
-                .map { StepItem(persistentID: $0.id, title: $0.title, notes: $0.notes) }
         }
     }
     

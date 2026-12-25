@@ -19,13 +19,24 @@ struct RecipeFormView: View {
 
     @State private var selectedBrewer: Equipment?
     @State private var selectedGrinder: Equipment?
-    @State private var temperature: Int = RecipeConstants.Temperature.defaultValue
-    @State private var grindSetting: Double = RecipeConstants.GrindSetting.defaultValue
-    @State private var extractionTime: Int = RecipeConstants.ExtractionTime.defaultValue
-    @State private var amountBeans: Double = RecipeConstants.Beans.defaultValue
-    @State private var output: Double = RecipeConstants.Output.defaultValue
+    @State private var temperature: Int
+    @State private var grindSetting: Double
+    @State private var extractionTime: Int
+    @State private var amountBeans: Double
+    @State private var output: Double
 
-    
+    init(coffee: Coffee, recipe: Recipe? = nil) {
+        self.coffee = coffee
+        self.recipe = recipe
+        selectedBrewer = recipe?.brewer
+        selectedGrinder = recipe?.grinder
+        temperature = recipe?.temperature ?? RecipeConstants.Temperature.defaultValue
+        grindSetting = recipe?.grindSetting ?? RecipeConstants.GrindSetting.defaultValue
+        extractionTime = recipe?.extractionTime ?? RecipeConstants.ExtractionTime.defaultValue
+        amountBeans = recipe?.amountBeans ?? RecipeConstants.Beans.defaultValue
+        output = recipe?.output ?? RecipeConstants.Output.defaultValue
+    }
+
     var body: some View {
         NavigationStack {
             RecipeFormContent(
@@ -52,9 +63,6 @@ struct RecipeFormView: View {
                         .disabled(!isFormValid)
                 }
             }
-            .onAppear {
-                loadRecipeData()
-            }
         }
     }
 
@@ -66,18 +74,6 @@ struct RecipeFormView: View {
 
     private var isFormValid: Bool {
         selectedBrewer != nil && selectedGrinder != nil && !isDuplicate
-    }
-
-    private func loadRecipeData() {
-        guard let recipe = recipe else { return }
-
-        selectedBrewer = recipe.brewer
-        selectedGrinder = recipe.grinder
-        temperature = recipe.temperature
-        grindSetting = recipe.grindSetting
-        extractionTime = recipe.extractionTime
-        amountBeans = recipe.amountBeans
-        output = recipe.output
     }
 
     private func submit() {
