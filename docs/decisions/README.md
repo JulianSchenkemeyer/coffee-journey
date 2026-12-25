@@ -13,6 +13,7 @@ This folder collects architecture decision records (ADRs). Each one describes a 
 | [0007](0007-test-with-an-in-memory-store.md) | Test with an in-memory store instead of mocks | Accepted |
 | [0008](0008-target-the-newest-ios-release.md) | Target the newest iOS release | Proposed |
 | [0009](0009-fix-a-recipes-equipment-after-creation.md) | Fix a recipe's equipment after creation | Accepted |
+| [0010](0010-copy-the-store-before-migrating.md) | Copy the store before migrating, and recover instead of crashing | Accepted |
 
 ## Adding a decision
 

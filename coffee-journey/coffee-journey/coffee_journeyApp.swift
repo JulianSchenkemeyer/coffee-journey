@@ -10,43 +10,59 @@ import SwiftData
 
 @main
 struct coffee_journeyApp: App {
-    let container: ModelContainer
-    let context: ModelContext
-    let sheetManager = SheetCoordinator()
-    let sweetSpotTracker = SweetSpotTracker()
-    
-    let coffeeUseCases: CoffeeUseCases
-    let recipeUseCases: RecipeUseCases
-    let equipmentUseCases: EquipmentUseCases
-    let brewUseCases: BrewUseCases
+    @State private var store: Result<OpenStore, any Error>
     
     init() {
-        self.container = ContainerFactory.createDefault()
-        self.context = ModelContext(container)
+        store = Self.openStore()
+    }
+    
+    var body: some Scene {
+        WindowGroup {
+            switch store {
+            case .success(let store):
+                ContentView()
+                    .environment(\.modelContext, store.context)
+                    .environment(\.coffeeUseCases, store.useCases.coffee)
+                    .environment(\.recipeUseCases, store.useCases.recipe)
+                    .environment(\.equipmentUseCases, store.useCases.equipment)
+                    .environment(\.brewUseCases, store.useCases.brew)
+                    .environment(\.sheetCoordinator, store.sheetCoordinator)
+                    .environment(\.sweetSpotTracker, store.sweetSpotTracker)
+            case .failure(let error):
+                StoreRecoveryView(
+                    error: error,
+                    files: StoreBackup(storeURL: ContainerFactory.defaultConfiguration.url).existingFiles,
+                    retry: {
+                        store = Self.openStore()
+                        if case .success = store { return true }
+                        return false
+                    }
+                )
+            }
+        }
+    }
+    
+    private static func openStore() -> Result<OpenStore, any Error> {
+        Result { OpenStore(container: try ContainerFactory.openDefault()) }
+    }
+}
+
+/// Everything the views need once the store is open. Created once per launch, or again
+/// when a retry on the recovery screen succeeds.
+@MainActor
+private struct OpenStore {
+    let context: ModelContext
+    let useCases: (coffee: CoffeeUseCases, recipe: RecipeUseCases, equipment: EquipmentUseCases, brew: BrewUseCases)
+    let sheetCoordinator = SheetCoordinator()
+    let sweetSpotTracker = SweetSpotTracker()
+    
+    init(container: ModelContainer) {
+        context = ModelContext(container)
 
 #if DEBUG
         SampleDataSeeder.seedIfRequested(context)
 #endif
 
-        // Create all use cases once during initialization
-        let useCases = UseCaseFactory.makeAll(context: context)
-        self.coffeeUseCases = useCases.coffee
-        self.recipeUseCases = useCases.recipe
-        self.equipmentUseCases = useCases.equipment
-        self.brewUseCases = useCases.brew
-    }
-    
-    
-    var body: some Scene {
-        WindowGroup {
-            ContentView()
-        }
-        .environment(\.modelContext, context)
-        .environment(\.coffeeUseCases, coffeeUseCases)
-        .environment(\.recipeUseCases, recipeUseCases)
-        .environment(\.equipmentUseCases, equipmentUseCases)
-        .environment(\.brewUseCases, brewUseCases)
-        .environment(\.sheetCoordinator, sheetManager)
-        .environment(\.sweetSpotTracker, sweetSpotTracker)
+        useCases = UseCaseFactory.makeAll(context: context)
     }
 }

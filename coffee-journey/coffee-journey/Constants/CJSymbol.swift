@@ -22,6 +22,12 @@ enum CJSymbol {
         static let brew = "cup.and.heat.waves.fill"
         static let clear = "clear"
         static let delete = "trash"
+        static let retry = "arrow.clockwise"
+        static let export = "square.and.arrow.up"
+    }
+
+    enum Problem {
+        static let storeUnavailable = "externaldrive.badge.exclamationmark"
     }
     
     enum Coffee {

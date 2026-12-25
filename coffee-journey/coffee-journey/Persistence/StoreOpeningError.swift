@@ -1,0 +1,54 @@
+//
+//  StoreOpeningError.swift
+//  coffee-journey
+//
+
+import Foundation
+import OSLog
+
+
+/// Why the store could not be opened at launch. Keeps the original error for the log and for support.
+enum StoreOpeningError: PresentableError {
+    /// The store needs a migration, but could not be copied first. It was not migrated.
+    case copyFailed(any Error)
+    /// SwiftData reports only a general error. `cause` is what Core Data logged about it, if anything.
+    case openFailed(any Error, cause: String? = nil)
+
+    nonisolated var content: (title: String, description: String) {
+        switch self {
+        case .copyFailed:
+            return (
+                title: "Your Data Can't Be Updated",
+                description: "Your data needs an update, but it could not be copied to a safe place first. Nothing was changed. If storage is almost full, free up some space and try again."
+            )
+        case .openFailed:
+            return (
+                title: "Your Data Can't Be Opened",
+                description: "Your data is still on this iPhone. Don't delete the app, because that would delete it too. Export your data to keep a copy."
+            )
+        }
+    }
+
+    nonisolated var technicalDetails: String {
+        switch self {
+        case .copyFailed(let error): String(reflecting: error)
+        case .openFailed(let error, let cause): [String(reflecting: error), cause].compactMap(\.self).joined(separator: "\n\n")
+        }
+    }
+
+    /// The errors Core Data has logged in this process since `date`.
+    static func coreDataLog(since date: Date) -> String? {
+        guard let store = try? OSLogStore(scope: .currentProcessIdentifier),
+              let entries = try? store.getEntries(
+                at: store.position(date: date),
+                matching: NSPredicate(format: "subsystem == 'com.apple.coredata'")
+              )
+        else { return nil }
+
+        let messages = entries
+            .compactMap { $0 as? OSLogEntryLog }
+            .filter { $0.date >= date && ($0.level == .error || $0.level == .fault) }
+            .map(\.composedMessage)
+        return messages.isEmpty ? nil : messages.joined(separator: "\n")
+    }
+}

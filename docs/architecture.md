@@ -32,7 +32,7 @@ All of this runs on the main actor, which is the default isolation for the app t
 
 | Folder in [`coffee-journey/coffee-journey`](../coffee-journey/coffee-journey) | Contents |
 | --- | --- |
-| `Views/` | Screens grouped by feature (`Coffee`, `Equipment`, `Search`, `Stats`) and shared `Components` |
+| `Views/` | Screens grouped by feature (`Coffee`, `Equipment`, `Search`, `Stats`, `Recovery`) and shared `Components` |
 | `Presentation/` | Navigation, sheet and alert state, and zoom transitions |
 | `UseCases/` | Actions grouped by `Brew`, `Coffee`, `Equipment` and `Recipe` |
 | `Models/` | Model extensions, `DTOs/` (inputs for use cases) and `Projections/` |
@@ -84,7 +84,7 @@ The actions of one area are bundled into a struct of closures, such as `RecipeUs
 @Environment(\.recipeUseCases) private var recipeUseCases
 ```
 
-`UseCaseFactory.makeAll(context:)` wires repositories and use cases together. The app calls it once at launch in `coffee_journeyApp`, and previews call it with an in-memory store. The environment defaults call `fatalError`, so using a bundle that was not injected crashes immediately.
+`UseCaseFactory.makeAll(context:)` wires repositories and use cases together. The app calls it in `coffee_journeyApp` once the store is open, and previews call it with an in-memory store. The environment defaults call `fatalError`, so using a bundle that was not injected crashes immediately.
 
 ### Example: saving a brew
 
@@ -122,12 +122,14 @@ Deleting a brew only removes the brew. It does not restore the bean amount, coun
 
 **Schema versions:** the model classes live inside versioned schemas in `Persistence/Schema/` ([ADR 0005](decisions/0005-define-models-in-versioned-schemas.md)). The current version is `SchemaV6`. The rest of the app uses typealiases such as `typealias Coffee = SchemaV6.Coffee`, and computed properties are added in extensions in `Models/`.
 
+**Opening the store:** `ContainerFactory.open` copies the store into `MigrationBackup` before a migration, and doesn't migrate if that fails. The copy is deleted once the store is open. If the store cannot be opened, the app shows `StoreRecoveryView`, where the data can be exported, instead of `ContentView` ([ADR 0010](decisions/0010-copy-the-store-before-migrating.md)).
+
 To change a stored property:
 
 1. Copy the latest schema to a new `SchemaV*` and make the change there. Leave released versions untouched.
 2. Add the schema and a migration stage to `CoffeeJourneyMigrationPlan`. A lightweight stage is enough for a new optional property. Use a custom stage if existing data has to be transformed.
 3. Point the typealiases in `Models/` and the schema in `ContainerFactory` at the new version.
-4. For a custom stage, add a test to `MigrationTests`.
+4. For a custom stage, add a test to `MigrationTests`. The tests there open older stores through `ContainerFactory`, so they always migrate to the current version.
 
 ## Navigation and presentation
 
@@ -150,7 +152,7 @@ To add a screen, add a case to `Router.Route` or `SheetCoordinator.ActiveSheet` 
 
 ## Tests, previews and sample data
 
-- **Tests** use Swift Testing and are grouped into `Persistence`, `UseCases` and `Projections`. They run against real repositories on an in-memory store instead of mocks ([ADR 0007](decisions/0007-test-with-an-in-memory-store.md)). Migration tests use a store on disk.
+- **Tests** use Swift Testing and are grouped into `Models`, `Persistence`, `Presentation`, `Projections` and `UseCases`. They run against real repositories on an in-memory store instead of mocks ([ADR 0007](decisions/0007-test-with-an-in-memory-store.md)). Migration tests use a store on disk.
 - **Previews** use `#Preview(traits: .modifier(SampleDataModifier()))`, which provides an in-memory store with sample data and all use cases. Sample data and preview helpers exist only in debug builds, so previews have to be wrapped in `#if DEBUG` as well.
 - **Release build:** debug builds and tests don't notice a missing `#if DEBUG`. Before merging, run this in `coffee-journey/`:
 
