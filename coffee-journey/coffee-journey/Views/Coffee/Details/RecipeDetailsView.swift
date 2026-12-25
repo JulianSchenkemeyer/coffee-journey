@@ -27,7 +27,6 @@ struct RecipeDetailsView: View {
         } else {
             let oneDecimal = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(1))
             let whole = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0))
-            let recentBrews = recipe.brews.sorted { $0.date > $1.date }.prefix(3)
             let newSweetSpots = sweetSpotTracker.newSweetSpots(for: recipe)
 
             List {
@@ -73,36 +72,10 @@ struct RecipeDetailsView: View {
                     .sweetSpotWash()
                 }
 
-                Section("Dialing In") {
-                    DialingInChartView(progress: DialingInProgress(brews: recipe.brews, refills: coffee.refills))
-                        // A new brew restarts the chart at the latest brews, with both rows in step.
-                        .id(recipe.brews.count)
-                }
-
-                Section("Brews") {
-                    if recipe.brews.isEmpty {
-                        Text("No brews with this recipe yet.")
-                            .foregroundStyle(.secondary)
-                    } else {
-                        ForEach(recentBrews) { brew in
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(brew.date, format: .dateTime.day().month().hour().minute())
-                                    Text(brew.tasteDescription.description)
-                                        .font(.subheadline)
-                                        .foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                Text(brew.rating == .thumbsUp ? "👍" : "👎")
-                            }
-                            .accessibilityElement(children: .combine)
-                        }
-
-                        RouteLink(.brewHistory(coffee, recipe)) {
-                            Text("Show All Brews")
-                        }
-                    }
-                }
+                // Own views, so that scrolling past the heading or opening the alert doesn't sort the
+                // brews and rebuild the chart.
+                DialingInSection(coffee: coffee, recipe: recipe)
+                RecentBrewsSection(coffee: coffee, recipe: recipe)
             }
             // The bar shows the pair only once the heading has scrolled out of view.
             .navigationTitle(isHeaderScrolledAway ? recipe.equipmentPairName : "")
@@ -164,6 +137,59 @@ struct RecipeDetailsView: View {
                 Button("Cancel", role: .cancel) {}
             } message: {
                 Text("\(recipe.equipmentPairName) will be permanently deleted.")
+            }
+        }
+    }
+}
+
+
+private struct DialingInSection: View {
+    let coffee: Coffee
+    let recipe: Recipe
+
+    var body: some View {
+        Section("Dialing In") {
+            DialingInChartView(progress: DialingInProgress(brews: recipe.brews, refills: coffee.refills))
+                // A new brew restarts the chart at the latest brews, with both rows in step.
+                .id(recipe.brews.count)
+        }
+    }
+}
+
+
+private struct RecentBrewsSection: View {
+    let coffee: Coffee
+    let recipe: Recipe
+
+    var body: some View {
+        // Each date is read once: reading a stored property is slow compared with sorting plain values.
+        let recentBrews = recipe.brews.map { (date: $0.date, brew: $0) }
+            .sorted { $0.date > $1.date }
+            .prefix(3)
+            .map(\.brew)
+
+        Section("Brews") {
+            if recentBrews.isEmpty {
+                Text("No brews with this recipe yet.")
+                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(recentBrews) { brew in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(brew.date, format: .dateTime.day().month().hour().minute())
+                            Text(brew.tasteDescription.description)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Text(brew.rating == .thumbsUp ? "👍" : "👎")
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+
+                RouteLink(.brewHistory(coffee, recipe)) {
+                    Text("Show All Brews")
+                }
             }
         }
     }

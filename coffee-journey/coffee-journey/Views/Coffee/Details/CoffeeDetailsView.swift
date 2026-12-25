@@ -22,27 +22,12 @@ struct CoffeeDetailsView: View {
 
     @State private var showDeleteConfirmation = false
     
-    var amountLeft: String {
-        coffee.amountLeft.formatted(.number.precision(.fractionLength(0...1)))
-    }
-
-    var amount: String {
-        coffee.amount.formatted(.number.precision(.fractionLength(0...1)))
-    }
-
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 24) {
-                CoffeeDetailsHeaderView(
-                    amount: amount,
-                    amountLeft: amountLeft,
-                    roastDate: coffee.newestRefill?.roastDate,
-                    lastRefill: coffee.lastRefill,
-                    totalBrews: coffee.totalBrews,
-                    rating: coffee.rating,
-                    notes: coffee.notes,
-                    forecast: SupplyForecast(brews: coffee.brews, amountLeft: coffee.amountLeft)
-                )
+                // The header and the chart are own views, so that opening the alert doesn't go
+                // through all brews again.
+                CoffeeSummary(coffee: coffee)
                 .frame(maxWidth: .infinity)
                 .padding(.top, 24)
                 
@@ -96,13 +81,7 @@ struct CoffeeDetailsView: View {
                     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
                 }
 
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Best by Bean Age")
-                        .font(.headline)
-                        .foregroundStyle(.secondary)
-
-                    BeanAgeChartView(curve: RestCurve(brews: coffee.brews), currentBeanAge: coffee.beanAge)
-                }
+                BeanAgeSection(coffee: coffee)
             }
             .padding(.horizontal, 24)
         }
@@ -160,6 +139,39 @@ struct CoffeeDetailsView: View {
                     }
                 }
             }
+        }
+    }
+}
+
+
+private struct CoffeeSummary: View {
+    let coffee: Coffee
+
+    var body: some View {
+        CoffeeDetailsHeaderView(
+            amount: coffee.amount.formatted(.number.precision(.fractionLength(0...1))),
+            amountLeft: coffee.amountLeft.formatted(.number.precision(.fractionLength(0...1))),
+            roastDate: coffee.newestRefill?.roastDate,
+            lastRefill: coffee.lastRefill,
+            totalBrews: coffee.totalBrews,
+            rating: coffee.rating,
+            notes: coffee.notes,
+            forecast: SupplyForecast(brews: coffee.brews, amountLeft: coffee.amountLeft)
+        )
+    }
+}
+
+
+private struct BeanAgeSection: View {
+    let coffee: Coffee
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Best by Bean Age")
+                .font(.headline)
+                .foregroundStyle(.secondary)
+
+            BeanAgeChartView(curve: RestCurve(brews: coffee.brews), currentBeanAge: coffee.beanAge)
         }
     }
 }
