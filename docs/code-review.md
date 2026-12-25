@@ -15,7 +15,7 @@ Six findings are rated High:
 | [Q3](#q3-bean-age-is-one-day-too-low-for-about-half-of-all-brews) | Bean age is one day too low for about half of all brews | S | ✅ Fixed |
 | [A1](#a1-editing-a-recipe-erases-its-dialed-in-ranges) | Editing a recipe erases its dialed-in ranges | S–M | ✅ Fixed |
 | [A2](#a2-changing-a-recipes-equipment-rewrites-its-brew-history) | Changing a recipe's equipment rewrites its brew history | S or L | 🟡 Guard in place, snapshot open |
-| [X1](#x1-the-rating-sliders-cannot-be-used-at-the-largest-text-size) | The rating sliders cannot be used at the largest text size | S | Open |
+| [X1](#x1-the-rating-sliders-cannot-be-used-at-the-largest-text-size) | The rating sliders cannot be used at the largest text size | S | ✅ Fixed |
 
 | Area | High | Medium | Low | Total |
 | --- | --- | --- | --- | --- |
@@ -28,7 +28,7 @@ Six findings are rated High:
 ### Suggested order
 
 1. ✅ **Stop wrong data and unblock releases (done):** Q1, Q2, Q3, A1 and the short-term guard from A2. Each day of use can add more wrong brews.
-2. **Small fixes with a visible effect:** X1, X2, X4, Q4, Q5, Q6, Q7, M1.
+2. ✅ **Small fixes with a visible effect (done):** X1, X2, X4, Q4, Q5, Q6, Q7, M1. M3 was done along with X1 and X2.
 3. **Protect the data:** A5 and A6, before the next schema change.
 4. **Performance:** P4 and P5 are small. Profile before starting P1, P2 and P3.
 5. **The rest:** when the affected files are next touched.
@@ -42,8 +42,8 @@ These findings question behaviour that is documented or tested, so they need you
 - **A4:** should deleting a brew restore the beans? The architecture page says it does not.
 - **A5:** a recovery path for a store that cannot be opened extends [ADR 0005](decisions/0005-define-models-in-versioned-schemas.md) and probably needs a new ADR.
 - **Q3:** should bean ages that are already stored be corrected in a migration? **Decided:** no, they stay as they are.
-- **Q6:** should a thumbs-down brew count as using the recipe? The architecture page and a test say no.
-- **M3:** should the taste and clarity sliders fill from the centre?
+- **Q6:** should a thumbs-down brew count as using the recipe? The architecture page and a test say no. **Decided:** yes, every brew marks its recipe as last used.
+- **M3:** should the taste and clarity sliders fill from the centre? **Decided:** yes.
 
 ## How to read the findings
 
@@ -309,6 +309,8 @@ Add a test with a late roast time and an early brew time. The current tests use 
 
 **Medium** · Effort S · Reproduced
 
+**Status:** ✅ Fixed. All forms that loaded in `onAppear` now set their values in `init`.
+
 **Where:** [`CoffeeEditView.swift:46-48`](../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeEditView.swift#L46-L48)
 
 **Problem:** The edit page loads the stored values in `onAppear`, which runs again when the user returns to the tab.
@@ -320,6 +322,8 @@ Add a test with a late roast time and an early brew time. The current tests use 
 ### Q5. Rounding errors trigger a false "new sweet spot"
 
 **Medium** · Effort S · Rounding reproduced, effect confirmed in code
+
+**Status:** ✅ Fixed. Values are rounded to one decimal when saved. Old recipe limits are rounded with the next thumbs-up brew.
 
 **Where:** [`RecipeFormContent.swift:72-75`](../coffee-journey/coffee-journey/Views/Coffee/Details/RecipeFormContent.swift#L72-L75), [`UpdateRecipeFromBrew.swift:28-31`](../coffee-journey/coffee-journey/UseCases/Brew/UpdateRecipeFromBrew.swift#L28-L31)
 
@@ -333,6 +337,8 @@ Add a test with a late roast time and an early brew time. The current tests use 
 
 **Medium** · Effort S · Confirmed in code
 
+**Status:** ✅ Fixed. Every brew sets `lastUsed`. Ranges still widen only for thumbs-up.
+
 **Where:** [`UpdateRecipeFromBrew.swift:17-19`](../coffee-journey/coffee-journey/UseCases/Brew/UpdateRecipeFromBrew.swift#L17-L19), [`BrewDrinkModalView.swift:47-58`](../coffee-journey/coffee-journey/Views/Coffee/BrewDrinkModalView.swift#L47-L58)
 
 **Problem:** `lastUsed` is only set for thumbs-up brews, but it decides which recipe the next brew starts with. The architecture page and a test describe this on purpose, as part of "a thumbs-down brew leaves the recipe unchanged".
@@ -344,6 +350,8 @@ Add a test with a late roast time and an early brew time. The current tests use 
 ### Q7. Missing clarity ratings are shown as "Clean"
 
 **Medium** · Effort S · Confirmed in code
+
+**Status:** ✅ Fixed. The clarity row is hidden if there is no rating.
 
 **Where:** [`BrewModel.swift:62-65`](../coffee-journey/coffee-journey/Models/BrewModel.swift#L62-L65), [`BrewHistoryView.swift:119-138`](../coffee-journey/coffee-journey/Views/Coffee/Details/BrewHistoryView.swift#L119-L138)
 
@@ -607,6 +615,8 @@ Contrast ratios were calculated from the colour assets, using white and `#1C1C1E
 
 **High** · WCAG 1.4.4 · Effort S · Reproduced
 
+**Status:** ✅ Fixed. At accessibility sizes, the labels are below a slider with full width.
+
 **Where:** [`BrewRatingFormView.swift:13`](../coffee-journey/coffee-journey/Views/Coffee/BrewRatingFormView.swift#L13), [`BrewRatingFormView.swift:38-52`](../coffee-journey/coffee-journey/Views/Coffee/BrewRatingFormView.swift#L38-L52)
 
 **Problem:** The labels at both ends of each slider grow with the text size and take the space of the slider itself. At the largest size, the slider is 3.8 points wide, compared with 196 at the normal size.
@@ -618,6 +628,8 @@ Contrast ratios were calculated from the colour assets, using white and `#1C1C1E
 ### X2. The taste and clarity sliders do not say what the rating means
 
 **Medium** · WCAG 1.3.1, 3.3.2 · Effort S · Reproduced in the accessibility hierarchy
+
+**Status:** ✅ Fixed. The name and level are shown above each slider, and VoiceOver reads the level.
 
 **Where:** [`BrewRatingFormView.swift:38-52`](../coffee-journey/coffee-journey/Views/Coffee/BrewRatingFormView.swift#L38-L52)
 
@@ -649,6 +661,8 @@ Slider(…) { Text("Taste") } …
 ### X4. The maintenance sheet has no close button
 
 **Medium** · HIG: Sheets · Effort S · Reproduced
+
+**Status:** ✅ Fixed. Close is on the left, Edit on the right.
 
 **Where:** [`MaintenanceView.swift:52-59`](../coffee-journey/coffee-journey/Views/Equipment/Details/MaintenanceView.swift#L52-L59)
 
@@ -911,6 +925,8 @@ The app already targets iOS 27.3 and uses most new features well. All suggestion
 
 **Medium** · iOS 27.0 · Effort S · Reproduced in a sample app
 
+**Status:** ✅ Fixed. The page uses `.swipeActionsContainer()`.
+
 **Where:** [`CoffeeDetailsView.swift:34`](../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsView.swift#L34), [`CoffeeDetailsView.swift:79`](../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsView.swift#L79)
 
 **Problem:** The recipe rows are in a `ScrollView`, where swipe actions are not coordinated automatically.
@@ -938,6 +954,8 @@ The app already targets iOS 27.3 and uses most new features well. All suggestion
 ### M3. Let the rating sliders fill from the centre
 
 **Low** · iOS 26.0 · Effort S · Reproduced in a sample app
+
+**Status:** ✅ Fixed. Done together with X1 and X2.
 
 **Where:** [`BrewRatingFormView.swift:38-52`](../coffee-journey/coffee-journey/Views/Coffee/BrewRatingFormView.swift#L38-L52)
 
