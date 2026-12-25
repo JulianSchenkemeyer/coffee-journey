@@ -52,7 +52,12 @@ struct MaintenanceView: View {
             .navigationTitle("Maintenance Template")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .close) {
+                        sheetCoordinator.dismiss()
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
                     Button("Edit", systemImage: "pencil") {
                         guard maintenanceTemplate != nil else { return }
                         isEditingTemplate = true
