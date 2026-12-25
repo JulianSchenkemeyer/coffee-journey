@@ -16,7 +16,11 @@ struct SupplyForecast {
     init?(brews: [Brew], amountLeft: Double) {
         guard amountLeft > 0 else { return nil }
 
-        let recent = brews.sorted { $0.date > $1.date }.prefix(Self.sampleSize)
+        // Each date is read once: reading a stored property is slow compared with sorting plain values.
+        let recent = brews.map { (date: $0.date, brew: $0) }
+            .sorted { $0.date > $1.date }
+            .prefix(Self.sampleSize)
+            .map(\.brew)
         guard !recent.isEmpty else { return nil }
 
         let gramsPerBrew = recent.map(\.amountCoffee).reduce(0, +) / Double(recent.count)
