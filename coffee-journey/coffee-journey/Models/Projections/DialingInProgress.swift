@@ -27,22 +27,27 @@ struct DialingInProgress {
     let refillMarkers: [Int]
 
     init(brews: [Brew], refills: [Refill]) {
-        let sorted = brews.sorted { $0.date < $1.date }
+        // Each date is read once: reading a stored property is slow compared with sorting plain values.
+        let sorted = brews.map { (date: $0.date, brew: $0) }.sorted { $0.date < $1.date }
+        let refillDates = refills.map(\.date)
 
         var tastes: [Int] = []
         var clarities: [Int] = []
-        points = sorted.enumerated().map { index, brew in
-            tastes.append(brew.taste)
+        points = sorted.enumerated().map { index, entry in
+            let (date, brew) = entry
+            let taste = brew.taste
+            let clarity = brew.clarity
+            tastes.append(taste)
             var clarityAverage: Double?
-            if let clarity = brew.clarity {
+            if let clarity {
                 clarities.append(clarity)
                 clarityAverage = Self.trailingAverage(clarities)
             }
             return Point(
                 number: index + 1,
-                date: brew.date,
-                taste: brew.taste,
-                clarity: brew.clarity,
+                date: date,
+                taste: taste,
+                clarity: clarity,
                 rating: brew.rating,
                 tasteAverage: Self.trailingAverage(tastes),
                 clarityAverage: clarityAverage
@@ -50,7 +55,7 @@ struct DialingInProgress {
         }
 
         refillMarkers = sorted.indices.dropFirst().filter { index in
-            refills.contains { sorted[index - 1].date < $0.date && $0.date <= sorted[index].date }
+            refillDates.contains { sorted[index - 1].date < $0 && $0 <= sorted[index].date }
         }.map { $0 + 1 }
     }
 
