@@ -10,8 +10,6 @@ import SwiftData
 
 
 struct BrewRatingFormView: View {
-    @ScaledMetric private var sliderLabelWidth: CGFloat = 55
-
     let recipe: Recipe
     let usedCoffee: Double
     let grindSetting: Double
@@ -35,21 +33,75 @@ struct BrewRatingFormView: View {
             }
 
             Section("Rating") {
-                Slider(value: $taste, in: RecipeConstants.Taste.range, step: RecipeConstants.Taste.step) {
-                    Text("Taste")
-                } minimumValueLabel: {
-                    Text("Sour").frame(width: sliderLabelWidth, alignment: .leading)
-                } maximumValueLabel: {
-                    Text("Bitter").frame(width: sliderLabelWidth, alignment: .trailing)
-                }
+                RatingSlider(
+                    title: "Taste",
+                    level: BrewTaste(rawValue: Int(taste))?.description ?? "",
+                    value: $taste,
+                    range: RecipeConstants.Taste.range,
+                    step: RecipeConstants.Taste.step,
+                    neutralValue: RecipeConstants.Taste.defaultValue,
+                    minimumLabel: "Sour",
+                    maximumLabel: "Bitter"
+                )
 
-                Slider(value: $clarity, in: RecipeConstants.Clarity.range, step: RecipeConstants.Clarity.step) {
-                    Text("Clarity")
-                } minimumValueLabel: {
-                    Text("Flat").frame(width: sliderLabelWidth, alignment: .leading)
-                } maximumValueLabel: {
-                    Text("Harsh").frame(width: sliderLabelWidth, alignment: .trailing)
+                RatingSlider(
+                    title: "Clarity",
+                    level: BrewClarity(rawValue: Int(clarity))?.description ?? "",
+                    value: $clarity,
+                    range: RecipeConstants.Clarity.range,
+                    step: RecipeConstants.Clarity.step,
+                    neutralValue: RecipeConstants.Clarity.defaultValue,
+                    minimumLabel: "Flat",
+                    maximumLabel: "Harsh"
+                )
+            }
+        }
+    }
+}
+
+
+// A slider between two faults with the best result in the middle, so it fills from `neutralValue`.
+private struct RatingSlider: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric private var labelWidth: CGFloat = 55
+
+    let title: LocalizedStringKey
+    let level: String
+    @Binding var value: Double
+    let range: ClosedRange<Double>
+    let step: Double
+    let neutralValue: Double
+    let minimumLabel: LocalizedStringKey
+    let maximumLabel: LocalizedStringKey
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            // VoiceOver reads the title and level from the slider.
+            LabeledContent(title, value: level)
+                .accessibilityHidden(true)
+
+            if dynamicTypeSize.isAccessibilitySize {
+                // Beside the slider, the labels would leave no room for it.
+                Slider(value: $value, in: range, step: step, neutralValue: neutralValue) {
+                    Text(title)
                 }
+                .accessibilityValue(level)
+
+                HStack {
+                    Text(minimumLabel)
+                    Spacer()
+                    Text(maximumLabel)
+                }
+                .accessibilityHidden(true)
+            } else {
+                Slider(value: $value, in: range, step: step, neutralValue: neutralValue) {
+                    Text(title)
+                } minimumValueLabel: {
+                    Text(minimumLabel).frame(width: labelWidth, alignment: .leading)
+                } maximumValueLabel: {
+                    Text(maximumLabel).frame(width: labelWidth, alignment: .trailing)
+                }
+                .accessibilityValue(level)
             }
         }
     }
