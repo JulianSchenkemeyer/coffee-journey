@@ -202,6 +202,77 @@ struct EquipmentUseCasesTests {
         #expect(remaining.isEmpty)
     }
     
+    @Test func deleteEquipmentDeletesItsTemplateButKeepsRecipesAndMaintenanceHistory() throws {
+        let (repository, _, context) = try prepareEnvironment()
+        let useCase = DeleteEquipment(repository: repository)
+        let grinder = makeEquipment(into: context)
+        let brewer = Equipment(name: "Robot", brand: "Cafelat", type: EquipmentType.machine.rawValue, notes: "")
+        let recipe = Recipe(
+            minTemperature: 90, maxTemperature: 94, minGrindSetting: 9, maxGrindSetting: 10,
+            minExtractionTime: 28, maxExtractionTime: 32, minBeans: 18, maxBeans: 18,
+            minOutput: 36, maxOutput: 36, brewer: brewer, grinder: grinder
+        )
+        context.insert(recipe)
+        let template = MaintenanceTemplate(
+            title: "Cleaning",
+            equipment: grinder,
+            steps: [MaintenanceTemplateStep(title: "Brush burrs", notes: "", sortOrder: 0)]
+        )
+        grinder.maintenanceTemplate = template
+        context.insert(MaintenanceInstance(
+            template: template, completedAt: .now, completedSteps: ["Brush burrs"], uncompletedSteps: []
+        ))
+        try context.save()
+
+        try useCase(equipment: grinder)
+
+        // Fresh context so the result comes from the store, not from the in-memory objects.
+        let stored = ModelContext(context.container)
+        #expect(try stored.fetchCount(FetchDescriptor<MaintenanceTemplate>()) == 0)
+        #expect(try stored.fetchCount(FetchDescriptor<MaintenanceTemplateStep>()) == 0)
+
+        let recipes = try stored.fetch(FetchDescriptor<Recipe>())
+        #expect(recipes.count == 1)
+        #expect(recipes.first?.grinder == nil)
+        #expect(recipes.first?.brewer?.name == "Robot")
+
+        let instances = try stored.fetch(FetchDescriptor<MaintenanceInstance>())
+        #expect(instances.count == 1)
+        #expect(instances.first?.template == nil)
+        #expect(instances.first?.completedSteps == ["Brush burrs"])
+    }
+
+    // MARK: - UpdateMaintenanceTemplate
+
+    @Test func updateMaintenanceTemplateReordersKeepsAddsAndDeletesSteps() async throws {
+        let (repository, transaction, context) = try prepareEnvironment()
+        let useCase = UpdateMaintenanceTemplate(repository: repository, transaction: transaction)
+        let equipment = makeEquipment(into: context)
+        let first = MaintenanceTemplateStep(title: "First", notes: "", sortOrder: 0)
+        let removed = MaintenanceTemplateStep(title: "Removed", notes: "", sortOrder: 1)
+        let last = MaintenanceTemplateStep(title: "Last", notes: "", sortOrder: 2)
+        let template = MaintenanceTemplate(title: "Cleaning", equipment: equipment, steps: [first, removed, last])
+        equipment.maintenanceTemplate = template
+        try context.save()
+
+        try await useCase(template: template, request: UpdateMaintenanceTemplateRequest(steps: [
+            MaintenanceStepData(id: last.id, title: "Last, now first", notes: "Changed", sortOrder: 0),
+            MaintenanceStepData(id: nil, title: "New", notes: "", sortOrder: 1),
+            MaintenanceStepData(id: first.id, title: "First", notes: "", sortOrder: 2),
+        ]))
+
+        // Fresh context so the result comes from the store, not from the in-memory objects.
+        let steps = try ModelContext(context.container).fetch(
+            FetchDescriptor<MaintenanceTemplateStep>(sortBy: [SortDescriptor(\.sortOrder)])
+        )
+        #expect(steps.map(\.title) == ["Last, now first", "New", "First"])
+        #expect(steps.map(\.notes) == ["Changed", "", ""])
+        #expect(steps.allSatisfy { $0.template?.title == "Cleaning" })
+        // Kept steps are changed in place instead of being replaced.
+        #expect(steps.first?.persistentModelID == last.persistentModelID)
+        #expect(steps.last?.persistentModelID == first.persistentModelID)
+    }
+
     // MARK: - PerformMaintenance
     
     @Test func performMaintenanceIncrementsMaintenanceCounter() async throws {

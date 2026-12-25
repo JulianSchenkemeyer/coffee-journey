@@ -146,6 +146,39 @@ struct CoffeeUseCasesTests {
         #expect(remaining.isEmpty)
     }
 
+    @Test func deleteCoffeeDeletesItsRefillsRecipesAndBrewsButKeepsEquipment() throws {
+        let (repository, context) = try prepareEnvironment()
+        let useCase = DeleteCoffee(repository: repository)
+        let coffee = makeCoffee(name: "Deleted", into: context)
+        let other = makeCoffee(name: "Kept", into: context)
+        let brewer = Equipment(name: "Robot", brand: "Cafelat", type: EquipmentType.machine.rawValue, notes: "")
+        let grinder = Equipment(name: "C40", brand: "Comandante", type: EquipmentType.grinder.rawValue, notes: "")
+        for owner in [coffee, other] {
+            let recipe = Recipe(
+                minTemperature: 90, maxTemperature: 94, minGrindSetting: 9, maxGrindSetting: 10,
+                minExtractionTime: 28, maxExtractionTime: 32, minBeans: 18, maxBeans: 18,
+                minOutput: 36, maxOutput: 36, brewer: brewer, grinder: grinder
+            )
+            let brew = Brew(
+                date: .now, beanAge: 10, amountCoffee: 18, grindSetting: 9, temperature: 93,
+                extractionTime: 30, taste: 3, output: 36, rating: .thumbsUp
+            )
+            owner.recipes.append(recipe)
+            owner.brews.append(brew)
+            brew.recipe = recipe
+        }
+        try context.save()
+
+        try useCase(coffee: coffee)
+
+        // Fresh context so the result comes from the store, not from the in-memory objects.
+        let stored = ModelContext(context.container)
+        #expect(try stored.fetch(FetchDescriptor<Refill>()).map(\.coffee?.name) == ["Kept"])
+        #expect(try stored.fetch(FetchDescriptor<Recipe>()).map(\.coffee?.name) == ["Kept"])
+        #expect(try stored.fetch(FetchDescriptor<Brew>()).map(\.coffee?.name) == ["Kept"])
+        #expect(try stored.fetchCount(FetchDescriptor<Equipment>()) == 2)
+    }
+
     // MARK: - CheckCoffeeExists
 
     @Test func checkExistsReturnsTrueForDuplicate() throws {

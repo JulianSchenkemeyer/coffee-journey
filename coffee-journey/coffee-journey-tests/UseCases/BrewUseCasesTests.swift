@@ -91,6 +91,58 @@ struct BrewDrinkTests {
         )
     }
 
+    // MARK: - Rollback
+
+    private struct BrewTestError: Error {}
+
+    // The in-memory store cannot fail on demand. This fails in the last step of a brew,
+    // after the recipe, the equipment and the coffee have been changed.
+    private struct FailingCoffeeRepository: CoffeeRepository {
+        func create(_ coffee: Coffee) throws -> Coffee { throw BrewTestError() }
+        func fetchAll() throws -> [Coffee] { throw BrewTestError() }
+        func update(_ coffee: Coffee) throws -> Coffee { throw BrewTestError() }
+        func delete(_ coffee: Coffee) throws { throw BrewTestError() }
+        func exists(name: String, roaster: String, excluding: Coffee?) throws -> Bool { throw BrewTestError() }
+    }
+
+    @Test func failedBrewChangesNothing() async throws {
+        let (working, context) = try prepareEnvironment()
+        let useCase = BrewDrink(
+            recordBrew: RecordBrew(coffeeRepository: FailingCoffeeRepository()),
+            updateRecipeFromBrew: working.updateRecipeFromBrew,
+            incrementEquipmentUses: working.incrementEquipmentUses,
+            transaction: working.transaction
+        )
+        let coffee = makeCoffee(into: context)
+        let grinder = makeEquipment(type: .grinder, into: context)
+        let brewer = makeEquipment(type: .machine, into: context)
+        let recipe = makeRecipe(brewer: brewer, grinder: grinder, into: context)
+        try context.save()
+
+        // 20 g lies outside the recipe's range, so the brew would also widen it.
+        await #expect(throws: BrewTestError.self) {
+            try await useCase(coffee: coffee, brew: makeBrew(amountCoffee: 20), recipe: recipe)
+        }
+        // A later save must not store anything left over from the failed brew.
+        try context.save()
+
+        let stored = ModelContext(context.container)
+        #expect(try stored.fetchCount(FetchDescriptor<Brew>()) == 0)
+
+        let storedCoffee = try #require(try stored.fetch(FetchDescriptor<Coffee>()).first)
+        #expect(storedCoffee.totalBrews == 0)
+        #expect(storedCoffee.brewsSinceRefill == 0)
+        #expect(storedCoffee.amountLeft == 250)
+
+        let storedRecipe = try #require(try stored.fetch(FetchDescriptor<Recipe>()).first)
+        #expect(storedRecipe.maxAmountBeans == 19)
+        #expect(storedRecipe.lastUsed == nil)
+
+        let equipment = try stored.fetch(FetchDescriptor<Equipment>())
+        #expect(equipment.count == 2)
+        #expect(equipment.allSatisfy { $0.totalUses == 0 && $0.usesSinceLastMaintenance == 0 })
+    }
+
     // MARK: - Coffee counters
 
     @Test func brewIncrementsTotalBrews() async throws {
