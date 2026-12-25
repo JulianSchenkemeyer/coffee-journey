@@ -45,7 +45,7 @@ enum ContainerFactory {
             return container
         } catch {
             let openingError = error as? StoreOpeningError
-                ?? .openFailed(error, cause: StoreOpeningError.coreDataLog(since: start))
+                ?? .openFailed(error, startedAt: start)
             Logger.persistence.fault("\(openingError.content.title, privacy: .public): \(openingError.technicalDetails, privacy: .public)")
             throw openingError
         }

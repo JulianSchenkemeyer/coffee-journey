@@ -11,8 +11,9 @@ import OSLog
 enum StoreOpeningError: PresentableError {
     /// The store needs a migration, but could not be copied first. It was not migrated.
     case copyFailed(any Error)
-    /// SwiftData reports only a general error. `cause` is what Core Data logged about it, if anything.
-    case openFailed(any Error, cause: String? = nil)
+    /// SwiftData reports only a general error. `coreDataLog(since:)` may tell more about an
+    /// attempt that began at `startedAt`.
+    case openFailed(any Error, startedAt: Date)
 
     nonisolated var content: (title: String, description: String) {
         switch self {
@@ -32,12 +33,13 @@ enum StoreOpeningError: PresentableError {
     nonisolated var technicalDetails: String {
         switch self {
         case .copyFailed(let error): String(reflecting: error)
-        case .openFailed(let error, let cause): [String(reflecting: error), cause].compactMap(\.self).joined(separator: "\n\n")
+        case .openFailed(let error, _): String(reflecting: error)
         }
     }
 
-    /// The errors Core Data has logged in this process since `date`.
-    static func coreDataLog(since date: Date) -> String? {
+    /// The errors Core Data has logged in this process since `date`. Reading the log can take
+    /// seconds and may miss entries, so it runs in the background and is only an addition.
+    @concurrent nonisolated static func coreDataLog(since date: Date) async -> String? {
         guard let store = try? OSLogStore(scope: .currentProcessIdentifier),
               let entries = try? store.getEntries(
                 at: store.position(date: date),
