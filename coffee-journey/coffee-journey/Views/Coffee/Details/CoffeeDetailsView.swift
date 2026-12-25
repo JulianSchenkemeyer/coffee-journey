@@ -106,6 +106,7 @@ struct CoffeeDetailsView: View {
             }
             .padding(.horizontal, 24)
         }
+        .swipeActionsContainer()
         .navigationTitle(coffee.name)
         .navigationSubtitle(coffee.roaster)
         .toolbarBackground(.hidden, for: .navigationBar)
