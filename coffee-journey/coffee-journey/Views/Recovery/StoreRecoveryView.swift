@@ -15,6 +15,7 @@ struct StoreRecoveryView: View {
     let retry: () -> Bool
 
     @State private var failedRetries = 0
+    @State private var coreDataLog: String?
 
     private var content: (title: String, description: String) {
         (error as? any PresentableError)?.content
@@ -22,7 +23,8 @@ struct StoreRecoveryView: View {
     }
 
     private var details: String {
-        (error as? StoreOpeningError)?.technicalDetails ?? String(reflecting: error)
+        let description = (error as? StoreOpeningError)?.technicalDetails ?? String(reflecting: error)
+        return [description, coreDataLog].compactMap(\.self).joined(separator: "\n\n")
     }
 
     var body: some View {
@@ -71,6 +73,10 @@ struct StoreRecoveryView: View {
         }
         .defaultScrollAnchor(.center, for: .alignment)
         .sensoryFeedback(.error, trigger: failedRetries)
+        .task(id: failedRetries) {
+            guard case .openFailed(_, let startedAt) = error as? StoreOpeningError else { return }
+            coreDataLog = await StoreOpeningError.coreDataLog(since: startedAt)
+        }
     }
 }
 
@@ -78,7 +84,7 @@ struct StoreRecoveryView: View {
 
 #Preview("Cannot be opened") {
     StoreRecoveryView(
-        error: StoreOpeningError.openFailed(CocoaError(.fileReadCorruptFile)),
+        error: StoreOpeningError.openFailed(CocoaError(.fileReadCorruptFile), startedAt: .now),
         files: [URL(filePath: "/tmp/default.store")],
         retry: { false }
     )

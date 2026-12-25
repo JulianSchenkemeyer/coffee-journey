@@ -31,5 +31,5 @@ A failed migration can leave the store changed: a custom stage may save before t
 - If the store cannot be copied or opened, the app cannot be used until the cause is fixed. For a faulty migration this means a new version of the app.
 - The app cannot restore the copy itself. It has to be exported and handled by hand.
 - If an older app version is installed after a failed migration and used for a while, the next attempt does not make a new copy. The kept copy is then missing those brews, although the store has them.
-- SwiftData reports only a general error for a failed migration. The cause comes from what Core Data logged in the same process, so it may be missing.
+- SwiftData reports only a general error for a failed migration. The recovery screen adds what Core Data logged in the same process, but reading that takes a moment and it may be missing.
 - This does not protect against a lost device or a deleted app. The manual copies described in ADR 0005 are still needed for that.

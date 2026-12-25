@@ -114,9 +114,8 @@ struct ContainerFactoryTests {
                 #expect {
                     try ContainerFactory.open(configuration, migrationPlan: FailingMigrationPlan.self)
                 } throws: { error in
-                    guard case StoreOpeningError.openFailed(_, let cause) = error else { return false }
-                    // SwiftData itself does not say why a migration failed.
-                    return cause?.contains("MigrationTestError") == true
+                    guard case StoreOpeningError.openFailed = error else { return false }
+                    return true
                 }
             }
 
