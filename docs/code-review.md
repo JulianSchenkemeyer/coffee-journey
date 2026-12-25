@@ -29,7 +29,7 @@ Six findings are rated High:
 
 1. ✅ **Stop wrong data and unblock releases (done):** Q1, Q2, Q3, A1 and the short-term guard from A2. Each day of use can add more wrong brews.
 2. ✅ **Small fixes with a visible effect (done):** X1, X2, X4, Q4, Q5, Q6, Q7, M1. M3 was done along with X1 and X2.
-3. **Protect the data:** A5 and A6, before the next schema change.
+3. ✅ **Protect the data (done):** A5 and A6, before the next schema change.
 4. **Performance:** P4 and P5 are small. Profile before starting P1, P2 and P3.
 5. **The rest:** when the affected files are next touched.
 
@@ -40,7 +40,7 @@ These findings question behaviour that is documented or tested, so they need you
 - **A1:** should saving the recipe form reset ranges? A test expects it. **Decided:** only for values the user changed.
 - **A2:** may a recipe that already has brews change its equipment? The answer extends [ADR 0001](decisions/0001-identify-recipes-by-equipment-pair.md) and needs a new ADR. **Decided:** no, the equipment of every existing recipe is fixed.
 - **A4:** should deleting a brew restore the beans? The architecture page says it does not.
-- **A5:** a recovery path for a store that cannot be opened extends [ADR 0005](decisions/0005-define-models-in-versioned-schemas.md) and probably needs a new ADR.
+- **A5:** a recovery path for a store that cannot be opened extends [ADR 0005](decisions/0005-define-models-in-versioned-schemas.md) and probably needs a new ADR. **Decided:** copy the store before each migration and show a recovery screen ([ADR 0010](decisions/0010-copy-the-store-before-migrating.md)).
 - **Q3:** should bean ages that are already stored be corrected in a migration? **Decided:** no, they stay as they are.
 - **Q6:** should a thumbs-down brew count as using the recipe? The architecture page and a test say no. **Decided:** yes, every brew marks its recipe as last used.
 - **M3:** should the taste and clarity sliders fill from the centre? **Decided:** yes.
@@ -141,6 +141,8 @@ Alternatively, let Edit change only the equipment and leave all values to Calibr
 
 **Medium** · Effort M · Confirmed in code
 
+**Status:** ✅ Fixed. The store is copied before a migration, and a recovery screen replaces the crash.
+
 **Where:** [`ContainerFactory.swift:17-27`](../coffee-journey/coffee-journey/Persistence/ContainerFactory.swift#L17-L27)
 
 **Problem:** Any error while opening or migrating the store ends in `fatalError("Create Failed")`. The actual error is discarded, and there is no copy of the store from before the migration.
@@ -152,6 +154,8 @@ Alternatively, let Edit change only the equipment and leave all values to Calibr
 ### A6. The behaviour the ADRs rely on is not fully tested
 
 **Medium** · Effort M · Confirmed in code
+
+**Status:** ✅ Fixed. All listed areas have tests. Migrations are tested from versions 1, 4 and 5, which together run every stage.
 
 **Where:** [`CoffeeUseCasesTests.swift:137`](../coffee-journey/coffee-journey-tests/UseCases/CoffeeUseCasesTests.swift#L137), [`RecipeUseCasesTests.swift:312`](../coffee-journey/coffee-journey-tests/UseCases/RecipeUseCasesTests.swift#L312), [`EquipmentUseCasesTests.swift:193`](../coffee-journey/coffee-journey-tests/UseCases/EquipmentUseCasesTests.swift#L193), [`MigrationTests.swift:126-131`](../coffee-journey/coffee-journey-tests/Persistence/MigrationTests.swift#L126-L131)
 
