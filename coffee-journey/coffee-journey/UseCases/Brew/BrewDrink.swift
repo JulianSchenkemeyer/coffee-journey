@@ -16,6 +16,11 @@ import Foundation
     @discardableResult
     func callAsFunction(coffee: Coffee, brew: Brew, recipe: Recipe) async throws -> RecipeRangeExpansion {
         try await transaction.perform {
+            // Steppers add up rounding errors, so 18.5 can arrive as 18.500000000000007.
+            brew.amountCoffee = brew.amountCoffee.roundTo(places: 1)
+            brew.grindSetting = brew.grindSetting.roundTo(places: 1)
+            brew.output = brew.output.roundTo(places: 1)
+
             let expansion = try updateRecipeFromBrew(recipe: recipe, brew: brew)
             brew.recipe = recipe
 

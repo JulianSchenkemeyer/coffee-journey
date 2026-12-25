@@ -19,10 +19,10 @@ import SwiftData
 
         let recipe = Recipe(
             temperature: request.temperature,
-            grindSetting: request.grindSetting,
+            grindSetting: request.grindSetting.roundTo(places: 1),
             extractionTime: request.extractionTime,
-            input: request.amountBeans,
-            output: request.output,
+            input: request.amountBeans.roundTo(places: 1),
+            output: request.output.roundTo(places: 1),
             brewer: request.brewer,
             grinder: request.grinder
         )

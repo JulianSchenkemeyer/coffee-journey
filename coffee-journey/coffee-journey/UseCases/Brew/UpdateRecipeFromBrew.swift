@@ -11,12 +11,24 @@ import Foundation
     let recipeRepository: RecipeRepository
 
     // Widens the recipe's ranges to include a thumbs-up brew and reports which ones grew.
-    // Thumbs-down brews never affect the recipe.
+    // Every brew marks the recipe as last used, but thumbs-down brews never change its ranges.
     @discardableResult
     func callAsFunction(recipe: Recipe, brew: Brew) throws -> RecipeRangeExpansion {
-        guard brew.rating == .thumbsUp else { return .none }
-
         recipe.lastUsed = .now
+
+        guard brew.rating == .thumbsUp else {
+            _ = try recipeRepository.update(recipe)
+            return .none
+        }
+
+        // Recipes saved before values were rounded may hold limits like 18.500000000000007.
+        // Without this, brewing with the suggested 18.5 would count as widening the range.
+        let limits: [ReferenceWritableKeyPath<Recipe, Double>] = [
+            \.minAmountBeans, \.maxAmountBeans, \.minGrindSetting, \.maxGrindSetting, \.minOutput, \.maxOutput
+        ]
+        for limit in limits {
+            recipe[keyPath: limit] = recipe[keyPath: limit].roundTo(places: 1)
+        }
 
         // Moves the min or max out to `value` if it lies outside; returns `parameter` if either moved.
         func widen<Value: Comparable>(

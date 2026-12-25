@@ -356,9 +356,55 @@ struct BrewDrinkTests {
         #expect(expansion == .none)
     }
 
+    // MARK: - Rounding
+
+    @Test func brewingSuggestedValuesIsNotANewSweetSpotDespiteRoundingErrors() async throws {
+        let (useCase, context) = try prepareEnvironment()
+        let coffee = makeCoffee(into: context)
+        // Limits as stored before values were rounded
+        let recipe = Recipe(temperature: 93, grindSetting: 9.0, extractionTime: 30, input: 18.500000000000007, output: 33.00000000000001)
+        context.insert(recipe)
+        let brew = Brew(
+            date: .now,
+            beanAge: 14,
+            amountCoffee: recipe.amountBeans,
+            grindSetting: recipe.grindSetting,
+            temperature: recipe.temperature,
+            extractionTime: recipe.extractionTime,
+            taste: BrewTaste.balanced.rawValue,
+            output: recipe.output,
+            rating: .thumbsUp
+        )
+
+        let expansion = try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+
+        #expect(expansion == .none)
+        #expect(recipe.minAmountBeans == 18.5)
+        #expect(recipe.maxAmountBeans == 18.5)
+    }
+
+    @Test func brewStoresValuesRoundedToOneDecimal() async throws {
+        let (useCase, context) = try prepareEnvironment()
+        let coffee = makeCoffee(into: context)
+        let recipe = Recipe(temperature: 93, grindSetting: 9.0, extractionTime: 30, input: 18.5, output: 33.0)
+        context.insert(recipe)
+        let brew = makeBrew(amountCoffee: 18.500000000000007)
+
+        let expansion = try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+
+        #expect(brew.amountCoffee == 18.5)
+        #expect(expansion == .none)
+    }
+
+    // MARK: - Missing clarity
+
+    @Test func brewWithoutClarityHasNoClarityDescription() {
+        #expect(makeBrew().clarityDescription == nil)
+    }
+
     // MARK: - Recipe calibration (thumbsDown)
 
-    @Test func thumbsDownDoesNotUpdateRecipeLastUsed() async throws {
+    @Test func thumbsDownUpdatesRecipeLastUsed() async throws {
         let (useCase, context) = try prepareEnvironment()
         let coffee = makeCoffee(into: context)
         let grinder = makeEquipment(type: .grinder, into: context)
@@ -368,7 +414,7 @@ struct BrewDrinkTests {
 
         try await useCase(coffee: coffee, brew: brew, recipe: recipe)
 
-        #expect(recipe.lastUsed == nil)
+        #expect(recipe.lastUsed != nil)
     }
 
     @Test func thumbsDownDoesNotChangeRecipeRanges() async throws {
