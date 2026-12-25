@@ -14,12 +14,17 @@ import SwiftUI
 struct AlertCoordinatorView<Content: View>: View {
     @State private var alertCoordinator = AlertCoordinator()
 
-    @ViewBuilder var content: () -> Content
+    /// Built once here instead of in `body`, so that presenting something doesn't build it again.
+    private let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
 
     var body: some View {
         @Bindable var alertCoordinator = alertCoordinator
 
-        content()
+        content
             .environment(\.alertCoordinator, alertCoordinator)
             .alert(
                 alertCoordinator.activeAlert?.title ?? "",

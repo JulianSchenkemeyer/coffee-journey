@@ -16,12 +16,17 @@ struct SheetCoordinatorView<Content: View>: View {
     /// the tabs can reach it, since sheets are presented here at the root, above the TabView.
     @Namespace private var sheetNamespace
     
-    @ViewBuilder var content: () -> Content
+    /// Built once here instead of in `body`, so that presenting something doesn't build it again.
+    private let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
     
     var body: some View {
         @Bindable var sheetCoordinator = sheetCoordinator
         
-        content()
+        content
             .environment(\.sheetNamespace, sheetNamespace)
             .sheet(item: $sheetCoordinator.activeSheet) { sheet in
                 sheetView(for: sheet)
