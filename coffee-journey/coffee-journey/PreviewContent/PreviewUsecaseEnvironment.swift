@@ -4,6 +4,7 @@
 //
 //  Created by Julian Schenkemeyer on 20.11.25.
 //
+import CoffeeCore
 import SwiftUI
 import SwiftData
 

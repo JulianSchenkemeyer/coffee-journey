@@ -5,6 +5,7 @@
 //  Created by Julian Schenkemeyer on 20.12.26.
 //
 
+import CoffeeCore
 import SwiftUI
 
 struct CoffeeBagIndicator: View {

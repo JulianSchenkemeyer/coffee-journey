@@ -5,6 +5,7 @@
 //  Generated from default.store (2026-11-15 export) — SchemaV6-native sample data.
 //
 
+import CoffeeCore
 import Foundation
 import SwiftData
 

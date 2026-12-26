@@ -3,6 +3,7 @@
 //  coffee-journey
 //
 
+import CoffeeCore
 import Foundation
 import SwiftData
 

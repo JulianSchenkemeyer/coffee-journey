@@ -12,6 +12,7 @@
 //  Created by Julian Schenkemeyer on 01.11.25.
 //
 
+import CoffeeCore
 import Foundation
 import SwiftUI
 import SwiftData

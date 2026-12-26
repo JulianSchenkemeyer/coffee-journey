@@ -1,3 +1,4 @@
+import CoffeeCore
 import Foundation
 
 // MARK: - Coffee Preview Mocks
