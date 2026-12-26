@@ -447,28 +447,15 @@ struct RecipeUseCasesTests {
         return grinder
     }
 
-    @Test func grindSettingRoundsToWholeNumberForSteppedGrinder() throws {
+    // The range from 9.5 to 10 has its middle at 9.75. nil stands for a deleted grinder.
+    @Test(arguments: [(false, 10, 0), (true, 9.8, 1), (nil, 10, 0)] as [(Bool?, Double, Int)])
+    func grindSettingIsRoundedToWhatTheGrinderCanSet(isStepless: Bool?, setting: Double, digits: Int) throws {
         let (_, context) = try prepareEnvironment()
-        let recipe = makeRecipe(grinder: makeGrinder(isStepless: false, into: context), into: context)
+        let grinder = isStepless.map { makeGrinder(isStepless: $0, into: context) }
+        let recipe = makeRecipe(grinder: grinder, into: context)
 
-        #expect(recipe.grindSetting == 10)
-        #expect(recipe.grindFractionDigits == 0)
-    }
-
-    @Test func grindSettingRoundsToOneDecimalForSteplessGrinder() throws {
-        let (_, context) = try prepareEnvironment()
-        let recipe = makeRecipe(grinder: makeGrinder(isStepless: true, into: context), into: context)
-
-        #expect(recipe.grindSetting == 9.8)
-        #expect(recipe.grindFractionDigits == 1)
-    }
-
-    @Test func grindSettingRoundsToWholeNumberWithoutGrinder() throws {
-        let (_, context) = try prepareEnvironment()
-        let recipe = makeRecipe(grinder: nil, into: context)
-
-        #expect(recipe.grindSetting == 10)
-        #expect(recipe.grindFractionDigits == 0)
+        #expect(recipe.grindSetting == setting)
+        #expect(recipe.grindFractionDigits == digits)
     }
 
     // MARK: - Equipment types

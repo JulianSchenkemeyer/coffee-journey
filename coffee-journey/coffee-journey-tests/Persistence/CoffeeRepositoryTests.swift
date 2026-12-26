@@ -150,40 +150,18 @@ struct SwiftDataCoffeeRepositoryTests {
 
     // MARK: - Exists
 
-    @Test func existsReturnsTrueForDuplicateNameAndRoaster() throws {
+    @Test(arguments: [
+        ("Ethiopia Yirgacheffe", "Blue Bottle", true),
+        ("ethiopia yirgacheffe", "blue bottle", true),
+        ("  Ethiopia Yirgacheffe  ", "  Blue Bottle  ", true),
+        ("Kenya AA", "Onyx", false),
+        ("Ethiopia Yirgacheffe", "Onyx", false),
+    ])
+    func existsComparesNameAndRoasterIgnoringCaseAndSpaces(name: String, roaster: String, expected: Bool) throws {
         let (repository, context) = try prepareEnvironment()
         try insertCoffee(name: "Ethiopia Yirgacheffe", roaster: "Blue Bottle", into: context)
 
-        let result = try repository.exists(name: "Ethiopia Yirgacheffe", roaster: "Blue Bottle", excluding: nil)
-
-        #expect(result == true)
-    }
-
-    @Test func existsIsCaseInsensitive() throws {
-        let (repository, context) = try prepareEnvironment()
-        try insertCoffee(name: "Ethiopia Yirgacheffe", roaster: "Blue Bottle", into: context)
-
-        let result = try repository.exists(name: "ethiopia yirgacheffe", roaster: "blue bottle", excluding: nil)
-
-        #expect(result == true)
-    }
-
-    @Test func existsReturnsFalseWhenNoCoffeeMatches() throws {
-        let (repository, context) = try prepareEnvironment()
-        try insertCoffee(name: "Ethiopia Yirgacheffe", roaster: "Blue Bottle", into: context)
-
-        let result = try repository.exists(name: "Kenya AA", roaster: "Onyx", excluding: nil)
-
-        #expect(result == false)
-    }
-
-    @Test func existsReturnsFalseWhenOnlyNameMatches() throws {
-        let (repository, context) = try prepareEnvironment()
-        try insertCoffee(name: "Ethiopia Yirgacheffe", roaster: "Blue Bottle", into: context)
-
-        let result = try repository.exists(name: "Ethiopia Yirgacheffe", roaster: "Onyx", excluding: nil)
-
-        #expect(result == false)
+        #expect(try repository.exists(name: name, roaster: roaster, excluding: nil) == expected)
     }
 
     @Test func existsExcludesSpecifiedCoffee() throws {
@@ -196,12 +174,11 @@ struct SwiftDataCoffeeRepositoryTests {
         #expect(result == false)
     }
 
-    @Test func existsIgnoresWhitespaceAroundNameAndRoaster() throws {
+    @Test func existsFindsAnotherCoffeeBesidesTheExcludedOne() throws {
         let (repository, context) = try prepareEnvironment()
+        let coffee = try insertCoffee(name: "Kenya AA", roaster: "Onyx", into: context)
         try insertCoffee(name: "Ethiopia Yirgacheffe", roaster: "Blue Bottle", into: context)
 
-        let result = try repository.exists(name: "  Ethiopia Yirgacheffe  ", roaster: "  Blue Bottle  ", excluding: nil)
-
-        #expect(result == true)
+        #expect(try repository.exists(name: "Ethiopia Yirgacheffe", roaster: "Blue Bottle", excluding: coffee))
     }
 }
