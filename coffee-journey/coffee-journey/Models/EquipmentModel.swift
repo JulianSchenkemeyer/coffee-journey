@@ -58,12 +58,17 @@ extension Equipment: SearchableModel {
     static func search(for term: String) -> Predicate<Equipment>? {
         let t = term.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !t.isEmpty else { return nil }
+
+        // The stored type differs from the one on screen, so the visible names are matched as well.
+        let matchingTypes = EquipmentType.allCases
+            .filter { $0.description.localizedStandardContains(t) }
+            .map(\.rawValue)
         
         return #Predicate<Equipment> { item in
             if term.isEmpty {
                 return true
             } else {
-                return item.name.localizedStandardContains(t) || item.brand.localizedStandardContains(t) || item.typeDescription.localizedStandardContains(t)
+                return item.name.localizedStandardContains(t) || item.brand.localizedStandardContains(t) || item.typeDescription.localizedStandardContains(t) || matchingTypes.contains(item.typeDescription)
             }
         }
     }
