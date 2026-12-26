@@ -28,14 +28,14 @@ Reads and writes take different paths ([ADR 0002](decisions/0002-read-with-query
 - **Reads:** views load models with `@Query` or follow relationships such as `coffee.brews`. They don't go through repositories.
 - **Writes:** views call a use case. The use case changes the models and saves through a repository. Views never save the store themselves.
 
-All of this runs on the main actor, which is the default isolation for the app target.
+All of this runs on the main actor, which is the default isolation for the app and its tests.
 
 | Folder in [`coffee-journey/coffee-journey`](../coffee-journey/coffee-journey) | Contents |
 | --- | --- |
 | `Views/` | Screens grouped by feature (`Coffee`, `Equipment`, `Search`, `Stats`, `Recovery`) and shared `Components` |
 | `Presentation/` | Navigation, sheet and alert state, and zoom transitions |
 | `UseCases/` | Actions grouped by `Brew`, `Coffee`, `Equipment` and `Recipe` |
-| `Models/` | Model extensions, `DTOs/` (inputs for use cases) and `Projections/` |
+| `Models/` | Model extensions, `DTOs/` (inputs for use cases and the drafts of forms) and `Projections/` |
 | `Persistence/` | Repositories, transactions, schema versions and migrations |
 | `Constants/` | Input ranges, defaults, thresholds and SF Symbol names |
 | `PreviewContent/` | Sample data and preview setup |
@@ -58,7 +58,7 @@ erDiagram
 - **Coffee** is a bean on the shelf, including its remaining amount.
 - **Recipe** holds the minimum and maximum of each brew parameter for one brewer and grinder on one coffee. It has no name ([ADR 0001](decisions/0001-identify-recipes-by-equipment-pair.md)). The suggested value for a brew is the midpoint of each range. The brewer and grinder are fixed once the recipe exists ([ADR 0009](decisions/0009-fix-a-recipes-equipment-after-creation.md)). Editing a recipe replaces only the ranges whose value was changed, while calibrating replaces all of them.
 - **Brew** is one logged shot with its parameters, taste, clarity and a thumbs-up or thumbs-down rating.
-- **Equipment** counts its uses. A **MaintenanceTemplate** is its checklist, and a **MaintenanceInstance** records one completed run.
+- **Equipment** counts its uses. A **MaintenanceTemplate** is its checklist, created when its first steps are saved, and a **MaintenanceInstance** records one completed run.
 
 Deleting a model affects its relations as follows:
 
@@ -76,7 +76,9 @@ Values that can be calculated from stored data are not saved. Small structs in `
 
 ## Use cases
 
-Each action is a small struct with a `callAsFunction` method, such as `CreateRecipe` or `RefillBeans`. It receives its repositories through its initializer. Rules that must always hold are enforced here, even if a form already checks them.
+Each action is a small struct with a `callAsFunction` method, such as `CreateRecipe` or `RefillBeans`. It receives its repositories through its initializer. Rules that must always hold are enforced here, even if a form already checks them. A broken rule throws an error such as `CoffeeError` or `RecipeError`, before anything is changed.
+
+Forms that share their fields keep them in a draft, `RecipeDraft` or `CoffeeDraft`. It starts with defaults or an existing model, knows whether the form is complete and creates the request for the use case.
 
 The actions of one area are bundled into a struct of closures, such as `RecipeUseCases`. Views read it from the SwiftUI environment ([ADR 0003](decisions/0003-inject-use-cases-as-closures.md)):
 
@@ -122,7 +124,7 @@ sequenceDiagram
 
 ## Persistence
 
-**Repositories** are protocols with SwiftData implementations. `SwiftDataRepositoryBase` provides the common create, update, delete and fetch operations. Failed operations throw a `PersistenceError`.
+**Repositories** are protocols with SwiftData implementations. `SwiftDataRepositoryBase` provides the common create, update and delete operations. Failed operations throw a `PersistenceError`.
 
 **Saving:** all repositories share one `SwiftDataPersistenceContext`. Its `commitOrDefer()` saves immediately, unless a transaction is active. In that case the transaction saves once at the end, or rolls everything back if a step throws. Nested transactions join the outer one. Use a transaction when an action has several steps that must succeed together ([ADR 0004](decisions/0004-save-multi-step-changes-in-a-transaction.md)).
 
@@ -159,7 +161,7 @@ To add a screen, add a case to `Router.Route` or `SheetCoordinator.ActiveSheet` 
 ## Tests, previews and sample data
 
 - **Tests** use Swift Testing and are grouped into `Models`, `Persistence`, `Presentation`, `Projections` and `UseCases`. They run against real repositories on an in-memory store instead of mocks ([ADR 0007](decisions/0007-test-with-an-in-memory-store.md)). Migration tests use a store on disk.
-- **Previews** use `#Preview(traits: .modifier(SampleDataModifier()))`, which provides an in-memory store with sample data and all use cases. Sample data and preview helpers exist only in debug builds, so previews have to be wrapped in `#if DEBUG` as well.
+- **Previews** use `#Preview(traits: .sampleData)`, which provides an in-memory store with sample data and all use cases. Sample data and preview helpers exist only in debug builds, so previews have to be wrapped in `#if DEBUG` as well.
 - **Release build:** debug builds and tests don't notice a missing `#if DEBUG`. Before merging, run this in `coffee-journey/`:
 
   ```sh
