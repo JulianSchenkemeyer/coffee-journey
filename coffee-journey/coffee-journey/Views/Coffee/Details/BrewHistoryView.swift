@@ -162,10 +162,12 @@ struct BrewHistoryList: View {
             }
             .swipeActions(edge: .trailing) {
                 Button(role: .destructive) {
-                    do {
-                        try brewUseCases.delete(brew)
-                    } catch {
-                        alertCoordinator.show(error)
+                    Task {
+                        do {
+                            try await brewUseCases.delete(brew)
+                        } catch {
+                            alertCoordinator.show(error)
+                        }
                     }
                 }
             }
