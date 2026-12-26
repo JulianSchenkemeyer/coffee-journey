@@ -6,11 +6,12 @@
 import Foundation
 
 
-// Share of the beans still left since the last refill.
+// How many beans there were after the last refill, and the share of them still left.
 // The amount at refill isn't stored (a refill can top up leftovers), so it is
 // reconstructed as what's left plus the doses brewed since then.
 struct SupplyLevel {
     let fraction: Double
+    let amountAtRefill: Double
 
     init?(brews: [Brew], amountLeft: Double, lastRefill: Date) {
         guard amountLeft > 0 else { return nil }
@@ -20,6 +21,7 @@ struct SupplyLevel {
             .map(\.amountCoffee)
             .reduce(0, +)
 
-        self.fraction = amountLeft / (amountLeft + usedSinceRefill)
+        self.amountAtRefill = amountLeft + usedSinceRefill
+        self.fraction = amountLeft / amountAtRefill
     }
 }

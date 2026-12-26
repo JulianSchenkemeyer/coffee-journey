@@ -147,12 +147,19 @@ struct CoffeeDetailsView: View {
 private struct CoffeeSummary: View {
     let coffee: Coffee
 
+    // Includes beans kept from before the last refill, so the amount left never exceeds it.
+    // An empty coffee has no supply level and shows the size of its last refill.
+    private var amountAtRefill: Double {
+        SupplyLevel(brews: coffee.brews, amountLeft: coffee.amountLeft, lastRefill: coffee.latestRefillDate)?
+            .amountAtRefill ?? coffee.amount
+    }
+
     var body: some View {
         CoffeeDetailsHeaderView(
-            amount: coffee.amount.formatted(.number.precision(.fractionLength(0...1))),
+            amount: amountAtRefill.formatted(.number.precision(.fractionLength(0...1))),
             amountLeft: coffee.amountLeft.formatted(.number.precision(.fractionLength(0...1))),
             roastDate: coffee.newestRefill?.roastDate,
-            lastRefill: coffee.lastRefill,
+            lastRefill: coffee.latestRefillDate,
             totalBrews: coffee.totalBrews,
             rating: coffee.rating,
             notes: coffee.notes,
