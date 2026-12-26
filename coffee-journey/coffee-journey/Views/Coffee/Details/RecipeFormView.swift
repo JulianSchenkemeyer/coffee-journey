@@ -123,12 +123,12 @@ struct RecipeFormView: View {
 
 #if DEBUG
 
-#Preview("Create New Recipe", traits: .modifier(SampleDataModifier())) {
+#Preview("Create New Recipe", traits: .sampleData) {
     @Previewable @Query var coffees: [Coffee]
     return RecipeFormView(coffee: coffees.first!)
 }
 
-#Preview("Edit Existing Recipe", traits: .modifier(SampleDataModifier())) {
+#Preview("Edit Existing Recipe", traits: .sampleData) {
     @Previewable @Query var coffees: [Coffee]
     let coffee = coffees.first!
     return RecipeFormView(coffee: coffee, recipe: coffee.recipes.first!)

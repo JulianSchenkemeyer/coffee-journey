@@ -186,31 +186,31 @@ private struct BeanAgeSection: View {
 
 #if DEBUG
 
-#Preview(traits: .modifier(SampleDataModifier())) {
+#Preview(traits: .sampleData) {
     NavigationStack {
         CoffeeDetailsView(coffee: .Mock.espresso)
     }
 }
 
-#Preview("0 Recipes", traits: .modifier(SampleDataModifier())) {
+#Preview("0 Recipes", traits: .sampleData) {
     NavigationStack {
         CoffeeDetailsView(coffee: .previewCoffee(recipeCount: 0))
     }
 }
 
-#Preview("1 Recipe", traits: .modifier(SampleDataModifier())) {
+#Preview("1 Recipe", traits: .sampleData) {
     NavigationStack {
         CoffeeDetailsView(coffee: .previewCoffee(recipeCount: 1))
     }
 }
 
-#Preview("3 Recipes", traits: .modifier(SampleDataModifier())) {
+#Preview("3 Recipes", traits: .sampleData) {
     NavigationStack {
         CoffeeDetailsView(coffee: .previewCoffee(recipeCount: 3))
     }
 }
 
-#Preview("5 Recipes", traits: .modifier(SampleDataModifier())) {
+#Preview("5 Recipes", traits: .sampleData) {
     NavigationStack {
         CoffeeDetailsView(coffee: .previewCoffee(recipeCount: 5))
     }

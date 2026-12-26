@@ -110,7 +110,7 @@ private struct RatingSlider: View {
 
 #if DEBUG
 
-#Preview(traits: .modifier(SampleDataModifier())) {
+#Preview(traits: .sampleData) {
     @Previewable @Query var coffees: [Coffee]
     @Previewable @State var taste = RecipeConstants.Taste.defaultValue
     @Previewable @State var clarity = RecipeConstants.Clarity.defaultValue

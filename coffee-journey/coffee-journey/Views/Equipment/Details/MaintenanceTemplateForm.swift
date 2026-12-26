@@ -160,13 +160,13 @@ struct StepItem: Identifiable {
 
 #if DEBUG
 
-#Preview(traits: .modifier(SampleDataModifier())) {
+#Preview(traits: .sampleData) {
     NavigationStack {
         MaintenanceTemplateForm(template: MaintenanceTemplate(title: "Espresso Machine", equipment: nil, steps: []))
     }
 }
 
-#Preview("With existing steps", traits: .modifier(SampleDataModifier())) {
+#Preview("With existing steps", traits: .sampleData) {
     NavigationStack {
         MaintenanceTemplateForm(template: MaintenanceTemplate(
             title: "Espresso Machine",

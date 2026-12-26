@@ -145,7 +145,7 @@ private struct RangeBarTrack: View {
 
 #if DEBUG
 
-#Preview(traits: .modifier(SampleDataModifier())) {
+#Preview(traits: .sampleData) {
     let oneDecimal = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(1))
     let whole = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0))
 

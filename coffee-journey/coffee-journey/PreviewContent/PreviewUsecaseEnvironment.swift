@@ -9,13 +9,11 @@ import SwiftData
 
 #if DEBUG
 
-// MARK: - Modern PreviewModifier Approach
-
 /// PreviewModifier that provides a seeded SwiftData container and all required environment dependencies.
 /// 
 /// Usage:
 /// ```swift
-/// #Preview(traits: .modifier(SampleDataModifier())) {
+/// #Preview(traits: .sampleData) {
 ///     @Previewable @Query var coffees: [Coffee]
 ///     return CoffeeShelfView()
 /// }
@@ -33,8 +31,8 @@ struct SampleDataModifier: PreviewModifier {
     }
     
     func body(content: Content, context: ModelContainer) -> some View {
-        let modelContext = ModelContext(context)
-        let useCases = UseCaseFactory.makeAll(context: modelContext)
+        // The context the views read from, as in the app. A second one wouldn't see their models.
+        let useCases = UseCaseFactory.makeAll(context: context.mainContext)
         
         content
             .modelContainer(context)
@@ -47,30 +45,8 @@ struct SampleDataModifier: PreviewModifier {
     }
 }
 
-// MARK: - Legacy Preview Environment (Deprecated)
-
-/// **DEPRECATED:** Use `SampleDataModifier` with `#Preview(traits: .modifier(SampleDataModifier()))` instead.
-/// 
-/// This wrapper is kept for backward compatibility but will be removed in a future update.
-@available(*, deprecated, message: "Use #Preview(traits: .modifier(SampleDataModifier())) instead")
-struct PreviewUseCaseEnvironment<Content: View>: View  {
-    let container = PreviewContainer.seeded(with: Coffee.Mock.coffees + Equipment.Mock.all + Brew.Mock.brews)
-    
-    @ViewBuilder var content: () -> Content
-    
-    var body: some View {
-        let context = ModelContext(container)
-        let useCases = UseCaseFactory.makeAll(context: context)
-        
-        content()
-            .modelContainer(container)
-            .environment(\.coffeeUseCases, useCases.coffee)
-            .environment(\.recipeUseCases, useCases.recipe)
-            .environment(\.equipmentUseCases, useCases.equipment)
-            .environment(\.brewUseCases, useCases.brew)
-            .environment(\.sheetCoordinator, SheetCoordinator())
-            .environment(\.router, Router())
-    }
+extension PreviewTrait where T == Preview.ViewTraits {
+    static var sampleData: Self { .modifier(SampleDataModifier()) }
 }
 
 #endif

@@ -55,7 +55,7 @@ struct RecipeRow: View {
 
 #if DEBUG
 
-#Preview(traits: .modifier(SampleDataModifier())) {
+#Preview(traits: .sampleData) {
     List {
         RecipeRow(recipe: .Mock.espressoUsed)
         RecipeRow(recipe: .Mock.espresso)
@@ -63,7 +63,7 @@ struct RecipeRow: View {
     }
 }
 
-#Preview("New Sweet Spot", traits: .modifier(SampleDataModifier())) {
+#Preview("New Sweet Spot", traits: .sampleData) {
     let tracker = SweetSpotTracker()
     tracker.record(RecipeRangeExpansion(parameters: [.grindSetting]), for: .Mock.espressoUsed)
 

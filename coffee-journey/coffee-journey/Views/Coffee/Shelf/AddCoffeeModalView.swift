@@ -132,7 +132,7 @@ struct AddCoffeeModalView: View {
 
 #if DEBUG
 
-#Preview(traits: .modifier(SampleDataModifier())) {
+#Preview(traits: .sampleData) {
     AddCoffeeModalView()
 }
 
