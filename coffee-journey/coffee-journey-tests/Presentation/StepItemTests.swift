@@ -9,7 +9,6 @@ import SwiftData
 @testable import coffee_journey
 
 
-@MainActor
 struct StepItemTests {
     private func storedStepID() throws -> PersistentIdentifier {
         let step = MaintenanceTemplateStep(title: "Backflush", notes: "", sortOrder: 0)

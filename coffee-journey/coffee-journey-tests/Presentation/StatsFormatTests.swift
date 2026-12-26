@@ -9,7 +9,6 @@ import Testing
 
 
 // Expected numbers are formatted too, so the tests don't depend on the region of the device.
-@MainActor
 struct StatsFormatTests {
 
     @Test func massStaysInGramsBelowOneKilogram() {

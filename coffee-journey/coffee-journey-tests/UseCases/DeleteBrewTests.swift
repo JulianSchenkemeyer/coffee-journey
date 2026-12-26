@@ -9,7 +9,6 @@ import SwiftData
 @testable import coffee_journey
 
 
-@MainActor
 struct DeleteBrewTests {
     private let context = ModelContext(ContainerFactory.createInMemory())
     private let lastRefill = Date(timeIntervalSince1970: 1_800_000_000)

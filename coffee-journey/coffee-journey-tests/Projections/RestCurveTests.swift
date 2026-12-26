@@ -9,7 +9,6 @@ import SwiftData
 @testable import coffee_journey
 
 
-@MainActor
 struct RestCurveTests {
 
     // Keeps the in-memory store alive for the duration of a test.

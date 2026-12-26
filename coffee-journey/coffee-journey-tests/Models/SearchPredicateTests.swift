@@ -9,7 +9,6 @@ import SwiftData
 @testable import coffee_journey
 
 
-@MainActor
 struct SearchPredicateTests {
     private let context = ModelContext(ContainerFactory.createInMemory())
 
