@@ -63,9 +63,9 @@ Still inside the app target.
 
 ## Step 2: Create the package
 
-- [ ] Create `coffee-journey/CoffeeCore` with the library target `CoffeeCore`, the test target `CoffeeCoreTests` and one placeholder file.
-- [ ] Set the platforms to iOS 27.3 and macOS 27. macOS is only there for fast tests.
-- [ ] Repeat the Swift settings of the app, because a package does not inherit them:
+- [x] Create `coffee-journey/CoffeeCore` with the library target `CoffeeCore`, the test target `CoffeeCoreTests` and a placeholder in each. Step 3 replaces them.
+- [x] Set the platforms to iOS 27.3 and macOS 27. macOS is only there for fast tests.
+- [x] Repeat the Swift settings of the app, because a package does not inherit them:
 
   ```swift
   let settings: [SwiftSetting] = [
@@ -76,9 +76,9 @@ Still inside the app target.
   ]
   ```
 
-- [ ] Add the package to the project as a local package and link `CoffeeCore` to the app target.
+- [x] Add the package to the project as a local package and link `CoffeeCore` to the app target.
 
-**Verify:** the app builds with `import CoffeeCore` in one file. Whether the Swift settings are right only shows in step 3.
+**Verify:** the app builds with `import CoffeeCore` in one file. The placeholder test crashes if the main actor is not the default isolation.
 
 **Outcome:** the package is linked, so step 3 only has to deal with code.
 
@@ -86,6 +86,7 @@ Still inside the app target.
 
 This is the biggest step. The models, persistence and use cases depend on each other, so they move together.
 
+- [ ] Delete `Placeholder.swift` and `PlaceholderTests.swift`.
 - [ ] Move with `git mv`, so the history stays readable:
 
   | From the app | To `CoffeeCore/Sources/CoffeeCore` |
