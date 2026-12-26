@@ -1,5 +1,7 @@
 # Code review: Coffee Journey
 
+> **Completed on 26 December 2026.** Of the 68 findings, 44 are fixed. The other 24 are moved to the [accessibility tasks](tasks/accessibility.md) (21) and the [schema tasks](tasks/schema-changes.md) (3). This page stays as a record and is no longer updated. The findings describe the code at the time of the review, so line numbers may no longer match.
+
 Reviewed on 24 December 2026 at commit `4e4d0ad`. The review covers the whole app: architecture, code quality, performance, accessibility, and places where newer Swift and SwiftUI features would help.
 
 ## Summary
@@ -14,7 +16,7 @@ Six findings are rated High:
 | [Q2](#q2-a-double-tap-saves-the-same-brew-twice) | A double tap saves the same brew twice | S | ✅ Fixed |
 | [Q3](#q3-bean-age-is-one-day-too-low-for-about-half-of-all-brews) | Bean age is one day too low for about half of all brews | S | ✅ Fixed |
 | [A1](#a1-editing-a-recipe-erases-its-dialed-in-ranges) | Editing a recipe erases its dialed-in ranges | S–M | ✅ Fixed |
-| [A2](#a2-changing-a-recipes-equipment-rewrites-its-brew-history) | Changing a recipe's equipment rewrites its brew history | S or L | 🟡 Guard in place, snapshot open |
+| [A2](#a2-changing-a-recipes-equipment-rewrites-its-brew-history) | Changing a recipe's equipment rewrites its brew history | S or L | ➡️ Guard in place, snapshot moved to the [schema tasks](tasks/schema-changes.md) |
 | [X1](#x1-the-rating-sliders-cannot-be-used-at-the-largest-text-size) | The rating sliders cannot be used at the largest text size | S | ✅ Fixed |
 
 | Area | High | Medium | Low | Total |
@@ -33,7 +35,7 @@ Six findings are rated High:
 4. ✅ **Performance (done):** P4 and P5 are small. Profile before starting P1, P2 and P3.
 5. ✅ **Wrong data and behaviour (done):** A3, A4, A8 and Q8 to Q14.
 6. ✅ **Code cleanup (done):** A7, A10, A11, Q15 to Q17, P6, P7 and M4 to M9.
-7. **The rest:** when the affected files are next touched. Mostly accessibility (X3 and X5 to X23), plus M2, P8 and the open parts of A2 and A9.
+7. ➡️ **The rest (moved):** X3, X5 to X23 and M2 to the [accessibility tasks](tasks/accessibility.md), and P8 with the open parts of A2 and A9 to the [schema tasks](tasks/schema-changes.md).
 
 ### Decisions for you
 
@@ -98,7 +100,7 @@ Alternatively, let Edit change only the equipment and leave all values to Calibr
 
 **High** · Effort S for a guard, L for a snapshot · Reproduced
 
-**Status:** 🟡 Partly fixed. The guard is in place. A recipe's equipment is fixed once it exists, with or without brews ([ADR 0009](decisions/0009-fix-a-recipes-equipment-after-creation.md)). Storing the equipment on each brew is still open.
+**Status:** ➡️ Partly fixed, the rest is moved. The guard is in place. A recipe's equipment is fixed once it exists, with or without brews ([ADR 0009](decisions/0009-fix-a-recipes-equipment-after-creation.md)). Storing the equipment on each brew moved to the [schema tasks](tasks/schema-changes.md#a2-store-the-equipment-on-each-brew).
 
 **Where:** [`UpdateRecipe.swift:20-21`](../coffee-journey/coffee-journey/UseCases/Recipe/UpdateRecipe.swift#L20-L21), [`SchemaV6.swift:41-56`](../coffee-journey/coffee-journey/Persistence/Schema/SchemaV6.swift#L41-L56), [`BrewHistoryView.swift:86`](../coffee-journey/coffee-journey/Views/Coffee/Details/BrewHistoryView.swift#L86), [`BrewModel.swift:72`](../coffee-journey/coffee-journey/Models/BrewModel.swift#L72)
 
@@ -209,7 +211,7 @@ Alternatively, let Edit change only the equipment and leave all values to Calibr
 
 **Low** · Effort S now, M with a schema change · Reproduced
 
-**Status:** 🟡 Partly fixed. The unused `DeleteMaintenanceTemplate` is removed. Storing the equipment on each entry is still open, and needed before building a history screen.
+**Status:** ➡️ Partly fixed, the rest is moved. The unused `DeleteMaintenanceTemplate` is removed. Storing the equipment on each entry moved to the [schema tasks](tasks/schema-changes.md#a9-store-the-equipment-on-each-maintenance-entry). It is needed before building a history screen.
 
 **Where:** [`SchemaV6.swift:248-264`](../coffee-journey/coffee-journey/Persistence/Schema/SchemaV6.swift#L248-L264), [`DeleteMaintenanceTemplate.swift:15-18`](../coffee-journey/coffee-journey/UseCases/Equipment/DeleteMaintenanceTemplate.swift#L15-L18)
 
@@ -645,6 +647,8 @@ init(@ViewBuilder content: () -> Content) { self.content = content() }
 
 **Low** · Effort S to measure · Confirmed in code, duration not measured
 
+**Status:** ➡️ Moved to the [schema tasks](tasks/schema-changes.md#p8-measure-how-long-the-migration-blocks-the-launch).
+
 **Where:** [`coffee_journeyApp.swift:23-25`](../coffee-journey/coffee-journey/coffee_journeyApp.swift#L23-L25)
 
 **Problem:** The store is opened and migrated before the first screen can appear.
@@ -706,6 +710,8 @@ Slider(…) { Text("Taste") } …
 
 **Medium** · HIG: Accessibility · Effort M · Confirmed in code
 
+**Status:** ➡️ Moved to the [accessibility tasks](tasks/accessibility.md#x3-type-brew-values-instead-of-only-stepping).
+
 **Where:** [`BrewParameterFormView.swift:42-67`](../coffee-journey/coffee-journey/Views/Coffee/BrewParameterFormView.swift#L42-L67), [`RecipeFormContent.swift:72-96`](../coffee-journey/coffee-journey/Views/Coffee/Details/RecipeFormContent.swift#L72-L96), [`RefillBeansModalView.swift:28`](../coffee-journey/coffee-journey/Views/Coffee/RefillBeansModalView.swift#L28), [`CoffeeFormView.swift:46`](../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeFormView.swift#L46)
 
 **Problem:** Steppers are the only input. Changing the output from 36.0 to 40.0 g takes 40 steps.
@@ -732,6 +738,8 @@ Slider(…) { Text("Taste") } …
 
 **Medium** · WCAG 4.1.2 · Effort S · Confirmed in code
 
+**Status:** ➡️ Moved to the [accessibility tasks](tasks/accessibility.md#x5-say-whether-a-checklist-step-is-done).
+
 **Where:** [`ChecklistRow.swift:18-38`](../coffee-journey/coffee-journey/Views/Components/ChecklistRow.swift#L18-L38)
 
 **Problem:** The row is a plain button. Only its symbol, colour and strikethrough show the state.
@@ -743,6 +751,8 @@ Slider(…) { Text("Taste") } …
 ### X6. Shelf rows leave out what their icons mean
 
 **Medium** · WCAG 1.1.1 · Effort S · Confirmed in code
+
+**Status:** ➡️ Moved to the [accessibility tasks](tasks/accessibility.md#x6-say-what-the-icons-in-shelf-rows-mean).
 
 **Where:** [`CoffeeShelfEntryView.swift:32`](../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L32), [`CoffeeShelfEntryView.swift:107-119`](../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L107-L119), [`EquipmentShelfEntryView.swift:29-32`](../coffee-journey/coffee-journey/Views/Equipment/EquipmentShelfEntryView.swift#L29-L32)
 
@@ -756,6 +766,8 @@ Slider(…) { Text("Taste") } …
 
 **Medium** · WCAG 1.4.1 · Effort S · Confirmed in code
 
+**Status:** ➡️ Moved to the [accessibility tasks](tasks/accessibility.md#x7-show-the-roast-level-as-text).
+
 **Where:** [`CoffeeBagIndicator.swift:24-36`](../coffee-journey/coffee-journey/Views/Components/CoffeeBagIndicator.swift#L24-L36), [`RoastCategory+Color.swift:12-14`](../coffee-journey/coffee-journey/Views/Components/RoastCategory+Color.swift#L12-L14), [`CoffeeDetailsHeaderView.swift:40-88`](../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsHeaderView.swift#L40-L88)
 
 **Problem:** Light, medium and dark roasts differ only in the colour of the bag and background. The edit form is the only place that names the level.
@@ -768,6 +780,8 @@ Slider(…) { Text("Taste") } …
 
 **Medium** · WCAG 2.3.3, own rule in the [architecture page](architecture.md) · Effort S · Confirmed in code
 
+**Status:** ➡️ Moved to the [accessibility tasks](tasks/accessibility.md#x8-respect-reduce-motion-in-all-animations).
+
 **Where:** [`BrewDrinkModalView.swift:112`](../coffee-journey/coffee-journey/Views/Coffee/BrewDrinkModalView.swift#L112), [`BrewDrinkModalView.swift:126`](../coffee-journey/coffee-journey/Views/Coffee/BrewDrinkModalView.swift#L126), [`AddCoffeeModalView.swift:126`](../coffee-journey/coffee-journey/Views/Coffee/Shelf/AddCoffeeModalView.swift#L126), [`MaintenanceTemplateForm.swift:73`](../coffee-journey/coffee-journey/Views/Equipment/Details/MaintenanceTemplateForm.swift#L73), [`MaintenanceTemplateForm.swift:130`](../coffee-journey/coffee-journey/Views/Equipment/Details/MaintenanceTemplateForm.swift#L130), [`ConsumptionSection.swift:86`](../coffee-journey/coffee-journey/Views/Stats/ConsumptionSection.swift#L86)
 
 **Problem:** The project's helper only replaces `.animation(_:value:)`. These places call `withAnimation` directly and never check the setting.
@@ -779,6 +793,8 @@ Slider(…) { Text("Taste") } …
 ### X9. Several text colours are too faint
 
 **Medium** · WCAG 1.4.3 · Effort M · Calculated
+
+**Status:** ➡️ Moved to the [accessibility tasks](tasks/accessibility.md#x9-strengthen-faint-text-colours).
 
 **Problem:** The roast date becomes *more* transparent the earlier it is in the fading phase. Other colours are too light for text in light mode.
 
@@ -800,6 +816,8 @@ Slider(…) { Text("Taste") } …
 
 **Medium** · HIG: Color · Effort S · Confirmed in code
 
+**Status:** ➡️ Moved to the [accessibility tasks](tasks/accessibility.md#x10-support-increase-contrast).
+
 **Where:** all seven colour sets in `Assets.xcassets`
 
 **Problem:** The colours have a light and a dark version, but none for the Increase Contrast setting.
@@ -811,6 +829,8 @@ Slider(…) { Text("Taste") } …
 ### X11. Tables are split into many small VoiceOver stops
 
 **Medium** · WCAG 1.3.1 · Effort S · Confirmed in code, exact number not tested
+
+**Status:** ➡️ Moved to the [accessibility tasks](tasks/accessibility.md#x11-combine-tables-into-fewer-voiceover-stops).
 
 **Where:** [`BrewHistoryView.swift:84-142`](../coffee-journey/coffee-journey/Views/Coffee/Details/BrewHistoryView.swift#L84-L142), [`BrewSummaryGrid.swift:29-36`](../coffee-journey/coffee-journey/Views/Components/BrewSummaryGrid.swift#L29-L36), [`ConfirmCalibrationModalView.swift:27-39`](../coffee-journey/coffee-journey/Views/Coffee/ConfirmCalibrationModalView.swift#L27-L39), [`CoffeeDetailsHeaderView.swift:41-87`](../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsHeaderView.swift#L41-L87), [`EquipmentHeaderView.swift:18-65`](../coffee-journey/coffee-journey/Views/Equipment/Details/EquipmentHeaderView.swift#L18-L65)
 
@@ -824,6 +844,8 @@ Slider(…) { Text("Taste") } …
 
 **Medium** · WCAG 1.4.4 · Effort M · Brew summary reproduced, others confirmed in code
 
+**Status:** ➡️ Moved to the [accessibility tasks](tasks/accessibility.md#x12-adapt-layouts-to-large-text).
+
 **Where:** [`BrewSummaryGrid.swift:13`](../coffee-journey/coffee-journey/Views/Components/BrewSummaryGrid.swift#L13), [`HighlightsSection.swift:113-120`](../coffee-journey/coffee-journey/Views/Stats/HighlightsSection.swift#L113-L120), [`ConsumptionSection.swift:101`](../coffee-journey/coffee-journey/Views/Stats/ConsumptionSection.swift#L101), [`CoffeeShelfEntryView.swift:65-79`](../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L65-L79), [`EquipmentShelfEntryView.swift:16-39`](../coffee-journey/coffee-journey/Views/Equipment/EquipmentShelfEntryView.swift#L16-L39)
 
 **Problem:** Columns stay side by side, and some texts are limited to one line. Several charts have a fixed height.
@@ -835,6 +857,8 @@ Slider(…) { Text("Taste") } …
 ### X13. Confirmation sheets cut off their content at large text sizes
 
 **Medium** · WCAG 1.4.4 · Effort S · Emptying reproduced, calibration likely
+
+**Status:** ➡️ Moved to the [accessibility tasks](tasks/accessibility.md#x13-make-confirmation-sheets-readable-at-large-text-sizes).
 
 **Where:** [`SheetCoordinatorView.swift:59-68`](../coffee-journey/coffee-journey/Presentation/SheetCoordinatorView.swift#L59-L68), [`ConfirmEmptyingModalView.swift:22`](../coffee-journey/coffee-journey/Views/Coffee/ConfirmEmptyingModalView.swift#L22), [`ConfirmCalibrationModalView.swift:21`](../coffee-journey/coffee-journey/Views/Coffee/ConfirmCalibrationModalView.swift#L21)
 
@@ -848,6 +872,8 @@ Slider(…) { Text("Taste") } …
 
 **Medium** · WCAG 2.5.7, 3.3.4 · Effort S · Confirmed in code
 
+**Status:** ➡️ Moved to the [accessibility tasks](tasks/accessibility.md#x14-offer-brew-actions-without-swiping-and-ask-before-deleting).
+
 **Where:** [`BrewHistoryView.swift:143-169`](../coffee-journey/coffee-journey/Views/Coffee/Details/BrewHistoryView.swift#L143-L169), [`MaintenanceTemplateForm.swift:29`](../coffee-journey/coffee-journey/Views/Equipment/Details/MaintenanceTemplateForm.swift#L29)
 
 **Problem:** Calibrating from a brew and deleting a brew have no visible control. A full swipe deletes the brew at once, while coffees, recipes and equipment ask first. Maintenance steps can only be reordered by dragging.
@@ -859,6 +885,8 @@ Slider(…) { Text("Taste") } …
 ### X15. Forms do not explain why they cannot be saved
 
 **Medium** · WCAG 3.3.1, 4.1.3 · Effort S · Confirmed in code
+
+**Status:** ➡️ Moved to the [accessibility tasks](tasks/accessibility.md#x15-explain-why-a-form-cant-be-saved).
 
 **Where:** [`BrewDrinkModalView.swift:134`](../coffee-journey/coffee-journey/Views/Coffee/BrewDrinkModalView.swift#L134), [`CoffeeFormView.swift:33-36`](../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeFormView.swift#L33-L36), [`RecipeFormContent.swift:65-68`](../coffee-journey/coffee-journey/Views/Coffee/Details/RecipeFormContent.swift#L65-L68), [`EquipmentFormView.swift:72`](../coffee-journey/coffee-journey/Views/Equipment/EquipmentFormView.swift#L72)
 
@@ -872,6 +900,8 @@ Slider(…) { Text("Taste") } …
 
 **Low** · WCAG 4.1.2 · Effort S · Reproduced
 
+**Status:** ➡️ Moved to the [accessibility tasks](tasks/accessibility.md#x16-name-the-rating-slider-rating).
+
 **Where:** [`CoffeeFormView.swift:54-61`](../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeFormView.swift#L54-L61)
 
 **Problem:** The slider's label is the number, for example "3.0", instead of "Rating".
@@ -883,6 +913,8 @@ Slider(…) { Text("Taste") } …
 ### X17. Steps and successful saves are not announced
 
 **Low** · WCAG 4.1.3 · Effort S · Likely
+
+**Status:** ➡️ Moved to the [accessibility tasks](tasks/accessibility.md#x17-announce-steps-and-successful-saves).
 
 **Where:** [`BrewDrinkModalView.swift:122-194`](../coffee-journey/coffee-journey/Views/Coffee/BrewDrinkModalView.swift#L122-L194), [`AddCoffeeModalView.swift:126`](../coffee-journey/coffee-journey/Views/Coffee/Shelf/AddCoffeeModalView.swift#L126)
 
@@ -896,6 +928,8 @@ Slider(…) { Text("Taste") } …
 
 **Low** · HIG: VoiceOver · Effort S · Speech not tested
 
+**Status:** ➡️ Moved to the [accessibility tasks](tasks/accessibility.md#x18-speak-symbols-and-short-units-properly).
+
 **Where:** [`RecipeRow.swift:44-51`](../coffee-journey/coffee-journey/Views/Components/RecipeRow.swift#L44-L51), [`CoffeeDetailsHeaderView.swift:26-32`](../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsHeaderView.swift#L26-L32), [`CoffeeShelfEntryView.swift:100`](../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L100), [`FormattedValueText.swift:33`](../coffee-journey/coffee-journey/Views/Components/FormattedValueText.swift#L33)
 
 **Problem:** Arrows, tildes, slashes and ratios are used in place of words, as in `18 g → 36 g · 1:2.0`.
@@ -907,6 +941,8 @@ Slider(…) { Text("Taste") } …
 ### X19. Some headings are not marked as headings
 
 **Low** · WCAG 1.3.1 · Effort S · Confirmed in code
+
+**Status:** ➡️ Moved to the [accessibility tasks](tasks/accessibility.md#x19-mark-headings-as-headings).
 
 **Where:** [`CoffeeDetailsView.swift:51`](../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsView.swift#L51), [`CoffeeDetailsView.swift:100`](../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsView.swift#L100), [`EquipmentDetailsView.swift:31`](../coffee-journey/coffee-journey/Views/Equipment/Details/EquipmentDetailsView.swift#L31), [`StatsSection.swift:49`](../coffee-journey/coffee-journey/Views/Stats/StatsSection.swift#L49)
 
@@ -920,6 +956,8 @@ Slider(…) { Text("Taste") } …
 
 **Low** · HIG: 44 pt · Effort S · Likely, estimated from font sizes
 
+**Status:** ➡️ Moved to the [accessibility tasks](tasks/accessibility.md#x20-enlarge-small-buttons).
+
 **Where:** [`ChecklistRow.swift:18-38`](../coffee-journey/coffee-journey/Views/Components/ChecklistRow.swift#L18-L38), [`CoffeeDetailsView.swift:58`](../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsView.swift#L58), [`ConsumptionSection.swift:85-91`](../coffee-journey/coffee-journey/Views/Stats/ConsumptionSection.swift#L85-L91)
 
 **Problem:** Their touch area is only about one line of text high.
@@ -931,6 +969,8 @@ Slider(…) { Text("Taste") } …
 ### X21. Charts rely on faint or similar colours
 
 **Low** · WCAG 1.4.1, 1.4.11 · Effort M · Contrast calculated
+
+**Status:** ➡️ Moved to the [accessibility tasks](tasks/accessibility.md#x21-make-chart-colours-easier-to-tell-apart).
 
 **Where:** [`ConsumptionSection.swift:46`](../coffee-journey/coffee-journey/Views/Stats/ConsumptionSection.swift#L46), [`BeanAgeChartView.swift:70-71`](../coffee-journey/coffee-journey/Views/Coffee/Charts/BeanAgeChartView.swift#L70-L71), [`DialingInChartView.swift:76`](../coffee-journey/coffee-journey/Views/Coffee/Charts/DialingInChartView.swift#L76)
 
@@ -944,6 +984,8 @@ Slider(…) { Text("Taste") } …
 
 **Low** · WCAG 2.4.6 · Effort S · Confirmed in code
 
+**Status:** ➡️ Moved to the [accessibility tasks](tasks/accessibility.md#x22-give-controls-clear-names).
+
 **Where:** [`EquipmentDetailsView.swift:61-65`](../coffee-journey/coffee-journey/Views/Equipment/Details/EquipmentDetailsView.swift#L61-L65), [`MaintenanceView.swift:50`](../coffee-journey/coffee-journey/Views/Equipment/Details/MaintenanceView.swift#L50), [`EquipmentFormView.swift:57`](../coffee-journey/coffee-journey/Views/Equipment/EquipmentFormView.swift#L57), [`CoffeeFormView.swift:67`](../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeFormView.swift#L67)
 
 **Problem:** "Add Maintenance" either creates a checklist or opens it. The checklist itself is titled "Maintenance Template". The notes field for equipment is called "Tasting notes, brew methods, etc.", and field names disappear once text is entered.
@@ -956,6 +998,8 @@ Slider(…) { Text("Taste") } …
 
 **Low** · WCAG 1.3.4 · Effort M · Confirmed in code
 
+**Status:** ➡️ Moved to the [accessibility tasks](tasks/accessibility.md#x23-allow-landscape).
+
 **Where:** [`project.pbxproj:401`](../coffee-journey/coffee-journey.xcodeproj/project.pbxproj#L401)
 
 **Problem:** iPhones only get the portrait orientation, although the Stats page already supports wide layouts.
@@ -965,6 +1009,8 @@ Slider(…) { Text("Taste") } …
 **Solution:** Allow landscape, then test the sheets, whose heights are a share of the screen.
 
 ### Still to test on a device
+
+➡️ Moved to the [accessibility tasks](tasks/accessibility.md#4-test-on-a-real-iphone).
 
 - How VoiceOver reads the steppers, units, ratios and charts, and where the focus goes after "Next" and after a sheet closes.
 - Logging a complete brew with Voice Control and with Switch Control.
@@ -994,6 +1040,8 @@ The app already targets iOS 27.3 and uses most new features well. All suggestion
 ### M2. Show the recipe title once the heading is really gone
 
 **Medium** · iOS 18.0 · Effort S · Reproduced in a sample app
+
+**Status:** ➡️ Moved to the [accessibility tasks](tasks/accessibility.md#m2-show-the-recipe-title-once-the-heading-is-really-gone).
 
 **Where:** [`RecipeDetailsView.swift:114-118`](../coffee-journey/coffee-journey/Views/Coffee/Details/RecipeDetailsView.swift#L114-L118)
 
