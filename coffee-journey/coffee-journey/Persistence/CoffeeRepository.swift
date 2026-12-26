@@ -22,19 +22,21 @@ final class SwiftDataCoffeeRepository: SwiftDataRepositoryBase<Coffee>, CoffeeRe
             let trimmedRoaster = roaster.trimmingCharacters(in: .whitespacesAndNewlines)
             let orderedSame = ComparisonResult.orderedSame
 
-            let predicate = #Predicate<Coffee> { coffee in
-                coffee.name.caseInsensitiveCompare(trimmedName) == orderedSame &&
-                coffee.roaster.caseInsensitiveCompare(trimmedRoaster) == orderedSame
+            let predicate: Predicate<Coffee>
+            if let excludedID = excluding?.persistentModelID {
+                predicate = #Predicate { coffee in
+                    coffee.name.caseInsensitiveCompare(trimmedName) == orderedSame &&
+                    coffee.roaster.caseInsensitiveCompare(trimmedRoaster) == orderedSame &&
+                    coffee.persistentModelID != excludedID
+                }
+            } else {
+                predicate = #Predicate { coffee in
+                    coffee.name.caseInsensitiveCompare(trimmedName) == orderedSame &&
+                    coffee.roaster.caseInsensitiveCompare(trimmedRoaster) == orderedSame
+                }
             }
 
-            let candidates = try context.fetch(FetchDescriptor<Coffee>(predicate: predicate))
-
-            // Filter out the excluded coffee in-memory (edit mode),
-            // since PersistentIdentifier cannot be used inside a #Predicate.
-            return candidates.contains { coffee in
-                guard let excluding else { return true }
-                return coffee.persistentModelID != excluding.persistentModelID
-            }
+            return try context.fetchCount(FetchDescriptor<Coffee>(predicate: predicate)) > 0
         } catch {
             throw PersistenceError.fetchFailed
         }
