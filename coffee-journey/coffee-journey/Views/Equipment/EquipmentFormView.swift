@@ -29,7 +29,7 @@ struct EquipmentFormView: View {
         brand = equipment?.brand ?? ""
         type = equipment?.type ?? .machine
         isStepless = equipment?.grinderOptions?.isStepless ?? false
-        startingPoint = equipment?.grinderOptions?.startingPoint ?? RecipeConstants.GrindSetting.defaultValue
+        startingPoint = equipment?.startingGrindSetting ?? RecipeConstants.GrindSetting.defaultValue
         notes = equipment?.notes ?? ""
     }
 
@@ -53,6 +53,10 @@ struct EquipmentFormView: View {
                     if type == .grinder {
                         Toggle(isOn: $isStepless) {
                             Text("Is stepless?")
+                        }
+                        .onChange(of: isStepless) { _, isStepless in
+                            // The stepped display hides decimals, so a leftover one would be saved unseen.
+                            if !isStepless { startingPoint = startingPoint.rounded() }
                         }
                         
                         Stepper("Starting Point: \(startingPoint, format: .number.precision(.fractionLength(isStepless ? 1 : 0)))",

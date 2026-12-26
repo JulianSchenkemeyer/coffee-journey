@@ -37,7 +37,11 @@ extension Equipment {
     var isStepless: Bool { grinderOptions?.isStepless ?? false }
     var grindStep: Double { isStepless ? RecipeConstants.GrindSetting.steplessStep : RecipeConstants.GrindSetting.steppedStep }
     var grindFractionDigits: Int { isStepless ? 1 : 0 }
-    var startingGrindSetting: Double { grinderOptions?.startingPoint ?? RecipeConstants.GrindSetting.defaultValue }
+    // A grinder that was stepless before may still store a decimal, which a stepped one can't set.
+    var startingGrindSetting: Double {
+        let startingPoint = grinderOptions?.startingPoint ?? RecipeConstants.GrindSetting.defaultValue
+        return isStepless ? startingPoint : startingPoint.rounded()
+    }
 }
 
 extension Equipment {
