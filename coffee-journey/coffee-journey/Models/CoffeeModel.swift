@@ -23,7 +23,7 @@ extension Coffee {
     }
 
     // Recipes are identified by their equipment pair, which must be unique per coffee.
-    func hasRecipe(brewer: Equipment?, grinder: Equipment?) -> Bool {
+    func hasRecipe(brewer: Equipment, grinder: Equipment) -> Bool {
         recipes.contains { $0.brewer == brewer && $0.grinder == grinder }
     }
 
