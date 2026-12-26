@@ -31,7 +31,8 @@ Six findings are rated High:
 2. ✅ **Small fixes with a visible effect (done):** X1, X2, X4, Q4, Q5, Q6, Q7, M1. M3 was done along with X1 and X2.
 3. ✅ **Protect the data (done):** A5 and A6, before the next schema change.
 4. ✅ **Performance (done):** P4 and P5 are small. Profile before starting P1, P2 and P3.
-5. **The rest:** when the affected files are next touched.
+5. ✅ **Wrong data and behaviour (done):** A3, A4, A8 and Q8 to Q14.
+6. **The rest:** when the affected files are next touched.
 
 ### Decisions for you
 
@@ -39,7 +40,7 @@ These findings question behaviour that is documented or tested, so they need you
 
 - **A1:** should saving the recipe form reset ranges? A test expects it. **Decided:** only for values the user changed.
 - **A2:** may a recipe that already has brews change its equipment? The answer extends [ADR 0001](decisions/0001-identify-recipes-by-equipment-pair.md) and needs a new ADR. **Decided:** no, the equipment of every existing recipe is fixed.
-- **A4:** should deleting a brew restore the beans? The architecture page says it does not.
+- **A4:** should deleting a brew restore the beans? The architecture page says it does not. **Decided:** yes, along with the brew and equipment counts. A coffee that is already empty stays empty.
 - **A5:** a recovery path for a store that cannot be opened extends [ADR 0005](decisions/0005-define-models-in-versioned-schemas.md) and probably needs a new ADR. **Decided:** copy the store before each migration and show a recovery screen ([ADR 0010](decisions/0010-copy-the-store-before-migrating.md)).
 - **Q3:** should bean ages that are already stored be corrected in a migration? **Decided:** no, they stay as they are.
 - **Q6:** should a thumbs-down brew count as using the recipe? The architecture page and a test say no. **Decided:** yes, every brew marks its recipe as last used.
@@ -117,6 +118,8 @@ Alternatively, let Edit change only the equipment and leave all values to Calibr
 
 **Medium** · Effort S · Reproduced
 
+**Status:** ✅ Fixed. Equipment that recipes use keeps its type, in the form and in `UpdateEquipment`. It can only change to the type its recipes need, which repairs equipment that was changed before. `CreateRecipe` checks both types.
+
 **Where:** [`UpdateEquipment.swift:15`](../coffee-journey/coffee-journey/UseCases/Equipment/UpdateEquipment.swift#L15), [`EquipmentFormView.swift:38`](../coffee-journey/coffee-journey/Views/Equipment/EquipmentFormView.swift#L38), [`CreateRecipe.swift:16`](../coffee-journey/coffee-journey/UseCases/Recipe/CreateRecipe.swift#L16)
 
 **Problem:** Nothing prevents a grinder that is used in recipes from becoming a kettle. The recipe use cases also do not check the types they receive.
@@ -128,6 +131,8 @@ Alternatively, let Edit change only the equipment and leave all values to Calibr
 ### A4. Deleting a mistaken brew leaves the stock and counters wrong
 
 **Medium** · Effort M · Reproduced
+
+**Status:** ✅ Fixed. Deleting a brew gives its dose back if it was made after the last refill, and lowers the brew and equipment counts. An empty coffee stays empty. `totalBrews` and `brewsSinceRefill` are still stored, so dropping them with the next schema version remains open.
 
 **Where:** [`DeleteBrew.swift:12-14`](../coffee-journey/coffee-journey/UseCases/Brew/DeleteBrew.swift#L12-L14), [`RecordBrew.swift:15-17`](../coffee-journey/coffee-journey/UseCases/Brew/RecordBrew.swift#L15-L17), [`CoffeeDetailsView.swift:41`](../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsView.swift#L41)
 
@@ -186,6 +191,8 @@ Alternatively, let Edit change only the equipment and leave all values to Calibr
 ### A8. A used-up coffee can stay in stock with 0 g
 
 **Low** · Effort S · Reproduced
+
+**Status:** ✅ Fixed. The amount left is rounded to one decimal after each brew and refill. A remainder that is already stored disappears with the next brew or refill.
 
 **Where:** [`RecordBrew.swift:17`](../coffee-journey/coffee-journey/UseCases/Brew/RecordBrew.swift#L17), [`CoffeeShelfView.swift:24-34`](../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfView.swift#L24-L34)
 
@@ -369,6 +376,8 @@ Add a test with a late roast time and an early brew time. The current tests use 
 
 **Medium** · Effort S · Deletion confirmed in code, crash likely
 
+**Status:** ✅ Fixed. The form can't be confirmed while a step has no title, and only new steps without any text are dropped. Deleting a step while editing it was tested in the simulator and does not crash.
+
 **Where:** [`MaintenanceTemplateForm.swift:53-66`](../coffee-journey/coffee-journey/Views/Equipment/Details/MaintenanceTemplateForm.swift#L53-L66), [`MaintenanceTemplateForm.swift:83-94`](../coffee-journey/coffee-journey/Views/Equipment/Details/MaintenanceTemplateForm.swift#L83-L94), [`UpdateMaintenanceTemplate.swift:31-34`](../coffee-journey/coffee-journey/UseCases/Equipment/UpdateMaintenanceTemplate.swift#L31-L34)
 
 **Problem:** Saving silently drops steps with an empty title, and the use case then deletes them from the store. Separately, each row uses a binding to a position in the array. That position may no longer exist after a step is deleted while its text field is active.
@@ -380,6 +389,8 @@ Add a test with a late roast time and an early brew time. The current tests use 
 ### Q9. An empty shelf gives the wrong advice
 
 **Low** · Effort S · Reproduced
+
+**Status:** ✅ Fixed. Both shelves and searches without results show an empty state. The warning and the heading appear only if they have content.
 
 **Where:** [`CoffeeShelfView.swift:38-40`](../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfView.swift#L38-L40), [`CoffeeShelfView.swift:105`](../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfView.swift#L105)
 
@@ -393,6 +404,8 @@ Add a test with a late roast time and an early brew time. The current tests use 
 
 **Low** · Effort S · Confirmed in code
 
+**Status:** ✅ Fixed. The page shows the amount after the last refill, including beans kept from before. Refills before 15 November 2026 did not update the stored refill date, so the date of the newest refill is used instead.
+
 **Where:** [`CoffeeDetailsHeaderView.swift:26`](../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsHeaderView.swift#L26), [`CoffeeModel.swift:44-46`](../coffee-journey/coffee-journey/Models/CoffeeModel.swift#L44-L46), [`RefillBeans.swift:20-24`](../coffee-journey/coffee-journey/UseCases/Coffee/RefillBeans.swift#L20-L24)
 
 **Problem:** The total shown is only the size of the last refill. Beans that were kept from before are not included.
@@ -404,6 +417,8 @@ Add a test with a late roast time and an early brew time. The current tests use 
 ### Q11. The recipe form can warn about a duplicate before anything is selected
 
 **Low** · Effort S · Confirmed in code
+
+**Status:** ✅ Fixed. Duplicates are checked only once both a brewer and a grinder are selected.
 
 **Where:** [`CoffeeModel.swift:26-30`](../coffee-journey/coffee-journey/Models/CoffeeModel.swift#L26-L30), [`RecipeFormView.swift:63-65`](../coffee-journey/coffee-journey/Views/Coffee/Details/RecipeFormView.swift#L63-L65)
 
@@ -417,6 +432,8 @@ Add a test with a late roast time and an early brew time. The current tests use 
 
 **Low** · Effort S · Confirmed in code
 
+**Status:** ✅ Fixed. Turning off "stepless" rounds the starting point. Decimals that are already stored for stepped grinders are rounded when they are read.
+
 **Where:** [`EquipmentFormView.swift:45-52`](../coffee-journey/coffee-journey/Views/Equipment/EquipmentFormView.swift#L45-L52), [`RecipeFormContent.swift:59-63`](../coffee-journey/coffee-journey/Views/Coffee/Details/RecipeFormContent.swift#L59-L63)
 
 **Problem:** Turning off "stepless" hides the decimal but does not remove it.
@@ -429,6 +446,8 @@ Add a test with a late roast time and an early brew time. The current tests use 
 
 **Low** · Effort S · Confirmed in code
 
+**Status:** ✅ Fixed. The picker shows the corrected name, and the search matches it as well.
+
 **Where:** [`EquipmentFormView.swift:40`](../coffee-journey/coffee-journey/Views/Equipment/EquipmentFormView.swift#L40), [`EquipmentModel.swift:66`](../coffee-journey/coffee-journey/Models/EquipmentModel.swift#L66)
 
 **Problem:** The typo is corrected in `EquipmentType.description`, but the type picker and the search still use the stored value.
@@ -440,6 +459,8 @@ Add a test with a late roast time and an early brew time. The current tests use 
 ### Q14. The first bar in the month view covers only part of a week
 
 **Low** · Effort S · Confirmed in code
+
+**Status:** ✅ Fixed. The month starts at the beginning of the week 30 days ago, so it covers 30 to 36 days.
 
 **Where:** [`BrewStatistics.swift:67-68`](../coffee-journey/coffee-journey/Models/Projections/BrewStatistics.swift#L67-L68)
 
