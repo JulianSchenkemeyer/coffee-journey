@@ -30,8 +30,16 @@ struct MaintenanceTemplateForm: View {
     var body: some View {
         List {
             Section {
-                ForEach(steps) { step in
-                    stepRow(for: step)
+                ForEach($steps) { $step in
+                    MaintenanceStepRow(step: $step, isFocused: focusedStepID == step.id)
+                        .focused($focusedStepID, equals: step.id)
+                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                            Button(role: .destructive) {
+                                deleteStep(id: step.id)
+                            } label: {
+                                Label("Delete", systemImage: "trash")
+                            }
+                        }
                 }
                 .onMove(perform: moveStep)
 
@@ -41,6 +49,10 @@ struct MaintenanceTemplateForm: View {
                     Label("New Step", systemImage: "plus.circle.fill")
                         .foregroundStyle(.green)
                 }
+            } footer: {
+                if isMissingTitle {
+                    Text("Every step needs a title. Swipe left on a step to delete it.")
+                }
             }
         }
         .navigationTitle("Maintenance Template")
@@ -48,32 +60,20 @@ struct MaintenanceTemplateForm: View {
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button(role: .confirm) { submit() }
+                    .disabled(isMissingTitle)
             }
         }
     }
     
-    @ViewBuilder
-    private func stepRow(for step: StepItem) -> some View {
-        if let index = steps.firstIndex(where: { $0.id == step.id }) {
-            MaintenanceStepRow(step: $steps[index], isFocused: focusedStepID == step.id)
-                .focused($focusedStepID, equals: step.id)
-                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                    Button(role: .destructive) {
-                        deleteStep(at: index)
-                    } label: {
-                        Label("Delete", systemImage: "trash")
-                    }
-                }
-        }
-    }
+    private var isMissingTitle: Bool { steps.contains(where: \.isMissingTitle) }
 
     private func moveStep(from source: IndexSet, to destination: Int) {
         steps.move(fromOffsets: source, toOffset: destination)
     }
 
-    private func deleteStep(at index: Int) {
-        _ = withAnimation {
-            steps.remove(at: index)
+    private func deleteStep(id: StepItem.ID) {
+        withAnimation {
+            steps.removeAll { $0.id == id }
         }
     }
 
@@ -84,12 +84,13 @@ struct MaintenanceTemplateForm: View {
     }
 
     private func submit() {
+        guard !isMissingTitle else { return }
+
         let stepData = steps.enumerated().compactMap { index, step -> MaintenanceStepData? in
-            let title = step.title.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !title.isEmpty else { return nil }
+            guard !step.isUnused else { return nil }
             return MaintenanceStepData(
                 id: step.persistentID,
-                title: title,
+                title: step.trimmedTitle,
                 notes: step.notes.trimmingCharacters(in: .whitespacesAndNewlines),
                 sortOrder: index
             )
@@ -143,6 +144,17 @@ struct StepItem: Identifiable {
     var persistentID: PersistentIdentifier?
     var title: String
     var notes: String
+
+    var trimmedTitle: String { title.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    /// A new step that was never filled in. Saving leaves it out.
+    var isUnused: Bool {
+        persistentID == nil && trimmedTitle.isEmpty
+            && notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// Leaving this step out would lose something the user entered, so it needs a title first.
+    var isMissingTitle: Bool { trimmedTitle.isEmpty && !isUnused }
 }
 
 
