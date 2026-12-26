@@ -43,14 +43,20 @@ struct CoffeeUseCasesTests {
         return coffee
     }
 
-    private func makeCreateRequest(name: String = "Kenya AA", roaster: String = "Onyx") -> CreateCoffeeRequest {
+    private func makeCreateRequest(
+        name: String = "Kenya AA",
+        roaster: String = "Onyx",
+        amount: Double = 200,
+        roastDate: Date = .now,
+        rating: Double = 0
+    ) -> CreateCoffeeRequest {
         CreateCoffeeRequest(
             name: name,
             roaster: roaster,
             roastCategory: .medium,
-            amount: 200.0,
-            roastDate: .now,
-            rating: 0.0,
+            amount: amount,
+            roastDate: roastDate,
+            rating: rating,
             notes: ""
         )
     }
@@ -129,6 +135,91 @@ struct CoffeeUseCasesTests {
         let result = try useCase(coffee: coffee, request: request)
 
         #expect(result.persistentModelID == coffee.persistentModelID)
+    }
+
+    // MARK: - Rules
+
+    @Test func createCoffeeRejectsInvalidValues() throws {
+        let (repository, context) = try prepareEnvironment()
+        let useCase = CreateCoffee(repository: repository)
+        makeCoffee(name: "Ethiopia", into: context)
+        try context.save()
+        let tomorrow = Date.now.addingTimeInterval(24 * 60 * 60)
+
+        let rejected: [(CreateCoffeeRequest, CoffeeError)] = [
+            (makeCreateRequest(name: "  "), .missingNameOrRoaster),
+            (makeCreateRequest(roaster: ""), .missingNameOrRoaster),
+            (makeCreateRequest(name: " ethiopia ", roaster: "blue bottle"), .duplicate),
+            (makeCreateRequest(amount: -5), .invalidAmount),
+            (makeCreateRequest(rating: 99), .invalidRating),
+            (makeCreateRequest(roastDate: tomorrow), .roastedInFuture),
+        ]
+        for (request, error) in rejected {
+            let thrown = #expect(throws: CoffeeError.self) { try useCase(request: request) }
+            #expect(thrown == error)
+        }
+        #expect(try context.fetchCount(FetchDescriptor<Coffee>()) == 1)
+    }
+
+    @Test func coffeeNamesAreStoredWithoutSurroundingSpaces() throws {
+        let (repository, _) = try prepareEnvironment()
+
+        let coffee = try CreateCoffee(repository: repository)(request: makeCreateRequest(name: " Kenya AA ", roaster: "Onyx\n"))
+
+        #expect(coffee.name == "Kenya AA")
+        #expect(coffee.roaster == "Onyx")
+    }
+
+    @Test func updateCoffeeRejectsInvalidValuesAndChangesNothing() throws {
+        let (repository, context) = try prepareEnvironment()
+        let useCase = UpdateCoffee(repository: repository)
+        let coffee = makeCoffee(name: "Kenya", into: context)
+        makeCoffee(name: "Ethiopia", into: context)
+        try context.save()
+
+        let rejected: [(String, Double, CoffeeError)] = [
+            ("", 3, .missingNameOrRoaster), ("Ethiopia", 3, .duplicate), ("Kenya AB", 6, .invalidRating),
+        ]
+        for (name, rating, error) in rejected {
+            let thrown = #expect(throws: CoffeeError.self) {
+                try useCase(coffee: coffee, request: UpdateCoffeeRequest(
+                    name: name, roaster: "Blue Bottle", roastCategory: .dark, rating: rating, notes: "Changed"
+                ))
+            }
+            #expect(thrown == error)
+        }
+        #expect(coffee.name == "Kenya")
+        #expect(coffee.notes == "")
+    }
+
+    @Test func updateCoffeeMayKeepItsOwnName() throws {
+        let (repository, context) = try prepareEnvironment()
+        let coffee = makeCoffee(name: "Kenya", into: context)
+        try context.save()
+
+        try UpdateCoffee(repository: repository)(coffee: coffee, request: UpdateCoffeeRequest(
+            name: "Kenya", roaster: "Blue Bottle", roastCategory: .dark, rating: 4, notes: ""
+        ))
+
+        #expect(coffee.rating == 4)
+    }
+
+    @Test func refillBeansRejectsEmptyRefillsAndFutureRoastDates() throws {
+        let (repository, context) = try prepareEnvironment()
+        let useCase = RefillBeans(repository: repository)
+        let coffee = makeCoffee(amountLeft: 50, into: context)
+        let tomorrow = Date.now.addingTimeInterval(24 * 60 * 60)
+
+        let noBeans = #expect(throws: CoffeeError.self) {
+            try useCase(coffee: coffee, refill: Refill(amount: 0, roastDate: .now, date: .now))
+        }
+        #expect(noBeans == .invalidAmount)
+        let futureRoast = #expect(throws: CoffeeError.self) {
+            try useCase(coffee: coffee, refill: Refill(amount: 250, roastDate: tomorrow, date: .now))
+        }
+        #expect(futureRoast == .roastedInFuture)
+        #expect(coffee.amountLeft == 50)
+        #expect(coffee.refills.count == 1)
     }
 
     // MARK: - DeleteCoffee

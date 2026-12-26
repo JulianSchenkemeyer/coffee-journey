@@ -27,9 +27,9 @@ struct RefillBeansModalView: View {
                     Section {
                         Stepper("Coffee: \(newBeans, format: .number.precision(.fractionLength(0...1))) g",
                                 value: $newBeans,
-                                in: CoffeeConstants.Amount.range,
+                                in: CoffeeConstants.Amount.refillRange,
                                 step: CoffeeConstants.Amount.step)
-                        DatePicker("Roast Date", selection: $roastDate, displayedComponents: .date)
+                        DatePicker("Roast Date", selection: $roastDate, in: ...Date.now, displayedComponents: .date)
                         
                         Toggle(isOn: $keepOld) {
                             Text("Keep Old Beans")

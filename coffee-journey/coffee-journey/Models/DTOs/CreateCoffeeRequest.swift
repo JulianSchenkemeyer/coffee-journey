@@ -8,11 +8,6 @@
 import Foundation
 
 
-enum CoffeeCreationError: Error {
-    case emptyName
-    case invalidRating
-}
-
 enum RoastCategory: String, Codable, CaseIterable {
     case light, medium, dark
 }
