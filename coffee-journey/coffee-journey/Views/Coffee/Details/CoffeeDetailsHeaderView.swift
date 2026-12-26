@@ -120,7 +120,7 @@ struct CoffeeDetailsHeaderView: View {
     )
 }
 
-#Preview("Forecast", traits: .modifier(SampleDataModifier())) {
+#Preview("Forecast", traits: .sampleData) {
     @Previewable @Query var coffees: [Coffee]
     let coffee = coffees.max { $0.brews.count < $1.brews.count }
 

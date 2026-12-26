@@ -44,7 +44,7 @@ struct RecipeListView: View {
 
 #if DEBUG
 
-#Preview(traits: .modifier(SampleDataModifier())) {
+#Preview(traits: .sampleData) {
     NavigationStack {
         RecipeListView(coffee: .Mock.espresso)
     }

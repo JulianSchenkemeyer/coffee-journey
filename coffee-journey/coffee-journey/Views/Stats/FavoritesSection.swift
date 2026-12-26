@@ -45,7 +45,7 @@ struct FavoritesSection: View {
 
 #if DEBUG
 
-#Preview(traits: .modifier(SampleDataModifier())) {
+#Preview(traits: .sampleData) {
     @Previewable @Query var brews: [Brew]
     @Previewable @Query var refills: [Refill]
 

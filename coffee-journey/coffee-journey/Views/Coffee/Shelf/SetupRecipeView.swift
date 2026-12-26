@@ -82,7 +82,7 @@ struct SetupRecipeView: View {
 
 #if DEBUG
 
-#Preview(traits: .modifier(SampleDataModifier())) {
+#Preview(traits: .sampleData) {
     @Previewable @Query var coffees: [Coffee]
     @Previewable @State var isPresented = true
     Color.clear.sheet(isPresented: $isPresented) {
