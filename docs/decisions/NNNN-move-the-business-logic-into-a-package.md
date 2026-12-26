@@ -1,6 +1,6 @@
 # NNNN: Move the business logic into a package
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-26
 
 ## Context
