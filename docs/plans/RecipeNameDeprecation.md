@@ -50,7 +50,7 @@ Resolve these before starting Phase 2:
 - [x] Update tests that build recipes or requests with `name`: `coffee-journey-tests/UseCases/RecipeUseCasesTests.swift`, `BrewUseCasesTests.swift`, `EquipmentUseCasesTests.swift`, `CoffeeUseCasesTests.swift`, `coffee-journey-tests/Persistence/RecipeRepositoryTests.swift`, `CoffeeRepositoryTests.swift`, `PersistenceTransactionTests.swift`. (Only `RecipeUseCasesTests`, `BrewUseCasesTests` and `RecipeRepositoryTests` needed changes; designated-initializer `name:` arguments stay until Phase 4.)
 - [x] Add tests for the duplicate-pair rule, if decided.
 
-**Verify:** run `BuildProject` and `XcodeListNavigatorIssues` filtered to test files before trusting test results (see the stale-test-build note in `CLAUDE.md`), then run all tests.
+**Verify:** run `BuildProject` and `XcodeListNavigatorIssues` filtered to test files before trusting test results, then run all tests.
 
 ## Phase 4: Schema
 
@@ -63,4 +63,4 @@ Resolve these before starting Phase 2:
 
 ## Phase 5: Docs
 
-- [x] Update `CLAUDE.md`: the schema version list (currently `SchemaV1`–`V3`) and a note that recipes are identified by their equipment pair.
+- [x] Update `CLAUDE.md` (today [architecture.md](../architecture.md)): the schema version list and a note that recipes are identified by their equipment pair.

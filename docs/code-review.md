@@ -32,7 +32,8 @@ Six findings are rated High:
 3. ✅ **Protect the data (done):** A5 and A6, before the next schema change.
 4. ✅ **Performance (done):** P4 and P5 are small. Profile before starting P1, P2 and P3.
 5. ✅ **Wrong data and behaviour (done):** A3, A4, A8 and Q8 to Q14.
-6. **The rest:** when the affected files are next touched.
+6. ✅ **Code cleanup (done):** A7, A10, A11, Q15 to Q17, P6, P7 and M4 to M9.
+7. **The rest:** when the affected files are next touched. Mostly accessibility (X3 and X5 to X23), plus M2, P8 and the open parts of A2 and A9.
 
 ### Decisions for you
 
@@ -180,6 +181,8 @@ Alternatively, let Edit change only the equipment and leave all values to Calibr
 
 **Low** · Effort S · Reproduced
 
+**Status:** ✅ Fixed. Adding and editing a coffee and refilling check their values in the use case and throw a `CoffeeError`.
+
 **Where:** [`CreateCoffee.swift:13-31`](../coffee-journey/coffee-journey/UseCases/Coffee/CreateCoffee.swift#L13-L31), [`UpdateCoffee.swift:12-19`](../coffee-journey/coffee-journey/UseCases/Coffee/UpdateCoffee.swift#L12-L19), [`AddCoffeeModalView.swift:92-99`](../coffee-journey/coffee-journey/Views/Coffee/Shelf/AddCoffeeModalView.swift#L92-L99), [`CreateCoffeeRequest.swift:11`](../coffee-journey/coffee-journey/Models/DTOs/CreateCoffeeRequest.swift#L11)
 
 **Problem:** The architecture page says that use cases enforce the rules, even if a form already checks them. Recipes do this, coffees do not. The forms also continue if their duplicate check fails. `CoffeeCreationError` exists but is never used.
@@ -206,6 +209,8 @@ Alternatively, let Edit change only the equipment and leave all values to Calibr
 
 **Low** · Effort S now, M with a schema change · Reproduced
 
+**Status:** 🟡 Partly fixed. The unused `DeleteMaintenanceTemplate` is removed. Storing the equipment on each entry is still open, and needed before building a history screen.
+
 **Where:** [`SchemaV6.swift:248-264`](../coffee-journey/coffee-journey/Persistence/Schema/SchemaV6.swift#L248-L264), [`DeleteMaintenanceTemplate.swift:15-18`](../coffee-journey/coffee-journey/UseCases/Equipment/DeleteMaintenanceTemplate.swift#L15-L18)
 
 **Problem:** A completed maintenance links only to its template. It is deliberately kept when the equipment is deleted, but then nothing says what it belonged to. `DeleteMaintenanceTemplate` also only clears the link, so the template and its steps stay in the store.
@@ -218,6 +223,8 @@ Alternatively, let Edit change only the equipment and leave all values to Calibr
 
 **Low** · Effort S · Reproduced
 
+**Status:** ✅ Fixed. Previews use the container's main context for reading and writing.
+
 **Where:** [`PreviewUsecaseEnvironment.swift:36-40`](../coffee-journey/coffee-journey/PreviewContent/PreviewUsecaseEnvironment.swift#L36-L40)
 
 **Problem:** In previews, the use cases get a new `ModelContext`, while the views read from the container's main context. The app itself shares one context.
@@ -229,6 +236,8 @@ Alternatively, let Edit change only the equipment and leave all values to Calibr
 ### A11. Small gaps in ownership, settings and documents
 
 **Low** · Effort S · Confirmed in code
+
+**Status:** ✅ Fixed. The routers are `@State`, the project targets iOS 27.3, ADR 0008 is accepted and the plan is corrected.
 
 **Where:** [`ContentView.swift:13-14`](../coffee-journey/coffee-journey/ContentView.swift#L13-L14), [`project.pbxproj:317`](../coffee-journey/coffee-journey.xcodeproj/project.pbxproj#L317), [`project.pbxproj:376`](../coffee-journey/coffee-journey.xcodeproj/project.pbxproj#L376)
 
@@ -474,6 +483,8 @@ Add a test with a late roast time and an early brew time. The current tests use 
 
 **Low** · Effort M · Confirmed in code
 
+**Status:** ✅ Fixed. `RecipeDraft` and `CoffeeDraft` hold the form values, and deleting a recipe has one shared confirmation. Neither of the two `Brew` initializers was used, so both are removed. Rounding stays in the use cases.
+
 **Where:** [`SetupRecipeView.swift`](../coffee-journey/coffee-journey/Views/Coffee/Shelf/SetupRecipeView.swift), [`RecipeFormView.swift`](../coffee-journey/coffee-journey/Views/Coffee/Details/RecipeFormView.swift), [`AddCoffeeModalView.swift`](../coffee-journey/coffee-journey/Views/Coffee/Shelf/AddCoffeeModalView.swift), [`CoffeeEditView.swift`](../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeEditView.swift), [`BrewModel.swift:74-104`](../coffee-journey/coffee-journey/Models/BrewModel.swift#L74-L104)
 
 **Problem:** Two recipe forms share the same seven state values and request, and two coffee forms share the same validation. The alert for deleting a recipe exists twice, and `Brew` has two nearly identical initializers.
@@ -485,6 +496,8 @@ Add a test with a late roast time and an early brew time. The current tests use 
 ### Q16. Unused code
 
 **Low** · Effort S · Confirmed by searching for callers
+
+**Status:** ✅ Fixed. Everything listed is removed, along with a few helpers that nothing used afterwards.
 
 **Problem:** These are not used by the app:
 
@@ -500,6 +513,8 @@ Add a test with a late roast time and an early brew time. The current tests use 
 ### Q17. Small inconsistencies
 
 **Low** · Effort S each · Confirmed in code
+
+**Status:** ✅ Fixed. All seven points.
 
 | Problem | Consequence | Solution |
 | --- | --- | --- |
@@ -602,6 +617,8 @@ init(@ViewBuilder content: () -> Content) { self.content = content() }
 
 **Low** · Effort S · Confirmed in code
 
+**Status:** ✅ Fixed. The list is its own view, so expanding it leaves the chart alone. A separate page for long lists was not added.
+
 **Where:** [`ConsumptionSection.swift:79-91`](../coffee-journey/coffee-journey/Views/Stats/ConsumptionSection.swift#L79-L91)
 
 **Problem:** The list is a plain `VStack`, and its expanded state is in the same view as the consumption chart.
@@ -613,6 +630,8 @@ init(@ViewBuilder content: () -> Content) { self.content = content() }
 ### P7. The duplicate check queries the store while typing
 
 **Low** · Effort S · Confirmed in code
+
+**Status:** ✅ Fixed. The check runs only when the name or roaster changes.
 
 **Where:** [`AddCoffeeModalView.swift:92-99`](../coffee-journey/coffee-journey/Views/Coffee/Shelf/AddCoffeeModalView.swift#L92-L99), [`CoffeeEditView.swift:59-66`](../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeEditView.swift#L59-L66)
 
@@ -1006,6 +1025,8 @@ The app already targets iOS 27.3 and uses most new features well. All suggestion
 
 **Low** · iOS 27.0 · Effort S
 
+**Status:** ✅ Fixed.
+
 **Where:** [`AlertCoordinatorView.swift:24-34`](../coffee-journey/coffee-journey/Presentation/AlertCoordinatorView.swift#L24-L34)
 
 **Problem:** A handwritten binding translates "there is an alert" into true or false.
@@ -1017,6 +1038,8 @@ The app already targets iOS 27.3 and uses most new features well. All suggestion
 ### M5. Exclude the edited coffee in the query
 
 **Low** · iOS 17.0 · Effort S
+
+**Status:** ✅ Fixed. The query excludes the edited coffee and only counts.
 
 **Where:** [`CoffeeRepository.swift:31-38`](../coffee-journey/coffee-journey/Persistence/CoffeeRepository.swift#L31-L38)
 
@@ -1030,6 +1053,8 @@ The app already targets iOS 27.3 and uses most new features well. All suggestion
 
 **Low** · Swift 6.2 · Effort S
 
+**Status:** ✅ Fixed. All 22 annotations are removed.
+
 **Where:** [`project.pbxproj:230`](../coffee-journey/coffee-journey.xcodeproj/project.pbxproj#L230), [`project.pbxproj:257`](../coffee-journey/coffee-journey.xcodeproj/project.pbxproj#L257)
 
 **Problem:** The app uses Swift 6 and runs on the main actor by default. The tests use Swift 5 mode without that default.
@@ -1042,6 +1067,8 @@ The app already targets iOS 27.3 and uses most new features well. All suggestion
 
 **Low** · Effort S
 
+**Status:** ✅ Fixed.
+
 **Where:** [`ZoomTransition.swift:24-42`](../coffee-journey/coffee-journey/Presentation/ZoomTransition.swift#L24-L42)
 
 **Problem:** Two optional environment values need about 18 lines of boilerplate.
@@ -1053,6 +1080,8 @@ The app already targets iOS 27.3 and uses most new features well. All suggestion
 ### M8. Shorten the preview setup
 
 **Low** · iOS 18.0 · Effort S
+
+**Status:** ✅ Fixed. Previews use `traits: .sampleData`.
 
 **Where:** [`PreviewUsecaseEnvironment.swift`](../coffee-journey/coffee-journey/PreviewContent/PreviewUsecaseEnvironment.swift)
 
@@ -1071,6 +1100,8 @@ extension PreviewTrait where T == Preview.ViewTraits {
 ### M9. Combine tests that differ only in their input
 
 **Low** · Effort S
+
+**Status:** ✅ Fixed. Eight tests became two with arguments.
 
 **Where:** [`CoffeeRepositoryTests.swift:174-227`](../coffee-journey/coffee-journey-tests/Persistence/CoffeeRepositoryTests.swift#L174-L227), [`RecipeUseCasesTests.swift:416-438`](../coffee-journey/coffee-journey-tests/UseCases/RecipeUseCasesTests.swift#L416-L438)
 
