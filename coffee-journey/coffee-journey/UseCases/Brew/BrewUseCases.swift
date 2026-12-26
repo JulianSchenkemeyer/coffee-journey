@@ -11,7 +11,7 @@ import SwiftUI
 
 struct BrewUseCases {
     var update: @MainActor (Brew) throws -> Brew
-    var delete: @MainActor (Brew) throws -> Void
+    var delete: @MainActor (Brew) async throws -> Void
     var brew: @MainActor (Coffee, Brew, Recipe) async throws -> RecipeRangeExpansion
 }
 
@@ -30,7 +30,12 @@ enum BrewUseCaseFactory {
         let incrementEquipmentUses = IncrementEquipmentUses(equipmentRepository: equipmentRepository)
 
         let update = UpdateBrew(repository: brewRepository).callAsFunction
-        let delete = DeleteBrew(repository: brewRepository).callAsFunction
+        let delete = DeleteBrew(
+            brewRepository: brewRepository,
+            coffeeRepository: coffeeRepository,
+            equipmentRepository: equipmentRepository,
+            transaction: transaction
+        ).callAsFunction
         let brew = BrewDrink(
             recordBrew: recordBrew,
             updateRecipeFromBrew: updateRecipeFromBrew,

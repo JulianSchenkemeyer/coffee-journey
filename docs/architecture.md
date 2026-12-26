@@ -112,7 +112,13 @@ sequenceDiagram
 - `RecordBrew` adds the brew to the coffee and subtracts the dose from the remaining amount.
 - The returned `RecipeRangeExpansion` says which ranges grew. `SweetSpotTracker` keeps this in memory so the recipe can highlight a new sweet spot.
 
-Deleting a brew only removes the brew. It does not restore the bean amount, counters or recipe ranges.
+### Example: deleting a brew
+
+`DeleteBrew` takes back what saving the brew changed, also in one transaction:
+
+- The coffee gets the dose back if the brew was made after the last refill. An empty coffee stays empty, because emptying stores no date and the brew may be older.
+- The coffee's brew count and the uses of the grinder and brewer go down by one. Uses since the last maintenance go down only if the brew was made after it.
+- The recipe keeps its ranges, because they don't record which brew widened them.
 
 ## Persistence
 
