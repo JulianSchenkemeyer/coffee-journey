@@ -1,5 +1,5 @@
 //
-//  CreateEquipement.swift
+//  CreateEquipment.swift
 //  coffee-journey
 //
 //  Created by Julian Schenkemeyer on 31.10.25.

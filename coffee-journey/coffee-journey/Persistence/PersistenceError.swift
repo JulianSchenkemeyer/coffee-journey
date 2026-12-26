@@ -21,9 +21,9 @@ enum PersistenceError: PresentableError {
         case .updateFailed:
             return (title: "Update failed", description: "Could not update the object.")
         case .deleteFailed:
-            return (title: "Delete failed", description: "")
+            return (title: "Delete failed", description: "Could not delete the object.")
         case .fetchFailed:
-            return (title: "Fetch failed", description: "")
+            return (title: "Fetch failed", description: "Could not load the data.")
         }
     }
 }

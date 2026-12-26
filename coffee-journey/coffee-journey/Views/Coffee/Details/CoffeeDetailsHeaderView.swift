@@ -112,7 +112,7 @@ struct CoffeeDetailsHeaderView: View {
     CoffeeDetailsHeaderView(
         amount: "125",
         amountLeft: "250",
-        roastDate: .twoWeekAgo,
+        roastDate: .twoWeeksAgo,
         lastRefill: .oneWeekAgo,
         totalBrews: 7,
         rating: 4,
@@ -128,7 +128,7 @@ struct CoffeeDetailsHeaderView: View {
         CoffeeDetailsHeaderView(
             amount: "250",
             amountLeft: "120",
-            roastDate: .twoWeekAgo,
+            roastDate: .twoWeeksAgo,
             lastRefill: .oneWeekAgo,
             totalBrews: coffee.brews.count,
             rating: 4,
