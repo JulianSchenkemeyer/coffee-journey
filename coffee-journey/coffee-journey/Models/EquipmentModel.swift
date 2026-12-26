@@ -34,6 +34,20 @@ extension Equipment {
         EquipmentType(rawValue: typeDescription) ?? .machine
     }
     
+    // Recipes need a machine as their brewer and a grinder as their grinder, so equipment that
+    // recipes use keeps its type. It may only change to the type its recipes need, which
+    // repairs equipment that was changed before this rule existed.
+    var selectableTypes: [EquipmentType] {
+        let neededType: EquipmentType? = switch (brewerRecipes.isEmpty, grinderRecipes.isEmpty) {
+        case (true, true): nil
+        case (false, true): .machine
+        case (true, false): .grinder
+        case (false, false): type
+        }
+        guard let neededType else { return EquipmentType.allCases }
+        return EquipmentType.allCases.filter { $0 == type || $0 == neededType }
+    }
+
     var isStepless: Bool { grinderOptions?.isStepless ?? false }
     var grindStep: Double { isStepless ? RecipeConstants.GrindSetting.steplessStep : RecipeConstants.GrindSetting.steppedStep }
     var grindFractionDigits: Int { isStepless ? 1 : 0 }

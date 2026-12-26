@@ -10,6 +10,10 @@
 
     @discardableResult
     func callAsFunction(equipment: Equipment, request: UpdateEquipmentRequest) throws -> Equipment {
+        guard equipment.selectableTypes.contains(request.type) else {
+            throw EquipmentError.typeUsedInRecipes
+        }
+
         equipment.name = request.name
         equipment.brand = request.brand
         equipment.typeDescription = request.type.rawValue

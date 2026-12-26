@@ -13,6 +13,10 @@ import SwiftData
     
     @discardableResult
     func callAsFunction(request: CreateRecipeRequest) throws -> Recipe {
+        guard request.brewer.type == .machine, request.grinder.type == .grinder else {
+            throw RecipeError.wrongEquipmentType
+        }
+
         guard !request.coffee.hasRecipe(brewer: request.brewer, grinder: request.grinder) else {
             throw RecipeError.duplicateEquipmentPair
         }
