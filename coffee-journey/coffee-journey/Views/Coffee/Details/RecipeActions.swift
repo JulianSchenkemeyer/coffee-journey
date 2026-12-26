@@ -8,9 +8,7 @@ import SwiftUI
 
 // Edit and delete swipe actions for a recipe row; the remaining actions live on the recipe's detail page.
 private struct RecipeActionsModifier: ViewModifier {
-    @Environment(\.recipeUseCases) private var recipeUseCases
     @Environment(\.sheetCoordinator) private var sheetCoordinator
-    @Environment(\.alertCoordinator) private var alertCoordinator
 
     let coffee: Coffee
     let recipe: Recipe
@@ -31,10 +29,27 @@ private struct RecipeActionsModifier: ViewModifier {
                 }
                 .tint(.accentColor)
             }
-            .alert("Delete this recipe?", isPresented: $showDeleteConfirmation) {
+            .deleteRecipeConfirmation(recipe, isPresented: $showDeleteConfirmation)
+    }
+}
+
+
+// Asks before deleting a recipe, then deletes it.
+private struct DeleteRecipeConfirmation: ViewModifier {
+    @Environment(\.recipeUseCases) private var recipeUseCases
+    @Environment(\.alertCoordinator) private var alertCoordinator
+
+    let recipe: Recipe
+    @Binding var isPresented: Bool
+    let onDelete: () -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .alert("Delete this recipe?", isPresented: $isPresented) {
                 Button("Delete", role: .destructive) {
                     do {
                         try recipeUseCases.delete(recipe)
+                        onDelete()
                     } catch {
                         alertCoordinator.show(error)
                     }
@@ -48,6 +63,14 @@ private struct RecipeActionsModifier: ViewModifier {
 
 
 extension View {
+    func deleteRecipeConfirmation(
+        _ recipe: Recipe,
+        isPresented: Binding<Bool>,
+        onDelete: @escaping () -> Void = {}
+    ) -> some View {
+        modifier(DeleteRecipeConfirmation(recipe: recipe, isPresented: isPresented, onDelete: onDelete))
+    }
+
     func recipeActions(coffee: Coffee, recipe: Recipe) -> some View {
         modifier(RecipeActionsModifier(coffee: coffee, recipe: recipe))
     }
