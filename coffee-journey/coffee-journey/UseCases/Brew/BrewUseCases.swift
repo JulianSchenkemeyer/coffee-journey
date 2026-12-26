@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SwiftUI
 
 
 struct BrewUseCases {
@@ -46,17 +45,4 @@ enum BrewUseCaseFactory {
             brew: brew
         )
     }
-}
-
-extension EnvironmentValues {
-    @Entry var brewUseCases: BrewUseCases = {
-        return BrewUseCases(
-            delete: { _ in
-                fatalError("BrewUseCases not injected")
-            },
-            brew: { _, _, _ in
-                fatalError("BrewUseCases not injected")
-            }
-        )
-    }()
 }

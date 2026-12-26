@@ -56,4 +56,32 @@ extension Coffee {
         )
     }
 }
+
+extension Coffee {
+    // A coffee with `recipeCount` recipes on distinct grinders, used on consecutive days.
+    @MainActor static func previewCoffee(recipeCount: Int) -> Coffee {
+        let brewer = Equipment(name: "Picopresso", brand: "Wacaco", type: EquipmentType.machine.rawValue, notes: "")
+        let recipes = (0..<recipeCount).map { index in
+            let grinder = Equipment(name: "Grinder \(index + 1)", brand: "Generic", type: EquipmentType.grinder.rawValue, notes: "")
+            let recipe = Recipe(temperature: 94, grindSetting: 10 + Double(index), extractionTime: 30, input: 18, output: 36, brewer: brewer, grinder: grinder)
+            recipe.lastUsed = DateHelper.daysAgo(index, hour: 8, minute: 0)
+            return recipe
+        }
+        return Coffee(
+            name: "Preview Coffee",
+            roaster: "Preview Roaster",
+            roastCategory: RoastCategory.medium.rawValue,
+            amount: 250,
+            amountLeft: 180,
+            lastRefill: .now,
+            brews: [],
+            recipes: recipes,
+            totalBrews: 0,
+            brewsSinceRefill: 0,
+            roastDate: .now,
+            rating: 0,
+            notes: ""
+        )
+    }
+}
 #endif

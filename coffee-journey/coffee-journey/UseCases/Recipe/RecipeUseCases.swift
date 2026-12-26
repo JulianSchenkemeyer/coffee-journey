@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SwiftUI
 import SwiftData
 
 
@@ -33,23 +32,4 @@ enum RecipeUseCaseFactory {
             calibrate: calibrate
         )
     }
-}
-
-extension EnvironmentValues {
-    @Entry var recipeUseCases: RecipeUseCases = {
-        return RecipeUseCases(
-            create: { _ in
-                fatalError("RecipeUseCases not injected")
-            },
-            update: { _, _ in
-                fatalError("RecipeUseCases not injected")
-            },
-            delete: { _ in
-                fatalError("RecipeUseCases not injected")
-            },
-            calibrate: { _ in
-                fatalError("RecipeUseCases not injected")
-            }
-        )
-    }()
 }

@@ -37,10 +37,10 @@ The upgrade check compared only the number of records, not their values. Step 8 
 
 ## Step 0: Prepare
 
-- [ ] Accept the ADR, or change it first.
+- [x] Accept the ADR, or change it first.
 - [ ] Merge or pause other open work. Step 3 moves most files outside the views, so parallel branches would conflict.
 - [ ] Export the store from the device and keep the copy. It is needed in step 8.
-- [ ] Run all tests and note the number: 209 on `371204b`.
+- [x] Run all tests and note the number: 209 on `371204b`.
 
 **Verify:** a copy of the exported store opens and has the expected coffees and brews. All tests pass.
 
@@ -52,10 +52,10 @@ The upgrade check compared only the number of records, not their values. Step 8 
 
 Still inside the app target.
 
-- [ ] Move the four `EnvironmentValues` extensions from `BrewUseCases.swift`, `CoffeeUseCases.swift`, `EquipmentUseCases.swift` and `RecipeUseCases.swift` into a new `Presentation/UseCaseEnvironment.swift`.
-- [ ] Remove `import SwiftUI` from these four files and from `UseCases.swift`.
-- [ ] Move `PresentableError.swift` from `Presentation/` to `Models/`.
-- [ ] Move `previewCoffee(recipeCount:)` from `CoffeeDetailsView.swift` to `PreviewContent/`. It is the only preview code in a view that writes to a model.
+- [x] Move the four `EnvironmentValues` extensions from `BrewUseCases.swift`, `CoffeeUseCases.swift`, `EquipmentUseCases.swift` and `RecipeUseCases.swift` into a new `Presentation/UseCaseEnvironment.swift`.
+- [x] Remove `import SwiftUI` from these four files and from `UseCases.swift`.
+- [x] Move `PresentableError.swift` from `Presentation/` to `Models/`.
+- [x] Move `previewCoffee(recipeCount:)` from `CoffeeDetailsView.swift` to `PreviewContent/`. It is the only preview code in a view that writes to a model.
 
 **Verify:** all tests pass, and `grep -rl "import SwiftUI" Models Persistence UseCases` finds nothing. The search does not find uses of other app types. Step 3 proves that, when the package compiles without the app.
 

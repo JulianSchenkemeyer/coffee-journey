@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SwiftUI
 import SwiftData
 
 
@@ -39,29 +38,4 @@ enum CoffeeUseCaseFactory {
             empty: empty
         )
     }
-}
-
-extension EnvironmentValues {
-    @Entry var coffeeUseCases: CoffeeUseCases = {
-        return CoffeeUseCases(
-            create: { _ in
-                fatalError("CoffeeUseCases not injected")
-            },
-            update: { _, _ in
-                fatalError("CoffeeUseCases not injected")
-            },
-            delete: { _ in
-                fatalError("CoffeeUseCases not injected")
-            },
-            checkExists: { _, _, _ in
-                fatalError("CoffeeUseCases not injected")
-            },
-            refill: { _, _, _ in
-                fatalError("CoffeeUseCases not injected")
-            },
-            empty: { _ in
-                fatalError("CoffeeUseCases not injected")
-            }
-        )
-    }()
 }
