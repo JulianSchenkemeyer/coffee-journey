@@ -15,9 +15,7 @@ struct EquipmentUseCases {
     var update: @MainActor (Equipment, UpdateEquipmentRequest) throws -> Equipment
     var delete: @MainActor (Equipment) throws -> Void
     var performMaintenance: @MainActor (Equipment, [String], [String]) async throws -> Equipment
-    var createMaintenanceTemplate: @MainActor (Equipment) throws -> MaintenanceTemplate
-    var updateMaintenanceTemplate: @MainActor (MaintenanceTemplate, UpdateMaintenanceTemplateRequest) async throws -> MaintenanceTemplate
-    var deleteMaintenanceTemplate: @MainActor (Equipment) throws -> Equipment
+    var updateMaintenanceTemplate: @MainActor (Equipment, UpdateMaintenanceTemplateRequest) async throws -> Void
 }
 
 enum EquipmentUseCaseFactory {
@@ -31,18 +29,14 @@ enum EquipmentUseCaseFactory {
         let update = UpdateEquipment(repository: repository).callAsFunction
         let delete = DeleteEquipment(repository: repository).callAsFunction
         let performMaintenance = PerformMaintenance(repository: repository, transaction: transaction).callAsFunction
-        let createMaintenanceTemplate = CreateMaintenanceTemplate(repository: repository).callAsFunction
         let updateMaintenanceTemplate = UpdateMaintenanceTemplate(repository: repository, transaction: transaction).callAsFunction
-        let deleteMaintenanceTemplate = DeleteMaintenanceTemplate(repository: repository).callAsFunction
 
         return EquipmentUseCases(
             create: create,
             update: update,
             delete: delete,
             performMaintenance: performMaintenance,
-            createMaintenanceTemplate: createMaintenanceTemplate,
-            updateMaintenanceTemplate: updateMaintenanceTemplate,
-            deleteMaintenanceTemplate: deleteMaintenanceTemplate
+            updateMaintenanceTemplate: updateMaintenanceTemplate
         )
     }
 }
@@ -62,13 +56,7 @@ extension EnvironmentValues {
             performMaintenance: { _, _, _ in
                 fatalError("EquipmentUseCases not injected")
             },
-            createMaintenanceTemplate: { _ in
-                fatalError("EquipmentUseCases not injected")
-            },
             updateMaintenanceTemplate: { _, _ in
-                fatalError("EquipmentUseCases not injected")
-            },
-            deleteMaintenanceTemplate: { _ in
                 fatalError("EquipmentUseCases not injected")
             }
         )

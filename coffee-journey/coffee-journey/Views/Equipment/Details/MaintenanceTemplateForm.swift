@@ -15,14 +15,14 @@ struct MaintenanceTemplateForm: View {
     @Environment(\.equipmentUseCases) private var equipmentUseCases
     @Environment(\.alertCoordinator) private var alertCoordinator
 
-    let template: MaintenanceTemplate
+    let equipment: Equipment
     
     @State private var steps: [StepItem]
     @FocusState private var focusedStepID: UUID?
 
-    init(template: MaintenanceTemplate) {
-        self.template = template
-        steps = template.steps
+    init(equipment: Equipment) {
+        self.equipment = equipment
+        steps = (equipment.maintenanceTemplate?.steps ?? [])
             .sorted { $0.sortOrder < $1.sortOrder }
             .map { StepItem(persistentID: $0.id, title: $0.title, notes: $0.notes) }
     }
@@ -100,7 +100,7 @@ struct MaintenanceTemplateForm: View {
 
         Task {
             do {
-                _ = try await equipmentUseCases.updateMaintenanceTemplate(template, request)
+                try await equipmentUseCases.updateMaintenanceTemplate(equipment, request)
                 dismiss()
             } catch {
                 alertCoordinator.show(error)
@@ -162,21 +162,15 @@ struct StepItem: Identifiable {
 
 #Preview(traits: .sampleData) {
     NavigationStack {
-        MaintenanceTemplateForm(template: MaintenanceTemplate(title: "Espresso Machine", equipment: nil, steps: []))
+        MaintenanceTemplateForm(equipment: .Mock.leverMachine)
     }
 }
 
 #Preview("With existing steps", traits: .sampleData) {
+    @Previewable @Query(filter: #Predicate<Equipment> { $0.maintenanceTemplate != nil }) var equipment: [Equipment]
+
     NavigationStack {
-        MaintenanceTemplateForm(template: MaintenanceTemplate(
-            title: "Espresso Machine",
-            equipment: nil,
-            steps: [
-                MaintenanceTemplateStep(title: "Backflush with water", notes: "", sortOrder: 0),
-                MaintenanceTemplateStep(title: "Backflush with cleaner", notes: "Use Cafiza", sortOrder: 1),
-                MaintenanceTemplateStep(title: "Rinse group head", notes: "", sortOrder: 2),
-            ]
-        ))
+        MaintenanceTemplateForm(equipment: equipment.first!)
     }
 }
 

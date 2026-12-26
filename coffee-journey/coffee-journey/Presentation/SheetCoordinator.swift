@@ -17,7 +17,7 @@ import SwiftUI
         case confirmRecipeCalibration(Recipe, CalibrateRecipeRequest)
         case confirmEmptying(Coffee)
         case addEquipment(Equipment?)
-        case maintenanceTemplate(MaintenanceTemplate)
+        case maintenance(Equipment)
         
         var id: String {
             switch self {
@@ -28,7 +28,7 @@ import SwiftUI
             case .confirmRecipeCalibration: "confirmRecipeCalibration"
             case .addEquipment: "addEquipment"
             case .confirmEmptying: "confirmEmptying"
-            case .maintenanceTemplate: "maintenanceTemplate"
+            case .maintenance: "maintenance"
             }
         }
     }

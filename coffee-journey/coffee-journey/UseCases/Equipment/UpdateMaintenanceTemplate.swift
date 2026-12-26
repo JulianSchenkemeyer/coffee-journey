@@ -9,20 +9,17 @@ import Foundation
 import SwiftData
 
 
+/// Saves the maintenance steps of a piece of equipment. The template is created with its first
+/// steps, so opening the checklist and closing it again stores nothing.
 @MainActor struct UpdateMaintenanceTemplate {
     let repository: EquipmentRepository
     let transaction: any PersistenceTransaction
 
-    @discardableResult
-    func callAsFunction(
-        template: MaintenanceTemplate,
-        request: UpdateMaintenanceTemplateRequest
-    ) async throws -> MaintenanceTemplate {
-        guard template.equipment != nil else {
-            throw PersistenceError.updateFailed
-        }
+    func callAsFunction(equipment: Equipment, request: UpdateMaintenanceTemplateRequest) async throws {
+        if equipment.maintenanceTemplate == nil && request.steps.isEmpty { return }
 
-        return try await transaction.perform {
+        try await transaction.perform {
+            let template = equipment.maintenanceTemplate ?? addTemplate(to: equipment)
             let existingByID = Dictionary(
                 uniqueKeysWithValues: template.steps.map { ($0.id, $0) }
             )
@@ -48,8 +45,12 @@ import SwiftData
                     template.steps.append(step)
                 }
             }
-
-            return template
         }
+    }
+
+    private func addTemplate(to equipment: Equipment) -> MaintenanceTemplate {
+        let template = MaintenanceTemplate(title: equipment.name, equipment: equipment, steps: [])
+        equipment.maintenanceTemplate = template
+        return template
     }
 }
