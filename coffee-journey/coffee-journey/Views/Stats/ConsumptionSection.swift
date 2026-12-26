@@ -17,10 +17,6 @@ struct ConsumptionSection: View {
     private let brewedLabel = String(localized: "Brewed")
     private let boughtLabel = String(localized: "Bought")
 
-    /// How many coffees the list shows before it's expanded.
-    private static let collapsedCoffeeCount = 2
-    @State private var showsAllCoffees = false
-
     var body: some View {
         StatsSection(title: "Consumption", subtitle: "Beans that went into brews, compared with beans you bought.") {
             StatsBlock(title: bucketTitle) {
@@ -62,16 +58,57 @@ struct ConsumptionSection: View {
             StatsRow(title: "Beans Bought", value: Text(StatsFormat.mass(grams: consumption.gramsBought)))
 
             if !consumption.coffees.isEmpty {
-                coffeeList
+                CoffeeUsageList(coffees: consumption.coffees, gramsBrewed: consumption.gramsBrewed)
             }
         }
     }
 
-    /// Breaks the beans brewed down by coffee, most first, with a button to show the rest
-    /// in place. The names are in the primary color and each has a share bar, so the list
-    /// doesn't read as more figures like "Beans Bought".
-    private var coffeeList: some View {
-        let coffees = consumption.coffees
+    private var bucketTitle: LocalizedStringKey {
+        switch period {
+        case .week: "Beans per Day"
+        case .month: "Beans per Week"
+        case .year, .all: "Beans per Month"
+        }
+    }
+
+    @AxisContentBuilder
+    private var xAxis: some AxisContent {
+        switch period {
+        case .week:
+            AxisMarks(values: .stride(by: .day)) { _ in
+                AxisValueLabel(format: .dateTime.weekday(.narrow), centered: true)
+            }
+        case .month:
+            AxisMarks(values: .stride(by: .weekOfYear)) { _ in
+                AxisValueLabel(format: .dateTime.day().month(.abbreviated), centered: true)
+            }
+        case .year:
+            AxisMarks(values: .stride(by: .month)) { _ in
+                AxisValueLabel(format: .dateTime.month(.narrow), centered: true)
+            }
+        case .all:
+            // Can span years, so Charts picks how many months to label.
+            AxisMarks(values: .automatic(desiredCount: 6)) { _ in
+                AxisValueLabel()
+            }
+        }
+    }
+}
+
+
+/// Breaks the beans brewed down by coffee, most first, with a button to show the rest
+/// in place. The names are in the primary color and each has a share bar, so the list
+/// doesn't read as more figures like "Beans Bought".
+/// Its own view, so that expanding it doesn't rebuild the chart above.
+private struct CoffeeUsageList: View {
+    let coffees: [BrewStatistics.CoffeeUsage]
+    let gramsBrewed: Double
+
+    /// How many coffees the list shows before it's expanded.
+    private static let collapsedCoffeeCount = 2
+    @State private var showsAllCoffees = false
+
+    var body: some View {
         let shown = showsAllCoffees ? coffees[...] : coffees.prefix(Self.collapsedCoffeeCount)
 
         return StatsBlock(title: "Beans per Coffee",
@@ -109,40 +146,9 @@ struct ConsumptionSection: View {
             }
             .font(.subheadline)
 
-            ShareBar(share: consumption.gramsBrewed > 0 ? usage.gramsBrewed / consumption.gramsBrewed : 0)
+            ShareBar(share: gramsBrewed > 0 ? usage.gramsBrewed / gramsBrewed : 0)
         }
         .accessibilityElement(children: .combine)
-    }
-
-    private var bucketTitle: LocalizedStringKey {
-        switch period {
-        case .week: "Beans per Day"
-        case .month: "Beans per Week"
-        case .year, .all: "Beans per Month"
-        }
-    }
-
-    @AxisContentBuilder
-    private var xAxis: some AxisContent {
-        switch period {
-        case .week:
-            AxisMarks(values: .stride(by: .day)) { _ in
-                AxisValueLabel(format: .dateTime.weekday(.narrow), centered: true)
-            }
-        case .month:
-            AxisMarks(values: .stride(by: .weekOfYear)) { _ in
-                AxisValueLabel(format: .dateTime.day().month(.abbreviated), centered: true)
-            }
-        case .year:
-            AxisMarks(values: .stride(by: .month)) { _ in
-                AxisValueLabel(format: .dateTime.month(.narrow), centered: true)
-            }
-        case .all:
-            // Can span years, so Charts picks how many months to label.
-            AxisMarks(values: .automatic(desiredCount: 6)) { _ in
-                AxisValueLabel()
-            }
-        }
     }
 }
 
