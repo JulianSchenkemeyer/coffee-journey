@@ -208,9 +208,12 @@ struct BrewStatisticsTests {
     }
 
     @Test func groupsAMonthIntoWeeksStartingOnTheFirstWeekday() {
-        // 25 November, the first day of the period, is a Wednesday. Its week starts on Monday, 23 November.
-        let stats = statistics([makeBrew(daysAgo: 29), makeBrew(daysAgo: 0)])
+        // 30 days ago is Wednesday, 25 November. The period starts with that week, on Monday, 23 November.
+        let stats = statistics([makeBrew(daysAgo: 32), makeBrew(daysAgo: 31), makeBrew(daysAgo: 0)])
 
+        #expect(stats.brewCount == 2)
+        #expect(stats.interval.start == date(daysAgo: 31, hour: 0))
+        #expect(stats.consumption.buckets.first?.gramsBrewed == 18)
         #expect(stats.consumption.buckets.first?.start == date(daysAgo: 31, hour: 0))
         #expect(stats.consumption.buckets.last?.start == date(daysAgo: 3, hour: 0))
         #expect(stats.consumption.buckets.count == 5)
