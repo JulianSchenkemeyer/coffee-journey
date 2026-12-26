@@ -5,6 +5,9 @@
 //  Created by Julian Schenkemeyer on 02.02.26.
 //
 
+import CoffeeCore
+
+
 #if DEBUG
 extension Recipe {
     @MainActor

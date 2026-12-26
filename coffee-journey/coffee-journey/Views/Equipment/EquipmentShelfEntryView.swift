@@ -5,6 +5,7 @@
 //  Created by Julian Schenkemeyer on 21.09.26.
 //
 
+import CoffeeCore
 import SwiftUI
 
 

@@ -5,6 +5,9 @@
 //  Created by Julian Schenkemeyer on 31.10.25.
 //
 
+import CoffeeCore
+
+
 #if DEBUG
 extension Equipment {
     @MainActor

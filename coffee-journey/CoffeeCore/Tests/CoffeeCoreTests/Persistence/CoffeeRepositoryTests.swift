@@ -1,0 +1,184 @@
+//
+//  CoffeeRepositoryTest.swift
+//  coffee-journey
+//
+//  Created by Julian Schenkemeyer on 10.03.26.
+//
+import Foundation
+import Testing
+import SwiftData
+@testable import CoffeeCore
+
+
+struct SwiftDataCoffeeRepositoryTests {
+
+    // MARK: - Helpers
+
+    private func prepareEnvironment() throws -> (SwiftDataCoffeeRepository, ModelContext) {
+        let container = ContainerFactory.createInMemory()
+        let context = ModelContext(container)
+        let persistenceContext = SwiftDataPersistenceContext(modelContext: context)
+        let repository = SwiftDataCoffeeRepository(persistenceContext: persistenceContext)
+        return (repository, context)
+    }
+
+    @discardableResult
+    private func insertCoffee(
+        name: String = "Ethiopia Yirgacheffe",
+        roaster: String = "Blue Bottle",
+        into context: ModelContext
+    ) throws -> Coffee {
+        let coffee = Coffee(
+            name: name,
+            roaster: roaster,
+            roastCategory: "Light",
+            amount: 250.0,
+            amountLeft: 250.0,
+            lastRefill: .now,
+            brews: [],
+            recipes: [],
+            totalBrews: 0,
+            brewsSinceRefill: 0,
+            roastDate: .now,
+            rating: 0.0,
+            notes: ""
+        )
+        context.insert(coffee)
+        try context.save()
+        return coffee
+    }
+
+    // MARK: - Create
+
+    @Test func createPersistsCoffee() throws {
+        let (repository, context) = try prepareEnvironment()
+        let coffee = Coffee(
+            name: "Kenya AA",
+            roaster: "Onyx",
+            roastCategory: "Medium",
+            amount: 200.0,
+            amountLeft: 200.0,
+            lastRefill: .now,
+            brews: [],
+            recipes: [],
+            totalBrews: 0,
+            brewsSinceRefill: 0,
+            roastDate: .now,
+            rating: 0.0,
+            notes: ""
+        )
+
+        let created = try repository.create(coffee)
+
+        let all = try context.fetch(FetchDescriptor<Coffee>())
+        #expect(all.count == 1)
+        #expect(created.name == "Kenya AA")
+        #expect(created.roaster == "Onyx")
+    }
+
+    @Test func createReturnsTheSameCoffee() throws {
+        let (repository, _) = try prepareEnvironment()
+        let coffee = Coffee(
+            name: "Kenya AA",
+            roaster: "Onyx",
+            roastCategory: "Medium",
+            amount: 200.0,
+            amountLeft: 200.0,
+            lastRefill: .now,
+            brews: [],
+            recipes: [],
+            totalBrews: 0,
+            brewsSinceRefill: 0,
+            roastDate: .now,
+            rating: 0.0,
+            notes: ""
+        )
+
+        let created = try repository.create(coffee)
+
+        #expect(created.persistentModelID == coffee.persistentModelID)
+    }
+
+    // MARK: - Update
+
+    @Test func updatePersistsChanges() throws {
+        let (repository, context) = try prepareEnvironment()
+        let coffee = try insertCoffee(into: context)
+
+        coffee.name = "Updated Name"
+        coffee.amountLeft = 100.0
+        let updated = try repository.update(coffee)
+
+        let fetched = context.model(for: coffee.persistentModelID) as? Coffee
+        #expect(updated.name == "Updated Name")
+        #expect(fetched?.name == "Updated Name")
+        #expect(fetched?.amountLeft == 100.0)
+    }
+
+    @Test func updateReturnsTheSameCoffee() throws {
+        let (repository, context) = try prepareEnvironment()
+        let coffee = try insertCoffee(into: context)
+
+        let result = try repository.update(coffee)
+
+        #expect(result.persistentModelID == coffee.persistentModelID)
+    }
+
+    // MARK: - Delete
+
+    @Test func deleteRemovesCoffeeFromStore() throws {
+        let (repository, context) = try prepareEnvironment()
+        let coffee = try insertCoffee(into: context)
+
+        try repository.delete(coffee)
+
+        let remaining = try context.fetch(FetchDescriptor<Coffee>())
+        #expect(remaining.isEmpty)
+    }
+
+    @Test func deletingNonExistentCoffeeDoesNotThrow() throws {
+        let (repository, context) = try prepareEnvironment()
+        let coffee = try insertCoffee(into: context)
+        context.delete(coffee)          // delete directly, without saving
+        try context.save()
+
+        // deleting an already-deleted model should not throw
+        #expect(throws: Never.self) {
+            try repository.delete(coffee)
+        }
+    }
+
+    // MARK: - Exists
+
+    @Test(arguments: [
+        ("Ethiopia Yirgacheffe", "Blue Bottle", true),
+        ("ethiopia yirgacheffe", "blue bottle", true),
+        ("  Ethiopia Yirgacheffe  ", "  Blue Bottle  ", true),
+        ("Kenya AA", "Onyx", false),
+        ("Ethiopia Yirgacheffe", "Onyx", false),
+    ])
+    func existsComparesNameAndRoasterIgnoringCaseAndSpaces(name: String, roaster: String, expected: Bool) throws {
+        let (repository, context) = try prepareEnvironment()
+        try insertCoffee(name: "Ethiopia Yirgacheffe", roaster: "Blue Bottle", into: context)
+
+        #expect(try repository.exists(name: name, roaster: roaster, excluding: nil) == expected)
+    }
+
+    @Test func existsExcludesSpecifiedCoffee() throws {
+        let (repository, context) = try prepareEnvironment()
+        let coffee = try insertCoffee(name: "Ethiopia Yirgacheffe", roaster: "Blue Bottle", into: context)
+
+        // Same name/roaster but excluding the coffee itself (edit mode)
+        let result = try repository.exists(name: "Ethiopia Yirgacheffe", roaster: "Blue Bottle", excluding: coffee)
+
+        #expect(result == false)
+    }
+
+    @Test func existsFindsAnotherCoffeeBesidesTheExcludedOne() throws {
+        let (repository, context) = try prepareEnvironment()
+        let coffee = try insertCoffee(name: "Kenya AA", roaster: "Onyx", into: context)
+        try insertCoffee(name: "Ethiopia Yirgacheffe", roaster: "Blue Bottle", into: context)
+
+        #expect(try repository.exists(name: "Ethiopia Yirgacheffe", roaster: "Blue Bottle", excluding: coffee))
+    }
+}

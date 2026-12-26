@@ -86,8 +86,8 @@ Still inside the app target.
 
 This is the biggest step. The models, persistence and use cases depend on each other, so they move together.
 
-- [ ] Delete `Placeholder.swift` and `PlaceholderTests.swift`.
-- [ ] Move with `git mv`, so the history stays readable:
+- [x] Delete `Placeholder.swift` and `PlaceholderTests.swift`.
+- [x] Move with `git mv`, so the history stays readable:
 
   | From the app | To `CoffeeCore/Sources/CoffeeCore` |
   | --- | --- |
@@ -95,11 +95,11 @@ This is the biggest step. The models, persistence and use cases depend on each o
   | `CoffeeConstants.swift`, `RecipeConstants.swift` | `Constants/` (`CJSymbol.swift` stays in the app) |
   | `Date+Extension.swift`, `Double+Extension.swift` | `Extensions/` |
 
-- [ ] Move the tests in `Models`, `Persistence`, `Projections` and `UseCases` to `CoffeeCoreTests`, and change their import to `@testable import CoffeeCore`. The tests in `Presentation` stay and additionally import `CoffeeCore`.
-- [ ] Make everything the app uses `public`. Leave `SchemaV1` to `SchemaV5`, the migration plan and `ContainerFactory.open` internal. In `SchemaV6`, use plain `public var` for now.
-- [ ] Write public initializers for structs the app or the sample data creates. The rehearsal needed about 20: requests, drafts, use case bundles, `GrinderOptions`, `MaintenanceStepData`, `RecipeRangeExpansion`, `BrewSummary`, `SupplyLevel`, `SupplyForecast` and `StoreBackup`.
-- [ ] Add `import CoffeeCore` to the app files that use it.
-- [ ] Add `CoffeeCore/check.sh`. The compiler stops the package from using the app's own code, but not from importing SwiftUI:
+- [x] Move the tests in `Models`, `Persistence`, `Projections` and `UseCases` to `CoffeeCoreTests`, and change their import to `@testable import CoffeeCore`. The tests in `Presentation` stay and additionally import `CoffeeCore`.
+- [x] Make everything the app uses `public`, and leave the rest internal, such as the repositories and the single use cases. Leave `SchemaV1` to `SchemaV5`, the migration plan and `ContainerFactory.open` internal. In `SchemaV6`, use plain `public var` for now.
+- [x] Write public initializers for structs the app or the sample data creates. These are the requests, drafts and use case bundles the app creates, `GrinderOptions`, `MaintenanceStepData`, `RecipeRangeExpansion`, `BrewSummary` and `StoreBackup`.
+- [x] Add `import CoffeeCore` to the app files that use it.
+- [x] Add `CoffeeCore/check.sh`. The compiler stops the package from using the app's own code, but not from importing SwiftUI:
 
   ```sh
   #!/bin/sh
@@ -118,13 +118,15 @@ This is the biggest step. The models, persistence and use cases depend on each o
 **Watch out:**
 
 - **Misleading errors:** a missing public initializer can show up as an unrelated SwiftUI error. In the rehearsal, the missing one of `BrewSummary` was reported as a wrong closure on `Form`.
-- **Tests that silently stop running:** the app scheme runs only 11 tests after the move. The other 198 are in the scheme `CoffeeCore-Package`. Adding them to the app scheme by editing its file did not work. Try it in Xcode's scheme editor, and check the number of tests afterwards.
+- **Tests that silently stop running:** the app scheme runs only the 11 tests that stay with the app. The other 198 are in the package. Adding them to the scheme file or to a test plan had no effect with `xcodebuild`. Run both groups, as shown below.
 
 **Verify:** the two runs together give the number from step 0:
 
 ```sh
-# in coffee-journey/CoffeeCore
+# in coffee-journey/CoffeeCore, on macOS
 swift test
+# the same tests on iOS; the scheme is called CoffeeCore-Package once step 4 has added a second library
+xcodebuild test -scheme CoffeeCore -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
 # in coffee-journey/
 xcodebuild test -scheme coffee-journey -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
 ```
@@ -172,10 +174,11 @@ Behaviour that no test covers can still have changed. The check on the device in
 
 ## Step 6: Narrow the public parts (optional)
 
-The rehearsal made nearly everything public, about 600 declarations. The app needs fewer.
+The rehearsal made nearly everything public. Step 3 was more careful and already left the repositories and the single use cases internal, so only the check and a search for unused `public` declarations remain.
 
-- [ ] Make the repositories, the transaction, the persistence context and the single use case structs internal. Views need only the bundles, such as `BrewUseCases`.
-- [ ] Keep `UseCaseFactory.makeAll` and `ContainerFactory.openDefault` and `createInMemory` public.
+- [x] Make the repositories, the transaction, the persistence context and the single use case structs internal. Views need only the bundles, such as `BrewUseCases`.
+- [x] Keep `UseCaseFactory.makeAll` and `ContainerFactory.openDefault` and `createInMemory` public.
+- [ ] Remove `public` where the app does not need it.
 
 **Verify:** all builds and tests as in step 3. Then use `SwiftDataCoffeeRepository` in a view: it must not compile. Remove it again.
 

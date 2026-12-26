@@ -5,6 +5,7 @@
 //  Created by Julian Schenkemeyer on 19.12.26.
 //
 
+import CoffeeCore
 import SwiftUI
 
 extension RoastCategory {

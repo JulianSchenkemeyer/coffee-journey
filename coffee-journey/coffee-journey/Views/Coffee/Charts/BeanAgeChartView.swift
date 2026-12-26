@@ -3,6 +3,7 @@
 //  coffee-journey
 //
 
+import CoffeeCore
 import SwiftUI
 import Charts
 import SwiftData
