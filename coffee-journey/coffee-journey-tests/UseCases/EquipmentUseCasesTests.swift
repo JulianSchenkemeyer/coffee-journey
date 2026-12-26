@@ -389,4 +389,17 @@ struct EquipmentUseCasesTests {
         #expect(lastMaintenance >= before)
         #expect(lastMaintenance <= after)
     }
+
+    // MARK: - Starting point
+
+    @Test func aSteppedGrinderSuggestsAWholeStartingPoint() throws {
+        let (_, _, context) = try prepareEnvironment()
+        let grinder = makeEquipment(into: context)
+
+        grinder.grinderOptions = GrinderOptions(isStepless: false, startingPoint: 12.5)
+        #expect(grinder.startingGrindSetting == 13)
+
+        grinder.grinderOptions = GrinderOptions(isStepless: true, startingPoint: 12.5)
+        #expect(grinder.startingGrindSetting == 12.5)
+    }
 }
