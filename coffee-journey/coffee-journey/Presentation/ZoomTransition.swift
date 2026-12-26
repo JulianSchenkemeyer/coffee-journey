@@ -18,27 +18,12 @@ enum ZoomTransitionStyle {
 
 // MARK: - Namespace environment
 
-// Namespace.ID has no public initializer, so neither key can carry a real default. Anchors no-op while
+// Namespace.ID has no public initializer, so neither value can carry a real default. Anchors no-op while
 // the value is nil, which keeps previews that mount a view outside its coordinator working.
 
-private struct NavigationNamespaceKey: EnvironmentKey {
-    static let defaultValue: Namespace.ID? = nil
-}
-
-private struct SheetNamespaceKey: EnvironmentKey {
-    static let defaultValue: Namespace.ID? = nil
-}
-
 extension EnvironmentValues {
-    var navigationNamespace: Namespace.ID? {
-        get { self[NavigationNamespaceKey.self] }
-        set { self[NavigationNamespaceKey.self] = newValue }
-    }
-
-    var sheetNamespace: Namespace.ID? {
-        get { self[SheetNamespaceKey.self] }
-        set { self[SheetNamespaceKey.self] = newValue }
-    }
+    @Entry var navigationNamespace: Namespace.ID?
+    @Entry var sheetNamespace: Namespace.ID?
 }
 
 
