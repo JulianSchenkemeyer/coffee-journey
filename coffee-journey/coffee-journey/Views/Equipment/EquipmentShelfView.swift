@@ -33,7 +33,9 @@ struct EquipmentShelfView: View {
 
         NavigationSplitView {
             Group {
-                if searchTerm.isEmpty {
+                if searchTerm.isEmpty && equipment.isEmpty {
+                    emptyShelf
+                } else if searchTerm.isEmpty {
                     shelf(selection: $router.selection)
                 } else {
                     // Queries the store through `Equipment.search(for:)`, so results are flat
@@ -58,6 +60,19 @@ struct EquipmentShelfView: View {
             RouterView()
         }
         .cornerLightTint(for: router.selection)
+    }
+
+    private var emptyShelf: some View {
+        ContentUnavailableView {
+            Label("No Equipment", systemImage: CJSymbol.Navigation.equipment)
+        } description: {
+            Text("Add a brewer and a grinder to create recipes.")
+        } actions: {
+            Button("Add Equipment") {
+                sheetCoordinator.present(.addEquipment(nil))
+            }
+            .buttonStyle(.borderedProminent)
+        }
     }
 
     private func shelf(selection: Binding<Router.Route?>) -> some View {

@@ -35,8 +35,10 @@ struct CoffeeShelfView: View {
     ) private var emptyCoffees: [Coffee]
     
     
+    private var isShelfEmpty: Bool { inStockCoffees.isEmpty && emptyCoffees.isEmpty }
+
     var isLowOnCoffee: Bool {
-        inStockCoffees.reduce(0) { $0 + $1.amountLeft } < CoffeeConstants.Amount.lowThreshold
+        !isShelfEmpty && inStockCoffees.reduce(0) { $0 + $1.amountLeft } < CoffeeConstants.Amount.lowThreshold
     }
 
     var body: some View {
@@ -44,7 +46,9 @@ struct CoffeeShelfView: View {
 
         NavigationSplitView {
             Group {
-                if searchTerm.isEmpty {
+                if searchTerm.isEmpty && isShelfEmpty {
+                    emptyShelf
+                } else if searchTerm.isEmpty {
                     shelf(selection: $router.selection)
                 } else {
                     // Queries the store through `Coffee.search(for:)` rather than filtering the
@@ -80,6 +84,19 @@ struct CoffeeShelfView: View {
         .cornerLightTint(for: router.selection)
     }
 
+    private var emptyShelf: some View {
+        ContentUnavailableView {
+            Label("No Coffees", systemImage: CJSymbol.Navigation.coffee)
+        } description: {
+            Text("Add your first coffee to start logging brews.")
+        } actions: {
+            Button("Add Coffee") {
+                sheetCoordinator.present(.addCoffee)
+            }
+            .buttonStyle(.borderedProminent)
+        }
+    }
+
     private func shelf(selection: Binding<Router.Route?>) -> some View {
         List(selection: selection) {
             ForEach(inStockCoffees) { coffee in
@@ -102,14 +119,16 @@ struct CoffeeShelfView: View {
                 }
             }
 
-            Section("Previous") {
-                ForEach(emptyCoffees) { coffee in
-                    RouteLink(.coffeeDetails(coffee)) {
-                        CoffeeShelfEntryView(coffee: coffee)
-                    }
-                    .swipeActions(edge: .trailing) {
-                        Button("Refill", systemImage: CJSymbol.Action.refill) {
-                            sheetCoordinator.present(.refill(coffee))
+            if !emptyCoffees.isEmpty {
+                Section("Previous") {
+                    ForEach(emptyCoffees) { coffee in
+                        RouteLink(.coffeeDetails(coffee)) {
+                            CoffeeShelfEntryView(coffee: coffee)
+                        }
+                        .swipeActions(edge: .trailing) {
+                            Button("Refill", systemImage: CJSymbol.Action.refill) {
+                                sheetCoordinator.present(.refill(coffee))
+                            }
                         }
                     }
                 }

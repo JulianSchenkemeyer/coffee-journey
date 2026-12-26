@@ -31,10 +31,13 @@ struct SearchResultsView<T: SearchableModel, R: ResultRowRenderer>: View where R
     }
 
     var body: some View {
-        List(items, selection: $selection) { item in
-            renderer.row(for: item)
+        if items.isEmpty {
+            ContentUnavailableView.search(text: searchTerm)
+        } else {
+            List(items, selection: $selection) { item in
+                renderer.row(for: item)
+            }
         }
-//        .listStyle(.plain)
     }
 }
 
