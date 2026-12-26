@@ -1,6 +1,6 @@
 # 0008: Target the newest iOS release
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-24
 
 ## Context
