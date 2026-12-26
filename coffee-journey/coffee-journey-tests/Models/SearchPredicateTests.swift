@@ -73,4 +73,12 @@ struct SearchPredicateTests {
         #expect(try equipment(matching: Equipment.isBrewer) == ["Robot"])
         #expect(try equipment(matching: Equipment.isGrinder) == ["C40"])
     }
+
+    @Test(arguments: ["machine", "Espresso Machine", "maschine"])
+    func equipmentSearchMatchesTheTypeAsShown(term: String) throws {
+        addEquipment("Robot", brand: "Cafelat", type: .machine)
+        addEquipment("C40", brand: "Comandante", type: .grinder)
+
+        #expect(try equipment(matching: Equipment.search(for: term)) == ["Robot"])
+    }
 }

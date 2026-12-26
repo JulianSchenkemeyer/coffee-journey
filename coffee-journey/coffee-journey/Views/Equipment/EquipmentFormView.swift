@@ -46,7 +46,7 @@ struct EquipmentFormView: View {
                     
                     Picker("Type", selection: $type) {
                         ForEach(EquipmentType.allCases, id: \.self) { category in
-                            Text(category.rawValue.capitalized).tag(category)
+                            Text(category.description.capitalized).tag(category)
                         }
                     }
                     
