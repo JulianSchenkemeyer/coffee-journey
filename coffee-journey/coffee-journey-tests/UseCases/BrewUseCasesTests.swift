@@ -10,7 +10,6 @@ import SwiftData
 @testable import coffee_journey
 
 
-@MainActor
 struct BrewDrinkTests {
 
     // MARK: - Helpers

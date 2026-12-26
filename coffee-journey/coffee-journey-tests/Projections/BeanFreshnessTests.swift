@@ -8,7 +8,6 @@ import Testing
 @testable import coffee_journey
 
 
-@MainActor
 struct BeanFreshnessTests {
 
     private let now = Date(timeIntervalSince1970: 1_800_000_000)

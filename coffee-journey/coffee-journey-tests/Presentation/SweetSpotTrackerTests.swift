@@ -9,7 +9,6 @@ import SwiftData
 @testable import coffee_journey
 
 
-@MainActor
 struct SweetSpotTrackerTests {
     private let context = ModelContext(ContainerFactory.createInMemory())
     private let tracker = SweetSpotTracker()
