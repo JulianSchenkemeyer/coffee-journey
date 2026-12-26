@@ -10,7 +10,6 @@ import SwiftUI
 
 
 struct BrewUseCases {
-    var update: @MainActor (Brew) throws -> Brew
     var delete: @MainActor (Brew) async throws -> Void
     var brew: @MainActor (Coffee, Brew, Recipe) async throws -> RecipeRangeExpansion
 }
@@ -29,7 +28,6 @@ enum BrewUseCaseFactory {
         let updateRecipeFromBrew = UpdateRecipeFromBrew(recipeRepository: recipeRepository)
         let incrementEquipmentUses = IncrementEquipmentUses(equipmentRepository: equipmentRepository)
 
-        let update = UpdateBrew(repository: brewRepository).callAsFunction
         let delete = DeleteBrew(
             brewRepository: brewRepository,
             coffeeRepository: coffeeRepository,
@@ -44,7 +42,6 @@ enum BrewUseCaseFactory {
         ).callAsFunction
         
         return BrewUseCases(
-            update: update,
             delete: delete,
             brew: brew
         )
@@ -54,9 +51,6 @@ enum BrewUseCaseFactory {
 extension EnvironmentValues {
     @Entry var brewUseCases: BrewUseCases = {
         return BrewUseCases(
-            update: { _ in
-                fatalError("BrewUseCases not injected")
-            },
             delete: { _ in
                 fatalError("BrewUseCases not injected")
             },

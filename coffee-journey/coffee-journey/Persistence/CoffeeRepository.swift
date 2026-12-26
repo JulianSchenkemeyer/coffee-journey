@@ -9,7 +9,6 @@ import SwiftData
 
 protocol CoffeeRepository {
     func create(_ coffee: Coffee) throws -> Coffee
-    func fetchAll() throws -> [Coffee]
     func update(_ coffee: Coffee) throws -> Coffee
     func delete(_ coffee: Coffee) throws
     func exists(name: String, roaster: String, excluding: Coffee?) throws -> Bool

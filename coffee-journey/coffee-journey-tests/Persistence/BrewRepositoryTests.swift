@@ -40,31 +40,6 @@ struct SwiftDataBrewRepositoryTests {
         return brew
     }
 
-    // MARK: - Update
-
-    @Test func updatePersistsChanges() throws {
-        let (repository, context) = try prepareEnvironment()
-        let brew = try insertBrew(into: context)
-
-        brew.amountCoffee = 20.0
-        brew.taste = BrewTaste.bitter.rawValue
-        let updated = try repository.update(brew)
-
-        let fetched = context.model(for: brew.persistentModelID) as? Brew
-        #expect(updated.amountCoffee == 20.0)
-        #expect(fetched?.amountCoffee == 20.0)
-        #expect(fetched?.taste == BrewTaste.bitter.rawValue)
-    }
-
-    @Test func updateReturnsTheSameBrew() throws {
-        let (repository, context) = try prepareEnvironment()
-        let brew = try insertBrew(into: context)
-
-        let result = try repository.update(brew)
-
-        #expect(result.persistentModelID == brew.persistentModelID)
-    }
-
     // MARK: - Delete
 
     @Test func deleteRemovesBrewFromStore() throws {

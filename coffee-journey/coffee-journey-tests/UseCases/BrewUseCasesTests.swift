@@ -99,7 +99,6 @@ struct BrewDrinkTests {
     // after the recipe, the equipment and the coffee have been changed.
     private struct FailingCoffeeRepository: CoffeeRepository {
         func create(_ coffee: Coffee) throws -> Coffee { throw BrewTestError() }
-        func fetchAll() throws -> [Coffee] { throw BrewTestError() }
         func update(_ coffee: Coffee) throws -> Coffee { throw BrewTestError() }
         func delete(_ coffee: Coffee) throws { throw BrewTestError() }
         func exists(name: String, roaster: String, excluding: Coffee?) throws -> Bool { throw BrewTestError() }

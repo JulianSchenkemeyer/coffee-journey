@@ -70,36 +70,4 @@ extension Brew {
     
     // Falls back to whole numbers once the recipe is deleted (`recipe` is nullified).
     var grindFractionDigits: Int { recipe?.grindFractionDigits ?? 0 }
-    
-    convenience init(recipe: Recipe, date: Date, beanAge: Int?, amountCoffee: Double, grindSetting: Double, temperature: Int, extractionTime: Int, taste: Int, output: Double, rating: BrewRating, clarity: Int? = nil) {
-        self.init(
-            date: date,
-            beanAge: beanAge,
-            amountCoffee: amountCoffee,
-            grindSetting: grindSetting,
-            temperature: temperature,
-            extractionTime: extractionTime,
-            taste: taste,
-            output: output,
-            rating: rating,
-            clarity: clarity
-        )
-        self.recipe = recipe
-    }
-    
-    convenience init(recipe: Recipe, date: Date, amountCoffee: Double, grindSetting: Double, temperature: Int, extractionTime: Int, taste: Int, output: Double, rating: BrewRating, clarity: Int? = nil) {
-        self.init(
-            date: date,
-            beanAge: nil,
-            amountCoffee: amountCoffee,
-            grindSetting: grindSetting,
-            temperature: temperature,
-            extractionTime: extractionTime,
-            taste: taste,
-            output: output,
-            rating: rating,
-            clarity: clarity
-        )
-        self.recipe = recipe
-    }
 }

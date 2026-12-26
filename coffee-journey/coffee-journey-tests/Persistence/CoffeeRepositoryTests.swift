@@ -100,26 +100,6 @@ struct SwiftDataCoffeeRepositoryTests {
         #expect(created.persistentModelID == coffee.persistentModelID)
     }
 
-    // MARK: - FetchAll
-
-    @Test func fetchAllReturnsAllCoffees() throws {
-        let (repository, context) = try prepareEnvironment()
-        try insertCoffee(name: "Coffee A", roaster: "Roaster A", into: context)
-        try insertCoffee(name: "Coffee B", roaster: "Roaster B", into: context)
-
-        let result = try repository.fetchAll()
-
-        #expect(result.count == 2)
-    }
-
-    @Test func fetchAllReturnsEmptyWhenStoreIsEmpty() throws {
-        let (repository, _) = try prepareEnvironment()
-
-        let result = try repository.fetchAll()
-
-        #expect(result.isEmpty)
-    }
-
     // MARK: - Update
 
     @Test func updatePersistsChanges() throws {

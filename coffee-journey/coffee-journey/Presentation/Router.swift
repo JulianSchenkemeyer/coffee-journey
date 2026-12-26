@@ -50,18 +50,6 @@ class Router {
             path.removeLast()
         }
     }
-
-    func navigateToRoot() {
-        path.removeAll()
-    }
-
-    func pop(count: Int = 1) {
-        guard path.count >= count else {
-            path.removeAll()
-            return
-        }
-        path.removeLast(count)
-    }
 }
 
 // Environment key for Router

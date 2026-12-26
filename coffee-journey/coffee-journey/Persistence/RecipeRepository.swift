@@ -10,7 +10,6 @@ import SwiftData
 
 protocol RecipeRepository {
     func create(_ recipe: Recipe) throws -> Recipe
-    func fetchAll() throws -> [Recipe]
     func update(_ recipe: Recipe) throws -> Recipe
     func delete(_ recipe: Recipe) throws
 }
