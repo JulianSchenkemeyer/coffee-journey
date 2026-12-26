@@ -514,4 +514,19 @@ struct BrewDrinkTests {
         #expect(coffee.brews.count == 1)
         #expect(coffee.totalBrews == 1)
     }
+
+    // MARK: - Used-up coffee
+
+    @Test func usingUpTheBeansLeavesExactlyZero() async throws {
+        let (useCase, context) = try prepareEnvironment()
+        let coffee = makeCoffee(amountLeft: 250, into: context)
+        let recipe = Recipe(temperature: 93, grindSetting: 9.0, extractionTime: 30, input: 18.2, output: 33.0)
+        context.insert(recipe)
+
+        for amount in Array(repeating: 18.2, count: 13) + [13.4] {
+            try await useCase(coffee: coffee, brew: makeBrew(amountCoffee: amount), recipe: recipe)
+        }
+
+        #expect(coffee.amountLeft == 0)
+    }
 }

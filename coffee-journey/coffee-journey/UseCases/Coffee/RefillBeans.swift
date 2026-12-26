@@ -20,7 +20,7 @@ import Foundation
         if dumpRest {
             coffee.amountLeft = refill.amount
         } else {
-            coffee.amountLeft += refill.amount
+            coffee.amountLeft = (coffee.amountLeft + refill.amount).roundTo(places: 1)
         }
         
         return try repository.update(coffee)
