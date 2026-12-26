@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		24C0FFEE2FE0000100A1B2C3 /* CoffeeCore in Frameworks */ = {isa = PBXBuildFile; productRef = 24C0FFEE2FE0000300A1B2C3 /* CoffeeCore */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		24BDA1752F5DC82C00895E7C /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -52,6 +56,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				24C0FFEE2FE0000100A1B2C3 /* CoffeeCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -120,6 +125,7 @@
 			);
 			name = "coffee-journey";
 			packageProductDependencies = (
+				24C0FFEE2FE0000300A1B2C3 /* CoffeeCore */,
 			);
 			productName = "coffee-journey";
 			productReference = 24CFACB82EABCA19004C952A /* coffee-journey.app */;
@@ -153,6 +159,9 @@
 			);
 			mainGroup = 24CFACAF2EABCA19004C952A;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				24C0FFEE2FE0000200A1B2C3 /* XCLocalSwiftPackageReference "CoffeeCore" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 24CFACB92EABCA19004C952A /* Products */;
 			projectDirPath = "";
@@ -495,6 +504,20 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		24C0FFEE2FE0000200A1B2C3 /* XCLocalSwiftPackageReference "CoffeeCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = CoffeeCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		24C0FFEE2FE0000300A1B2C3 /* CoffeeCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CoffeeCore;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 24CFACB02EABCA19004C952A /* Project object */;
 }
