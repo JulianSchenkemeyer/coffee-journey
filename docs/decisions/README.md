@@ -11,7 +11,7 @@ This folder collects architecture decision records (ADRs). Each one describes a 
 | [0005](0005-define-models-in-versioned-schemas.md) | Define models in versioned schemas | Accepted |
 | [0006](0006-present-screens-through-coordinators-and-routers.md) | Present screens through coordinators and routers | Accepted |
 | [0007](0007-test-with-an-in-memory-store.md) | Test with an in-memory store instead of mocks | Accepted |
-| [0008](0008-target-the-newest-ios-release.md) | Target the newest iOS release | Proposed |
+| [0008](0008-target-the-newest-ios-release.md) | Target the newest iOS release | Accepted |
 | [0009](0009-fix-a-recipes-equipment-after-creation.md) | Fix a recipe's equipment after creation | Accepted |
 | [0010](0010-copy-the-store-before-migrating.md) | Copy the store before migrating, and recover instead of crashing | Accepted |
 
