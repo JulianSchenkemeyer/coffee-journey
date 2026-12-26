@@ -29,13 +29,8 @@ struct AddCoffeeModalView: View {
 
     @State private var stage: Stage = .details
 
-    @State private var name: String = ""
-    @State private var roaster: String = ""
-    @State private var initialAmount: Double = CoffeeConstants.Amount.defaultValue
-    @State private var roastCategory: RoastCategory = .medium
-    @State private var roastDate: Date = .now
-    @State private var rating: Double = CoffeeConstants.Rating.defaultValue
-    @State private var notes: String = ""
+    @State private var draft = CoffeeDraft()
+    @State private var isDuplicate = false
     @State private var createdCoffee: Coffee?
 
     var body: some View {
@@ -43,19 +38,9 @@ struct AddCoffeeModalView: View {
             VStack {
                 switch stage {
                 case .details:
-                    CoffeeFormView(
-                        name: $name,
-                        roaster: $roaster,
-                        initialAmount: $initialAmount,
-                        roastCategory: $roastCategory,
-                        roastDate: $roastDate,
-                        rating: $rating,
-                        notes: $notes,
-                        isEditMode: false,
-                        isDuplicate: isDuplicate
-                    )
-                    .navigationTitle("Add Coffee")
-                    .transition(stage.contentTransition)
+                    CoffeeFormView(draft: $draft, isDuplicate: $isDuplicate)
+                        .navigationTitle("Add Coffee")
+                        .transition(stage.contentTransition)
 
                 case .recipe:
                     if let createdCoffee {
@@ -80,49 +65,13 @@ struct AddCoffeeModalView: View {
         }
     }
 
-    private var isNameValid: Bool {
-        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    }
-    
-    private var isRoasterValid: Bool {
-        !roaster.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    }
-    
-    private var isDuplicate: Bool {
-        // Check if a coffee with this name and roaster already exists
-        do {
-            return try coffeeUseCases.checkExists(name, roaster, nil)
-        } catch {
-            // If the check fails, allow the form to proceed (fail open)
-            return false
-        }
-    }
-
-    private var isFormValid: Bool {
-        guard isNameValid else { return false }
-        guard isRoasterValid else { return false }
-        guard !isDuplicate else { return false }
-        return true
-    }
+    private var isFormValid: Bool { draft.isComplete && !isDuplicate }
 
     private func submit() {
         guard isFormValid else { return }
-        create()
-    }
 
-    private func create() {
-        let request = CreateCoffeeRequest(
-            name: name.trimmingCharacters(in: .whitespacesAndNewlines),
-            roaster: roaster.trimmingCharacters(in: .whitespacesAndNewlines),
-            roastCategory: roastCategory,
-            amount: initialAmount,
-            roastDate: roastDate,
-            rating: rating,
-            notes: notes.trimmingCharacters(in: .whitespacesAndNewlines)
-        )
-        
         do {
-            createdCoffee = try coffeeUseCases.create(request)
+            createdCoffee = try coffeeUseCases.create(draft.createRequest)
             withAnimation { stage = .recipe }
         } catch {
             alertCoordinator.show(error)
