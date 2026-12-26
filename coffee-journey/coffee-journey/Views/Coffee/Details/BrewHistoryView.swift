@@ -143,8 +143,9 @@ struct BrewHistoryList: View {
                 BrewSummaryGrid(summary: BrewSummary(brew: brew), grindFractionDigits: brew.grindFractionDigits)
             }
             .swipeActions(edge: .leading) {
-                Button {
-                    if let recipe = brew.recipe {
+                // The recipe may have been deleted since.
+                if let recipe = brew.recipe {
+                    Button {
                         let request = CalibrateRecipeRequest(
                             recipe: recipe,
                             temperature: brew.temperature,
@@ -153,11 +154,11 @@ struct BrewHistoryList: View {
                             amountBeans: brew.amountCoffee,
                             output: brew.output
                         )
-                        
+
                         sheetCoordinator.present(.confirmRecipeCalibration(recipe, request))
+                    } label: {
+                        Label("Calibrate Recipe", systemImage: CJSymbol.Action.calibrate)
                     }
-                } label: {
-                    Label("Calibrate Recipe", systemImage: CJSymbol.Action.calibrate)
                 }
             }
             .swipeActions(edge: .trailing) {

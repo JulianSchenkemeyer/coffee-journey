@@ -30,7 +30,7 @@ struct ConfirmEmptyingModalView: View {
                         Text("Beans Left:")
                         Text("\(coffee.amountLeft, format: .number.precision(.fractionLength(1))) g")
                         Image(systemName: "arrow.right")
-                        Text("0.0 g")
+                        Text("\(0.0, format: .number.precision(.fractionLength(1))) g")
                     }
                 }
             }
