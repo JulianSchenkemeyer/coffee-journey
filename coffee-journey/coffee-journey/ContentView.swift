@@ -10,8 +10,8 @@ import SwiftUI
 struct ContentView: View {
     // Each tab gets its own independent router instance, scoped via .environment below.
     // This ensures navigation state is isolated per tab.
-    private let coffeeRouter = Router()
-    private let equipmentRouter = Router()
+    @State private var coffeeRouter = Router()
+    @State private var equipmentRouter = Router()
 
     var body: some View {
         AlertCoordinatorView {

@@ -28,14 +28,11 @@ struct AlertCoordinatorView<Content: View>: View {
             .environment(\.alertCoordinator, alertCoordinator)
             .alert(
                 alertCoordinator.activeAlert?.title ?? "",
-                isPresented: Binding(
-                    get: { alertCoordinator.activeAlert != nil },
-                    set: { if !$0 { alertCoordinator.dismiss() } }
-                )
-            ) {
+                item: $alertCoordinator.activeAlert
+            ) { _ in
                 Button("OK", role: .cancel) {}
-            } message: {
-                Text(alertCoordinator.activeAlert?.description ?? "")
+            } message: { alert in
+                Text(alert.description)
             }
     }
 }

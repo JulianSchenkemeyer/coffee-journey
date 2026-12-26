@@ -11,13 +11,11 @@ import SwiftUI
 enum AlertContent {
     case presentable(PresentableError)
     case generic(Error)
-    case message(title: String, description: String)
 
     var title: String {
         switch self {
         case .presentable(let error): error.content.title
         case .generic: "Error"
-        case .message(let title, _): title
         }
     }
 
@@ -25,7 +23,6 @@ enum AlertContent {
         switch self {
         case .presentable(let error): error.content.description
         case .generic(let error): error.localizedDescription
-        case .message(_, let description): description
         }
     }
 }
@@ -40,14 +37,6 @@ enum AlertContent {
         } else {
             activeAlert = .generic(error)
         }
-    }
-
-    func show(title: String, message: String) {
-        activeAlert = .message(title: title, description: message)
-    }
-
-    func dismiss() {
-        activeAlert = nil
     }
 }
 
