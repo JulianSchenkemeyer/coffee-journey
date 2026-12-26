@@ -36,7 +36,7 @@ struct EquipmentFormView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Details") {
+                Section {
                     TextField("Name", text: $name)
                         .textInputAutocapitalization(.words)
                         .autocorrectionDisabled()
@@ -45,10 +45,11 @@ struct EquipmentFormView: View {
                         .textInputAutocapitalization(.words)
                     
                     Picker("Type", selection: $type) {
-                        ForEach(EquipmentType.allCases, id: \.self) { category in
+                        ForEach(selectableTypes, id: \.self) { category in
                             Text(category.description.capitalized).tag(category)
                         }
                     }
+                    .disabled(selectableTypes.count == 1)
                     
                     if type == .grinder {
                         Toggle(isOn: $isStepless) {
@@ -63,6 +64,12 @@ struct EquipmentFormView: View {
                                 value: $startingPoint,
                                 in: RecipeConstants.GrindSetting.range,
                                 step: isStepless ? RecipeConstants.GrindSetting.steplessStep : RecipeConstants.GrindSetting.steppedStep)
+                    }
+                } header: {
+                    Text("Details")
+                } footer: {
+                    if selectableTypes.count == 1 {
+                        Text("The type can't be changed while recipes use this equipment.")
                     }
                 }
 
@@ -86,6 +93,10 @@ struct EquipmentFormView: View {
                 }
             }
         }
+    }
+
+    private var selectableTypes: [EquipmentType] {
+        equipment?.selectableTypes ?? EquipmentType.allCases
     }
 
     private var isNameValid: Bool {

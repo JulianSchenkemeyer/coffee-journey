@@ -390,6 +390,55 @@ struct EquipmentUseCasesTests {
         #expect(lastMaintenance <= after)
     }
 
+    // MARK: - Type of used equipment
+
+    private func makeUpdateRequest(type: EquipmentType) -> UpdateEquipmentRequest {
+        UpdateEquipmentRequest(name: "Renamed", brand: "Niche", type: type, notes: "")
+    }
+
+    private func addRecipe(brewer: Equipment? = nil, grinder: Equipment? = nil, into context: ModelContext) throws {
+        context.insert(Recipe(temperature: 94, grindSetting: 10, extractionTime: 30, input: 18, output: 36,
+                              brewer: brewer, grinder: grinder))
+        try context.save()
+    }
+
+    @Test func updateEquipmentRejectsANewTypeWhileRecipesUseIt() throws {
+        let (repository, _, context) = try prepareEnvironment()
+        let useCase = UpdateEquipment(repository: repository)
+        let grinder = makeEquipment(into: context)
+        try addRecipe(grinder: grinder, into: context)
+
+        #expect(throws: EquipmentError.self) {
+            try useCase(equipment: grinder, request: makeUpdateRequest(type: .kettle))
+        }
+        #expect(grinder.type == .grinder)
+        #expect(grinder.name == "Niche Zero")
+
+        try useCase(equipment: grinder, request: makeUpdateRequest(type: .grinder))
+        #expect(grinder.name == "Renamed")
+    }
+
+    @Test func equipmentWithTheWrongTypeCanGetTheOneItsRecipesNeed() throws {
+        let (repository, _, context) = try prepareEnvironment()
+        let useCase = UpdateEquipment(repository: repository)
+        let kettle = makeEquipment(into: context)
+        kettle.typeDescription = EquipmentType.kettle.rawValue
+        try addRecipe(grinder: kettle, into: context)
+
+        #expect(kettle.selectableTypes == [.grinder, .kettle])
+
+        try useCase(equipment: kettle, request: makeUpdateRequest(type: .grinder))
+
+        #expect(kettle.type == .grinder)
+        #expect(kettle.selectableTypes == [.grinder])
+    }
+
+    @Test func equipmentWithoutRecipesCanGetAnyType() throws {
+        let (_, _, context) = try prepareEnvironment()
+
+        #expect(makeEquipment(into: context).selectableTypes == EquipmentType.allCases)
+    }
+
     // MARK: - Starting point
 
     @Test func aSteppedGrinderSuggestsAWholeStartingPoint() throws {

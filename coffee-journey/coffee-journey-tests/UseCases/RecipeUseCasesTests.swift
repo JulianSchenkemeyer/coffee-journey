@@ -471,4 +471,23 @@ struct RecipeUseCasesTests {
         #expect(recipe.grindSetting == 10)
         #expect(recipe.grindFractionDigits == 0)
     }
+
+    // MARK: - Equipment types
+
+    @Test func createRecipeRejectsEquipmentOfTheWrongType() throws {
+        let (repository, context) = try prepareEnvironment()
+        let useCase = CreateRecipe(repository: repository)
+        let coffee = makeCoffee(into: context)
+        let brewer = makeEquipment("Robot", type: .machine, into: context)
+        let grinder = makeEquipment("C40", type: .grinder, into: context)
+        let kettle = makeEquipment("Stagg", type: .kettle, into: context)
+
+        #expect(throws: RecipeError.self) {
+            try useCase(request: makeCreateRequest(coffee: coffee, brewer: brewer, grinder: kettle))
+        }
+        #expect(throws: RecipeError.self) {
+            try useCase(request: makeCreateRequest(coffee: coffee, brewer: kettle, grinder: grinder))
+        }
+        #expect(try context.fetchCount(FetchDescriptor<Recipe>()) == 0)
+    }
 }
