@@ -69,7 +69,8 @@ struct RecipeFormView: View {
     private var isEditMode: Bool { recipe != nil }
 
     private var isDuplicate: Bool {
-        !isEditMode && coffee.hasRecipe(brewer: selectedBrewer, grinder: selectedGrinder)
+        guard !isEditMode, let selectedBrewer, let selectedGrinder else { return false }
+        return coffee.hasRecipe(brewer: selectedBrewer, grinder: selectedGrinder)
     }
 
     private var isFormValid: Bool {
