@@ -52,4 +52,13 @@ struct SupplyLevelTests {
     @Test func isNilWhenEmpty() {
         #expect(SupplyLevel(brews: [makeBrew(daysAgo: 1)], amountLeft: 0, lastRefill: daysAgo(3)) == nil)
     }
+
+    @Test func amountAtRefillIncludesBeansKeptFromBefore() throws {
+        // 100 g were left when 250 g were added.
+        let brews = [makeBrew(daysAgo: 5, amount: 150), makeBrew(daysAgo: 1, amount: 20)]
+
+        let level = try #require(SupplyLevel(brews: brews, amountLeft: 330, lastRefill: daysAgo(3)))
+
+        #expect(level.amountAtRefill == 350)
+    }
 }

@@ -22,7 +22,7 @@ struct CoffeeShelfEntryView: View {
     var body: some View {
         if coffee.amountLeft > 0 {
             let fraction = SupplyLevel(brews: coffee.brews, amountLeft: coffee.amountLeft,
-                                       lastRefill: coffee.lastRefill)?.fraction ?? 1
+                                       lastRefill: coffee.latestRefillDate)?.fraction ?? 1
 
             HStack(spacing: 12) {
                 bag(.level(fraction), height: min(bagHeight, 30 * maxBagScale))

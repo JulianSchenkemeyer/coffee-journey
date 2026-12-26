@@ -31,6 +31,12 @@ extension Coffee {
         refills.max(by: { $0.date < $1.date })
     }
     
+    // `lastRefill` was not updated by refills before 15 November 2026, so a coffee may still
+    // store the date of an older one.
+    var latestRefillDate: Date {
+        max(lastRefill, newestRefill?.date ?? lastRefill)
+    }
+
     var beanAge: Int? {
         newestRefill.map { BeanFreshness.daysOffRoast($0.roastDate) }
     }
