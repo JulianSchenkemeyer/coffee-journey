@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import SwiftUI
 import SwiftData
 
 
@@ -39,26 +38,4 @@ enum EquipmentUseCaseFactory {
             updateMaintenanceTemplate: updateMaintenanceTemplate
         )
     }
-}
-
-extension EnvironmentValues {
-    @Entry var equipmentUseCases: EquipmentUseCases = {
-        return EquipmentUseCases(
-            create: { _ in
-                fatalError("EquipmentUseCases not injected")
-            },
-            update: { _, _ in
-                fatalError("EquipmentUseCases not injected")
-            },
-            delete: { _ in
-                fatalError("EquipmentUseCases not injected")
-            },
-            performMaintenance: { _, _, _ in
-                fatalError("EquipmentUseCases not injected")
-            },
-            updateMaintenanceTemplate: { _, _ in
-                fatalError("EquipmentUseCases not injected")
-            }
-        )
-    }()
 }

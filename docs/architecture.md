@@ -33,7 +33,7 @@ All of this runs on the main actor, which is the default isolation for the app a
 | Folder in [`coffee-journey/coffee-journey`](../coffee-journey/coffee-journey) | Contents |
 | --- | --- |
 | `Views/` | Screens grouped by feature (`Coffee`, `Equipment`, `Search`, `Stats`, `Recovery`) and shared `Components` |
-| `Presentation/` | Navigation, sheet and alert state, and zoom transitions |
+| `Presentation/` | Navigation, sheet and alert state, zoom transitions, and the environment values for the use cases |
 | `UseCases/` | Actions grouped by `Brew`, `Coffee`, `Equipment` and `Recipe` |
 | `Models/` | Model extensions, `DTOs/` (inputs for use cases and the drafts of forms) and `Projections/` |
 | `Persistence/` | Repositories, transactions, schema versions and migrations |
