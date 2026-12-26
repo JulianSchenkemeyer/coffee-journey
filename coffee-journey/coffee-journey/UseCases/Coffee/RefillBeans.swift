@@ -13,6 +13,9 @@ import Foundation
     
     @discardableResult
     func callAsFunction(coffee: Coffee, refill: Refill, dumpRest: Bool = false) throws -> Coffee {
+        try CoffeeRules.checkAmount(refill.amount, in: CoffeeConstants.Amount.refillRange)
+        try CoffeeRules.checkRoastDate(refill.roastDate)
+
         coffee.refills.append(refill)
         
         coffee.lastRefill = refill.date

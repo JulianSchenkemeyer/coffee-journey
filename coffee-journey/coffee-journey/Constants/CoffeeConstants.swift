@@ -9,6 +9,8 @@ enum CoffeeConstants {
     enum Amount {
         static let range: ClosedRange<Double> = 0.0...2000.0
         static let step: Double = 5.0
+        /// A refill of 0 g would only change the date.
+        static let refillRange: ClosedRange<Double> = step...range.upperBound
         static let defaultValue: Double = 250.0
         static let lowThreshold: Double = 50.0
         /// Share of the amount at the last refill below which a coffee counts as running low.
