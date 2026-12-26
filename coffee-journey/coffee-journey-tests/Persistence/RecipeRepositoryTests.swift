@@ -77,26 +77,6 @@ struct SwiftDataRecipeRepositoryTests {
         #expect(created.persistentModelID == recipe.persistentModelID)
     }
 
-    // MARK: - FetchAll
-
-    @Test func fetchAllReturnsAllRecipes() throws {
-        let (repository, context) = try prepareEnvironment()
-        try insertRecipe(into: context)
-        try insertRecipe(into: context)
-
-        let result = try repository.fetchAll()
-
-        #expect(result.count == 2)
-    }
-
-    @Test func fetchAllReturnsEmptyWhenStoreIsEmpty() throws {
-        let (repository, _) = try prepareEnvironment()
-
-        let result = try repository.fetchAll()
-
-        #expect(result.isEmpty)
-    }
-
     // MARK: - Update
 
     @Test func updatePersistsChanges() throws {

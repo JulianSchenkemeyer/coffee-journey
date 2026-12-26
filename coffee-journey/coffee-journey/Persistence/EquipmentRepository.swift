@@ -18,8 +18,6 @@ protocol EquipmentRepository {
     func insert(_ instance: MaintenanceInstance)
     func insert(_ step: MaintenanceTemplateStep)
     func remove(_ step: MaintenanceTemplateStep)
-    func fetchAll() throws -> [Equipment]
-    func findById(_ id: PersistentIdentifier) throws -> Equipment?
 }
 
 @MainActor
@@ -34,18 +32,5 @@ final class SwiftDataEquipmentRepository: SwiftDataRepositoryBase<Equipment>, Eq
 
     func remove(_ step: MaintenanceTemplateStep) {
         context.delete(step)
-    }
-
-    func findById(_ id: PersistentIdentifier) throws -> Equipment? {
-        let predicate = #Predicate<Equipment> {
-            $0.id == id
-        }
-        let descriptor = FetchDescriptor<Equipment>(predicate: predicate)
-
-        do {
-            return try context.fetch(descriptor).first
-        } catch {
-            throw PersistenceError.fetchFailed
-        }
     }
 }

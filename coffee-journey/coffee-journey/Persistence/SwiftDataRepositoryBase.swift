@@ -9,9 +9,9 @@ import Foundation
 import SwiftData
 
 
-// Generic base providing the four CRUD operations common to every SwiftData
+// Generic base providing the create, update and delete operations common to every SwiftData
 // repository in the adapter. Concrete repositories inherit from this and add
-// their domain-specific methods (`exists`, `findById`, non-saving inserts, etc.).
+// their domain-specific methods (`exists`, non-saving inserts, etc.).
 // Internal to the SwiftData adapter — the domain Repository protocols remain
 // the portability boundary.
 @MainActor
@@ -48,14 +48,6 @@ class SwiftDataRepositoryBase<Model: PersistentModel> {
             try persistenceContext.commitOrDefer()
         } catch {
             throw PersistenceError.deleteFailed
-        }
-    }
-
-    final func fetchAll() throws -> [Model] {
-        do {
-            return try context.fetch(FetchDescriptor<Model>())
-        } catch {
-            throw PersistenceError.fetchFailed
         }
     }
 }

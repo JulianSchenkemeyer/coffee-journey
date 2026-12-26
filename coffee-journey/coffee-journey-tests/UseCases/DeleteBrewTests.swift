@@ -158,7 +158,6 @@ struct DeleteBrewTests {
     // The in-memory store cannot fail on demand.
     private struct FailingCoffeeRepository: CoffeeRepository {
         func create(_ coffee: Coffee) throws -> Coffee { throw DeleteTestError() }
-        func fetchAll() throws -> [Coffee] { throw DeleteTestError() }
         func update(_ coffee: Coffee) throws -> Coffee { throw DeleteTestError() }
         func delete(_ coffee: Coffee) throws { throw DeleteTestError() }
         func exists(name: String, roaster: String, excluding: Coffee?) throws -> Bool { throw DeleteTestError() }

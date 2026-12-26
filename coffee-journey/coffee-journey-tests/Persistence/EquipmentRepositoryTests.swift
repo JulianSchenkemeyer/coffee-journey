@@ -74,26 +74,6 @@ struct SwiftDataEquipmentRepositoryTests {
         #expect(created.persistentModelID == equipment.persistentModelID)
     }
     
-    // MARK: - FetchAll
-
-    @Test func fetchAllReturnsAllEquipment() throws {
-        let (repository, context) = try prepareEnvironment()
-        try insertEquipment(name: "Niche Zero", type: .grinder, into: context)
-        try insertEquipment(name: "Fellow Stagg", type: .kettle, into: context)
-
-        let result = try repository.fetchAll()
-
-        #expect(result.count == 2)
-    }
-
-    @Test func fetchAllReturnsEmptyWhenStoreIsEmpty() throws {
-        let (repository, _) = try prepareEnvironment()
-
-        let result = try repository.fetchAll()
-
-        #expect(result.isEmpty)
-    }
-
     // MARK: - Update
     
     @Test func updatePersistsChanges() throws {
@@ -140,28 +120,5 @@ struct SwiftDataEquipmentRepositoryTests {
         #expect(throws: Never.self) {
             try repository.delete(equipment)
         }
-    }
-
-    // MARK: - FindById
-
-    @Test func findByIdReturnsMatchingEquipment() throws {
-        let (repository, context) = try prepareEnvironment()
-        let equipment = try insertEquipment(name: "Niche Zero", type: .grinder, into: context)
-
-        let found = try repository.findById(equipment.persistentModelID)
-
-        #expect(found?.persistentModelID == equipment.persistentModelID)
-        #expect(found?.name == "Niche Zero")
-    }
-
-    @Test func findByIdReturnsNilForUnknownId() throws {
-        let (repository, context) = try prepareEnvironment()
-        let equipment = try insertEquipment(name: "Niche Zero", type: .grinder, into: context)
-        let id = equipment.persistentModelID
-        try repository.delete(equipment)
-
-        let found = try repository.findById(id)
-
-        #expect(found == nil)
     }
 }
