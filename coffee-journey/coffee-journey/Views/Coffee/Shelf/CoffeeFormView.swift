@@ -8,26 +8,24 @@
 import SwiftUI
 
 
+/// Shared by the forms for adding and editing a coffee.
 struct CoffeeFormView: View {
-    @Binding var name: String
-    @Binding var roaster: String
-    @Binding var initialAmount: Double
-    @Binding var roastCategory: RoastCategory
-    @Binding var roastDate: Date
-    @Binding var rating: Double
-    @Binding var notes: String
+    @Environment(\.coffeeUseCases) private var coffeeUseCases
 
-    let isEditMode: Bool
-    let isDuplicate: Bool
+    @Binding var draft: CoffeeDraft
+    /// Kept here instead of queried on every read, so typing notes doesn't fetch from the store.
+    @Binding var isDuplicate: Bool
+    /// The coffee being edited, or nil when one is added. Its amount and roast date can't be edited.
+    var coffee: Coffee?
 
     var body: some View {
         Form {
             Section {
-                TextField("Name", text: $name)
+                TextField("Name", text: $draft.name)
                     .textInputAutocapitalization(.words)
                     .autocorrectionDisabled()
 
-                TextField("Roaster", text: $roaster)
+                TextField("Roaster", text: $draft.roaster)
                     .textInputAutocapitalization(.words)
 
                 if isDuplicate {
@@ -37,38 +35,42 @@ struct CoffeeFormView: View {
             }
 
             Section("Roast") {
-                Picker("Roast Category", selection: $roastCategory) {
+                Picker("Roast Category", selection: $draft.roastCategory) {
                     ForEach(RoastCategory.allCases, id: \.self) { category in
                         Text(category.rawValue.capitalized).tag(category)
                     }
                 }
-                if !isEditMode {
-                    Stepper("Amount: \(initialAmount, format: .number.precision(.fractionLength(0...1))) g", value: $initialAmount,
+                if coffee == nil {
+                    Stepper("Amount: \(draft.amount, format: .number.precision(.fractionLength(0...1))) g", value: $draft.amount,
                             in: CoffeeConstants.Amount.range,
                             step: CoffeeConstants.Amount.step)
 
-                    DatePicker("Roast Date", selection: $roastDate, displayedComponents: .date)
+                    DatePicker("Roast Date", selection: $draft.roastDate, in: ...Date.now, displayedComponents: .date)
                 }
             }
 
             Section("Rating") {
                 HStack {
-                    Slider(value: $rating, in: CoffeeConstants.Rating.range, step: CoffeeConstants.Rating.step) {
-                        Text(String(format: "%.1f", rating))
+                    Slider(value: $draft.rating, in: CoffeeConstants.Rating.range, step: CoffeeConstants.Rating.step) {
+                        Text(draft.rating, format: .number.precision(.fractionLength(1)))
                     }
 
-                    Text(String(format: "%.1f", rating))
+                    Text(draft.rating, format: .number.precision(.fractionLength(1)))
                         .monospacedDigit()
                         .frame(minWidth: 44, alignment: .trailing)
                 }
             }
 
             Section("Notes") {
-                TextField("Tasting notes, brew methods, etc.", text: $notes, axis: .vertical)
+                TextField("Tasting notes, brew methods, etc.", text: $draft.notes, axis: .vertical)
                     .multilineTextAlignment(.leading)
                     .frame(minHeight: 120, alignment: .topLeading)
                     .lineLimit(5, reservesSpace: true)
             }
+        }
+        .onChange(of: [draft.name, draft.roaster], initial: true) {
+            // If the check fails, the form stays usable. The use case checks again when saving.
+            isDuplicate = (try? coffeeUseCases.checkExists(draft.name, draft.roaster, coffee)) ?? false
         }
     }
 }
@@ -76,27 +78,12 @@ struct CoffeeFormView: View {
 
 #if DEBUG
 
-#Preview {
-    @Previewable @State var name = "Ethiopia Yirgacheffe"
-    @Previewable @State var roaster = "Local Roaster"
-    @Previewable @State var initialAmount = CoffeeConstants.Amount.defaultValue
-    @Previewable @State var roastCategory: RoastCategory = .medium
-    @Previewable @State var roastDate: Date = .now
-    @Previewable @State var rating = CoffeeConstants.Rating.defaultValue
-    @Previewable @State var notes = ""
+#Preview(traits: .sampleData) {
+    @Previewable @State var draft = CoffeeDraft(name: "Ethiopia Yirgacheffe", roaster: "Local Roaster")
+    @Previewable @State var isDuplicate = false
 
     NavigationStack {
-        CoffeeFormView(
-            name: $name,
-            roaster: $roaster,
-            initialAmount: $initialAmount,
-            roastCategory: $roastCategory,
-            roastDate: $roastDate,
-            rating: $rating,
-            notes: $notes,
-            isEditMode: false,
-            isDuplicate: false
-        )
+        CoffeeFormView(draft: $draft, isDuplicate: $isDuplicate)
     }
 }
 

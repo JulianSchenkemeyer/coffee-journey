@@ -18,25 +18,10 @@ struct SetupRecipeView: View {
 
     var coffee: Coffee
 
-    @State private var selectedBrewer: Equipment?
-    @State private var selectedGrinder: Equipment?
-    @State private var temperature: Int = RecipeConstants.Temperature.defaultValue
-    @State private var grindSetting: Double = RecipeConstants.GrindSetting.defaultValue
-    @State private var extractionTime: Int = RecipeConstants.ExtractionTime.defaultValue
-    @State private var amountBeans: Double = RecipeConstants.Beans.defaultValue
-    @State private var output: Double = RecipeConstants.Output.defaultValue
-
+    @State private var draft = RecipeDraft()
 
     var body: some View {
-        RecipeFormContent(
-            selectedBrewer: $selectedBrewer,
-            selectedGrinder: $selectedGrinder,
-            temperature: $temperature,
-            grindSetting: $grindSetting,
-            extractionTime: $extractionTime,
-            amountBeans: $amountBeans,
-            output: $output,
-        )
+        RecipeFormContent(draft: $draft)
         .navigationTitle("Set Up Recipe")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -47,28 +32,13 @@ struct SetupRecipeView: View {
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button(role: .confirm) { submit() }
-                    .disabled(!isFormValid)
+                    .disabled(!draft.isComplete)
             }
         }
     }
 
-    private var isFormValid: Bool {
-        selectedBrewer != nil && selectedGrinder != nil
-    }
-
     private func submit() {
-        guard isFormValid, let selectedBrewer, let selectedGrinder else { return }
-
-        let request = CreateRecipeRequest(
-            grinder: selectedGrinder,
-            brewer: selectedBrewer,
-            coffee: coffee,
-            temperature: temperature,
-            grindSetting: grindSetting,
-            extractionTime: extractionTime,
-            amountBeans: amountBeans,
-            output: output
-        )
+        guard let request = draft.createRequest(for: coffee) else { return }
 
         do {
             _ = try recipeUseCases.create(request)
