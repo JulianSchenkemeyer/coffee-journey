@@ -1,0 +1,55 @@
+# Schema tasks
+
+Open findings from the [code review](../code-review.md) that need a new schema version, checked against the code on 26 December 2026. The current version is `SchemaV6`.
+
+Both changes store the equipment on a record, so that the record still makes sense after its recipe or equipment is gone. They can share one new version, which means only one migration for users.
+
+## Before starting
+
+- [ ] Decide what to store: a link to the equipment, its name, or both. A link shows a later renaming but is lost when the equipment is deleted. A name stays readable.
+- [ ] Propose an ADR. The change is hard to reverse and extends [ADR 0001](../decisions/0001-identify-recipes-by-equipment-pair.md) and [ADR 0009](../decisions/0009-fix-a-recipes-equipment-after-creation.md).
+- [ ] Follow the steps for changing a stored property in the [architecture page](../architecture.md#persistence).
+
+## Tasks
+
+### A2: Store the equipment on each brew
+
+**High, now less urgent · Effort L** · Review: [A2](../code-review.md#a2-changing-a-recipes-equipment-rewrites-its-brew-history)
+
+**Where:** [`SchemaV6.swift:41`](../../coffee-journey/coffee-journey/Persistence/Schema/SchemaV6.swift#L41), [`BrewHistoryView.swift:86`](../../coffee-journey/coffee-journey/Views/Coffee/Details/BrewHistoryView.swift#L86), [`BrewModel.swift:72`](../../coffee-journey/coffee-journey/Models/BrewModel.swift#L72), [`BrewStatistics.swift:413`](../../coffee-journey/coffee-journey/Models/Projections/BrewStatistics.swift#L413), [`DeleteBrew.swift:27`](../../coffee-journey/coffee-journey/UseCases/Brew/DeleteBrew.swift#L27)
+
+**Problem:** A brew does not store which equipment was used. It looks it up through its recipe. Since ADR 0009, a recipe can no longer change its equipment, so the history is safe from edits. Deleting still loses information:
+
+- After a recipe is deleted, its brews show "Unknown Equipment", and a stepless grind of 12.5 loses its decimal.
+- The favourite equipment in Stats leaves these brews out.
+- Deleting such a brew no longer lowers the uses of its equipment.
+- After equipment is deleted, all brews with it lose its name.
+
+- [ ] Store the brewer, grinder and grind precision on each brew.
+- [ ] Fill them for existing brews from their current recipe in a custom migration. Brews whose recipe or equipment is already gone stay without.
+- [ ] Use the stored values in the brew history, in Stats and when deleting a brew.
+- [ ] Add a migration test.
+
+### A9: Store the equipment on each maintenance entry
+
+**Low · Effort M** · Review: [A9](../code-review.md#a9-maintenance-history-does-not-say-which-equipment-it-belongs-to)
+
+**Where:** [`SchemaV6.swift:248-264`](../../coffee-journey/coffee-journey/Persistence/Schema/SchemaV6.swift#L248-L264), [`PerformMaintenance.swift:20-30`](../../coffee-journey/coffee-journey/UseCases/Equipment/PerformMaintenance.swift#L20-L30)
+
+**Problem:** A completed maintenance links only to its checklist. It is deliberately kept when the equipment is deleted, but then nothing says what it belonged to. No screen shows this history yet, so users don't notice.
+
+- [ ] Store the equipment and its name on each entry.
+- [ ] Fill them for existing entries through their checklist. Entries whose checklist is already gone stay without.
+- [ ] Add a migration test.
+- [ ] Do this before building a screen for the maintenance history.
+
+### P8: Measure how long the migration blocks the launch
+
+**Low · Effort S** · Review: [P8](../code-review.md#p8-migrations-block-the-launch)
+
+**Where:** [`coffee_journeyApp.swift:15-17`](../../coffee-journey/coffee-journey/coffee_journeyApp.swift#L15-L17), [`coffee_journeyApp.swift:45-47`](../../coffee-journey/coffee-journey/coffee_journeyApp.swift#L45-L47)
+
+**Problem:** The store is opened and migrated before the first screen can appear. The current migrations should be quick, but filling a value on every brew could take noticeably longer. The store is also copied before each migration ([ADR 0010](../decisions/0010-copy-the-store-before-migrating.md)).
+
+- [ ] Measure the migration for A2 with about 5,000 brews.
+- [ ] Show a loading screen if it is slow.
