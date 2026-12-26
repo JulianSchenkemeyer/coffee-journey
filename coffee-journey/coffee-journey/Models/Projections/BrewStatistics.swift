@@ -30,7 +30,10 @@ enum StatsPeriod: CaseIterable, Hashable {
         case .week:
             return calendar.date(byAdding: .day, value: -6, to: today) ?? today
         case .month:
-            return calendar.date(byAdding: .day, value: -29, to: today) ?? today
+            // At least 30 days, extended to the start of that week, so the first bar of the
+            // weekly charts is a whole week and the totals cover the same span as the bars.
+            let firstDay = calendar.date(byAdding: .day, value: -29, to: today) ?? today
+            return calendar.dateInterval(of: .weekOfYear, for: firstDay)?.start ?? firstDay
         case .year:
             // The current month and the 11 before it, so the monthly charts show 12 whole
             // months, the last one so far, and the totals cover the same span as the bars.
