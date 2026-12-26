@@ -57,16 +57,11 @@ struct EquipmentDetailsView: View {
         }
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
-                if equipment.maintenanceTemplate == nil {
-                    Button("Add Maintenance", systemImage: CJSymbol.Equipment.addMaintenance) {
-                        openMaintenanceTemplate()
-                    }
-                } else {
-                    Button("Add Maintenance", systemImage: CJSymbol.Equipment.maintenanceInstance) {
-                        openMaintenanceTemplate()
-                    }
+                Button("Add Maintenance", systemImage: equipment.maintenanceTemplate == nil
+                       ? CJSymbol.Equipment.addMaintenance
+                       : CJSymbol.Equipment.maintenanceInstance) {
+                    sheetCoordinator.present(.maintenance(equipment))
                 }
-                
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu("Actions", systemImage: "ellipsis") {
@@ -80,19 +75,6 @@ struct EquipmentDetailsView: View {
                         showDeleteConfirmation = true
                     }
                 }
-            }
-        }
-    }
-    
-    private func openMaintenanceTemplate() {
-        if let template = equipment.maintenanceTemplate {
-            sheetCoordinator.present(.maintenanceTemplate(template))
-        } else {
-            do {
-                let template = try equipmentUseCases.createMaintenanceTemplate(equipment)
-                sheetCoordinator.present(.maintenanceTemplate(template))
-            } catch {
-                alertCoordinator.show(error)
             }
         }
     }

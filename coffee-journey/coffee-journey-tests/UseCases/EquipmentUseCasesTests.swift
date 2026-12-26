@@ -254,7 +254,7 @@ struct EquipmentUseCasesTests {
         equipment.maintenanceTemplate = template
         try context.save()
 
-        try await useCase(template: template, request: UpdateMaintenanceTemplateRequest(steps: [
+        try await useCase(equipment: equipment, request: UpdateMaintenanceTemplateRequest(steps: [
             MaintenanceStepData(id: last.id, title: "Last, now first", notes: "Changed", sortOrder: 0),
             MaintenanceStepData(id: nil, title: "New", notes: "", sortOrder: 1),
             MaintenanceStepData(id: first.id, title: "First", notes: "", sortOrder: 2),
@@ -270,6 +270,27 @@ struct EquipmentUseCasesTests {
         // Kept steps are changed in place instead of being replaced.
         #expect(steps.first?.persistentModelID == last.persistentModelID)
         #expect(steps.last?.persistentModelID == first.persistentModelID)
+    }
+
+    @Test func theFirstStepsCreateTheMaintenanceTemplate() async throws {
+        let (repository, transaction, context) = try prepareEnvironment()
+        let useCase = UpdateMaintenanceTemplate(repository: repository, transaction: transaction)
+        let equipment = makeEquipment(into: context)
+        try context.save()
+
+        // Saving an empty checklist stores nothing.
+        try await useCase(equipment: equipment, request: UpdateMaintenanceTemplateRequest(steps: []))
+        #expect(equipment.maintenanceTemplate == nil)
+
+        try await useCase(equipment: equipment, request: UpdateMaintenanceTemplateRequest(steps: [
+            MaintenanceStepData(id: nil, title: "Descale", notes: "", sortOrder: 0)
+        ]))
+
+        // Fresh context so the result comes from the store, not from the in-memory objects.
+        let templates = try ModelContext(context.container).fetch(FetchDescriptor<MaintenanceTemplate>())
+        #expect(templates.map(\.title) == ["Niche Zero"])
+        #expect(templates.first?.equipment?.name == "Niche Zero")
+        #expect(templates.first?.steps.map(\.title) == ["Descale"])
     }
 
     // MARK: - PerformMaintenance
@@ -362,7 +383,7 @@ struct EquipmentUseCasesTests {
 
         await #expect(throws: MaintenanceTestError.self) {
             try await transaction.perform {
-                _ = try await useCase(template: template, request: request)
+                try await useCase(equipment: equipment, request: request)
                 throw MaintenanceTestError()
             }
         }

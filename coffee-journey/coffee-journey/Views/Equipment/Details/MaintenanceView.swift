@@ -15,7 +15,7 @@ struct MaintenanceView: View {
     @Environment(\.alertCoordinator) private var alertCoordinator
     @Environment(\.equipmentUseCases) private var equipmentUseCases
 
-    var maintenanceTemplate: MaintenanceTemplate?
+    let equipment: Equipment
 
     @State private var completedStepIDs: Set<PersistentIdentifier> = []
     @State private var isEditingTemplate = false
@@ -23,9 +23,8 @@ struct MaintenanceView: View {
     @State private var isSaving = false
     @State private var didComplete = false
 
-    var orderedSteps: [MaintenanceTemplateStep] {
-        guard let maintenanceTemplate else { return [] }
-        return maintenanceTemplate.steps.sorted(by: { $0.sortOrder < $1.sortOrder })
+    private var orderedSteps: [MaintenanceTemplateStep] {
+        (equipment.maintenanceTemplate?.steps ?? []).sorted(by: { $0.sortOrder < $1.sortOrder })
     }
 
     private var allStepsDone: Bool {
@@ -59,7 +58,6 @@ struct MaintenanceView: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Edit", systemImage: "pencil") {
-                        guard maintenanceTemplate != nil else { return }
                         isEditingTemplate = true
                     }
                 }
@@ -81,13 +79,10 @@ struct MaintenanceView: View {
                 .disabled(completedStepIDs.isEmpty || isSaving)
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
-                .disabled(maintenanceTemplate == nil)
                 .padding()
             }
             .navigationDestination(isPresented: $isEditingTemplate) {
-                if let template = maintenanceTemplate {
-                    MaintenanceTemplateForm(template: template)
-                }
+                MaintenanceTemplateForm(equipment: equipment)
             }
         }
         // Played after the save succeeds, so a failed save never feels successful.
@@ -95,12 +90,13 @@ struct MaintenanceView: View {
     }
     
     private func submit() {
-        guard !isSaving, let template = maintenanceTemplate, let equipment = template.equipment else { return }
+        guard !isSaving else { return }
         isSaving = true
-        let completedSteps = template.steps
+        // The history keeps the order of the checklist.
+        let completedSteps = orderedSteps
             .filter { completedStepIDs.contains($0.id) }
             .map(\.title)
-        let uncompletedSteps = template.steps
+        let uncompletedSteps = orderedSteps
             .filter { !completedStepIDs.contains($0.id) }
             .map(\.title)
 
@@ -120,16 +116,10 @@ struct MaintenanceView: View {
 
 #if DEBUG
 
-#Preview {
-    MaintenanceView(maintenanceTemplate: MaintenanceTemplate(
-        title: "Espresso Machine",
-        equipment: nil,
-        steps: [
-            MaintenanceTemplateStep(title: "Backflush with water", notes: "", sortOrder: 0),
-            MaintenanceTemplateStep(title: "Backflush with cleaner", notes: "Use Cafiza", sortOrder: 1),
-            MaintenanceTemplateStep(title: "Rinse group head", notes: "", sortOrder: 2),
-        ]
-    ))
+#Preview(traits: .sampleData) {
+    @Previewable @Query(filter: #Predicate<Equipment> { $0.maintenanceTemplate != nil }) var equipment: [Equipment]
+
+    MaintenanceView(equipment: equipment.first!)
 }
 
 #endif
