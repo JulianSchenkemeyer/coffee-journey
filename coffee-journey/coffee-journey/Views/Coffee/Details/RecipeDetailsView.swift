@@ -8,10 +8,8 @@ import SwiftData
 
 
 struct RecipeDetailsView: View {
-    @Environment(\.recipeUseCases) private var recipeUseCases
     @Environment(\.router) private var router
     @Environment(\.sheetCoordinator) private var sheetCoordinator
-    @Environment(\.alertCoordinator) private var alertCoordinator
     @Environment(\.sweetSpotTracker) private var sweetSpotTracker
 
     let coffee: Coffee
@@ -125,18 +123,8 @@ struct RecipeDetailsView: View {
                     }
                 }
             }
-            .alert("Delete this recipe?", isPresented: $showDeleteConfirmation) {
-                Button("Delete", role: .destructive) {
-                    do {
-                        try recipeUseCases.delete(recipe)
-                        router.navigateBack()
-                    } catch {
-                        alertCoordinator.show(error)
-                    }
-                }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("\(recipe.equipmentPairName) will be permanently deleted.")
+            .deleteRecipeConfirmation(recipe, isPresented: $showDeleteConfirmation) {
+                router.navigateBack()
             }
         }
     }
