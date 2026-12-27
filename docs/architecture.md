@@ -57,7 +57,7 @@ All of this runs on the main actor, which is the default isolation for the app, 
 | `Sources/CoffeeCore/Persistence/` | Repositories, transactions, opening the store, schema versions and migrations |
 | `Sources/CoffeeCore/UseCases/` | Actions grouped by `Brew`, `Coffee`, `Equipment` and `Recipe` |
 | `Sources/CoffeeCore/Constants/` | Input ranges, defaults and thresholds |
-| `Sources/CoffeeCore/Extensions/` | Helpers for `Date` and `Double` |
+| `Sources/CoffeeCore/Extensions/` | A helper for `Double` |
 | `Sources/CoffeeSampleData/` | Sample data for previews and for seeding the store. A separate module, of which release builds contain only the small mocks |
 | `Tests/CoffeeCoreTests/` | Tests of the business logic |
 
