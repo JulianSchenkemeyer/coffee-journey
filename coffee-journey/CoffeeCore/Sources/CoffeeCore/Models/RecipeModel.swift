@@ -59,4 +59,27 @@ extension Recipe {
             grinder: grinder
         )
     }
+
+    // For sample data, which can't set `lastUsed` in release builds.
+    package convenience init(
+        temperature: Int,
+        grindSetting: Double,
+        extractionTime: Int,
+        input: Double,
+        output: Double,
+        brewer: Equipment? = nil,
+        grinder: Equipment? = nil,
+        lastUsed: Date
+    ) {
+        self.init(
+            temperature: temperature,
+            grindSetting: grindSetting,
+            extractionTime: extractionTime,
+            input: input,
+            output: output,
+            brewer: brewer,
+            grinder: grinder
+        )
+        self.lastUsed = lastUsed
+    }
 }

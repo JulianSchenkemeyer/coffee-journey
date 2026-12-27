@@ -317,8 +317,8 @@ Each group is one branch. Work through them in order.
 
 **Problem:** Two of the six remaining `#if DEBUG` exist only because `previewCoffee` sets `lastUsed`.
 
-- [ ] Add a `package convenience init` to `Recipe` that also takes `lastUsed`, and use it in `previewCoffee`.
-- [ ] Remove both flags and the `@testable import` from the file.
+- [x] Add a `package convenience init` to `Recipe` that also takes `lastUsed`, and use it in `previewCoffee`.
+- [x] Remove both flags and the `@testable import` from the file.
 
 **Done when:** `grep -rn "#if DEBUG" CoffeeCore/Sources` finds four places, and the recipes of the preview keep their order.
 
