@@ -1,6 +1,6 @@
 # CoffeeCore Package
 
-Move the business logic into a local Swift package, as proposed in [the package ADR](../decisions/NNNN-move-the-business-logic-into-a-package.md).
+Move the business logic into a local Swift package, as proposed in [the package ADR](../decisions/0011-move-the-business-logic-into-a-package.md).
 
 The steps are ordered so that the app builds and works after each one. Make each step its own commit, so a problem can be traced and reverted. No step changes the schema or what the app does.
 
@@ -154,7 +154,7 @@ Behaviour that no test covers can still have changed. The check on the device in
 
 ## Step 5: Restrict the setters
 
-- [x] Change the 69 stored properties of the `SchemaV6` models and `GrinderOptions` from `public var` to `public internal(set) var`. The first version used `package(set)`, which made the release build crash at launch. The [ADR](../decisions/NNNN-move-the-business-logic-into-a-package.md) explains why.
+- [x] Change the 69 stored properties of the `SchemaV6` models and `GrinderOptions` from `public var` to `public internal(set) var`. The first version used `package(set)`, which made the release build crash at launch. The [ADR](../decisions/0011-move-the-business-logic-into-a-package.md) explains why.
 - [x] Import `CoffeeCore` with `@testable` inside `#if DEBUG` in the sample data files that set properties.
 - [x] Add `QueryKeyPathTests` to the app tests. It fails if SwiftData could not find a property that a view queries.
 - [x] Extend `check.sh` before its last line. It checks the newest schema, so a later version with a public setter is noticed too:
@@ -189,7 +189,7 @@ The rehearsal made nearly everything public. Step 3 was more careful and already
 - [x] `docs/architecture.md`: modules, folder table, the steps for a new schema version (now with access modifiers and `check.sh`), why `CoffeeCore` is a folder in the project and not a package dependency, and how to run the tests.
 - [x] Links to moved files in `docs/tasks/` and `docs/code-review.md`.
 - [x] ADR: set it to Accepted.
-- [ ] ADR: just before merging, replace `NNNN` with the next free number in the file name, the heading and the links in this plan and in `docs/architecture.md`, and add it to the table.
+- [x] ADR: just before merging, replace `NNNN` with the next free number in the file name, the heading and the links in this plan and in `docs/architecture.md`, and add it to the table.
 
 **Verify:** `grep -rn NNNN docs` finds only `docs/decisions/README.md`, the template and this step. Every relative link in `docs/` points to an existing file.
 
@@ -214,7 +214,7 @@ The rehearsal made nearly everything public. Step 3 was more careful and already
   diff -a before.txt after.txt
   ```
 
-- [ ] Install the new version on the device over the old one. Log a brew, delete it and open the stats.
+- [x] Install the new version on the device over the old one. Log a brew, delete it and open the stats.
 - [ ] Release this without any other change.
 
 **Verify:** `before.txt` lists all eight models, and `diff` prints nothing.

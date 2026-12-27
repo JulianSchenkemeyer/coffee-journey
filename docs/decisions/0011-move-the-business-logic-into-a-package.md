@@ -1,4 +1,4 @@
-# NNNN: Move the business logic into a package
+# 0011: Move the business logic into a package
 
 - **Status:** Accepted
 - **Date:** 2026-12-26

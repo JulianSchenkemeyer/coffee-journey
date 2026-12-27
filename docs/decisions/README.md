@@ -14,6 +14,7 @@ This folder collects architecture decision records (ADRs). Each one describes a 
 | [0008](0008-target-the-newest-ios-release.md) | Target the newest iOS release | Accepted |
 | [0009](0009-fix-a-recipes-equipment-after-creation.md) | Fix a recipe's equipment after creation | Accepted |
 | [0010](0010-copy-the-store-before-migrating.md) | Copy the store before migrating, and recover instead of crashing | Accepted |
+| [0011](0011-move-the-business-logic-into-a-package.md) | Move the business logic into a package | Accepted |
 
 ## Adding a decision
 
