@@ -364,7 +364,7 @@ Each group is one branch. Work through them in order.
 
 **Problem:** The two `@Query` expressions take about 1.8 s and 0.6 s to type-check, repeated in every compile batch of a clean build. `oneYearAgo` is also a `static var` that nothing changes.
 
-- [ ] Move both into typed constants and pass them to `@Query`:
+- [x] Move both into typed constants and pass them to `@Query`:
 
   ```swift
   private static let inStock = FetchDescriptor<Coffee>(
@@ -375,7 +375,7 @@ Each group is one branch. Work through them in order.
   @Query(inStock) private var inStockCoffees: [Coffee]
   ```
 
-- [ ] Do the same for the emptied coffees, with the date as a local value. Keep it a `static let`: a computed property would create a new query each time the view is created.
+- [x] Do the same for the emptied coffees, with the date as a local value. Keep it a `static let`: a computed property would create a new query each time the view is created.
 
 **Done when:** a clean build with `OTHER_SWIFT_FLAGS='$(inherited) -Xfrontend -warn-long-expression-type-checking=500'` has no warning for the two queries. The shelf shows the same coffees in the same order, also in the release build, because this touches the queries that crashed before.
 

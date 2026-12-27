@@ -12,8 +12,20 @@ import SwiftData
 
 
 struct CoffeeShelfView: View {
-    static var oneYearAgo = Date.oneYearAgo
-    
+    private static let inStock = FetchDescriptor<Coffee>(
+        predicate: #Predicate { $0.amountLeft > 0 },
+        sortBy: [SortDescriptor(\.lastRefill), SortDescriptor(\.amountLeft, order: .reverse)]
+    )
+
+    /// A constant, because a computed property would create a new query each time the view is created.
+    private static let recentlyEmptied: FetchDescriptor<Coffee> = {
+        let oneYearAgo = Date.oneYearAgo
+        return FetchDescriptor(
+            predicate: #Predicate { $0.amountLeft == 0 && $0.lastRefill >= oneYearAgo },
+            sortBy: [SortDescriptor(\.lastRefill, order: .reverse)]
+        )
+    }()
+
     @Environment(\.sheetCoordinator) private var sheetCoordinator
     @Environment(\.router) private var router
     @Environment(\.sheetNamespace) private var sheetNamespace
@@ -22,20 +34,9 @@ struct CoffeeShelfView: View {
 
     @State private var searchTerm = ""
     
-    @Query(
-        filter: #Predicate<Coffee> { $0.amountLeft > 0 },
-        sort: [SortDescriptor(\Coffee.lastRefill, order: .forward),
-               SortDescriptor(\Coffee.amountLeft, order: .reverse)]
-    ) private var inStockCoffees: [Coffee]
+    @Query(inStock) private var inStockCoffees: [Coffee]
+    @Query(recentlyEmptied) private var emptyCoffees: [Coffee]
 
-    @Query(
-        filter: #Predicate<Coffee> {
-            $0.amountLeft == 0 && $0.lastRefill >= oneYearAgo
-        },
-        sort: [SortDescriptor(\Coffee.lastRefill, order: .reverse)]
-    ) private var emptyCoffees: [Coffee]
-    
-    
     private var isShelfEmpty: Bool { inStockCoffees.isEmpty && emptyCoffees.isEmpty }
 
     var isLowOnCoffee: Bool {
