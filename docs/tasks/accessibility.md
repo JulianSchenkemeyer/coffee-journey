@@ -12,7 +12,7 @@ M2 is not an accessibility finding, but it depends on the text size and is small
 
 **Medium · Effort M** · Review: [X3](../code-review.md#x3-brew-values-can-only-be-changed-in-small-steps)
 
-**Where:** [`BrewParameterFormView.swift:42-64`](../../coffee-journey/coffee-journey/Views/Coffee/BrewParameterFormView.swift#L42-L64), [`RecipeFormContent.swift:34-58`](../../coffee-journey/coffee-journey/Views/Coffee/Details/RecipeFormContent.swift#L34-L58), [`RefillBeansModalView.swift:28`](../../coffee-journey/coffee-journey/Views/Coffee/RefillBeansModalView.swift#L28), [`CoffeeFormView.swift:44`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeFormView.swift#L44), [`EquipmentFormView.swift:63`](../../coffee-journey/coffee-journey/Views/Equipment/EquipmentFormView.swift#L63)
+**Where:** [`BrewParameterFormView.swift:43-65`](../../coffee-journey/coffee-journey/Views/Coffee/BrewParameterFormView.swift#L43-L65), [`RecipeFormContent.swift:35-59`](../../coffee-journey/coffee-journey/Views/Coffee/Details/RecipeFormContent.swift#L35-L59), [`RefillBeansModalView.swift:32`](../../coffee-journey/coffee-journey/Views/Coffee/RefillBeansModalView.swift#L32), [`CoffeeFormView.swift:45`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeFormView.swift#L45), [`EquipmentFormView.swift:64`](../../coffee-journey/coffee-journey/Views/Equipment/EquipmentFormView.swift#L64)
 
 **Problem:** Steppers are the only input. Changing the output from 36.0 to 40.0 g takes 40 steps, which is especially hard with Switch Control, Voice Control or VoiceOver.
 
@@ -34,7 +34,7 @@ M2 is not an accessibility finding, but it depends on the text size and is small
 
 **Medium · Effort S** · Review: [X8](../code-review.md#x8-several-animations-ignore-reduce-motion)
 
-**Where:** [`BrewDrinkModalView.swift:114`](../../coffee-journey/coffee-journey/Views/Coffee/BrewDrinkModalView.swift#L114), [`BrewDrinkModalView.swift:129`](../../coffee-journey/coffee-journey/Views/Coffee/BrewDrinkModalView.swift#L129), [`AddCoffeeModalView.swift:75`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/AddCoffeeModalView.swift#L75), [`MaintenanceTemplateForm.swift:75`](../../coffee-journey/coffee-journey/Views/Equipment/Details/MaintenanceTemplateForm.swift#L75), [`MaintenanceTemplateForm.swift:133`](../../coffee-journey/coffee-journey/Views/Equipment/Details/MaintenanceTemplateForm.swift#L133), [`ConsumptionSection.swift:123`](../../coffee-journey/coffee-journey/Views/Stats/ConsumptionSection.swift#L123)
+**Where:** [`BrewDrinkModalView.swift:118`](../../coffee-journey/coffee-journey/Views/Coffee/BrewDrinkModalView.swift#L118), [`BrewDrinkModalView.swift:133`](../../coffee-journey/coffee-journey/Views/Coffee/BrewDrinkModalView.swift#L133), [`AddCoffeeModalView.swift:76`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/AddCoffeeModalView.swift#L76), [`MaintenanceTemplateForm.swift:79`](../../coffee-journey/coffee-journey/Views/Equipment/Details/MaintenanceTemplateForm.swift#L79), [`MaintenanceTemplateForm.swift:137`](../../coffee-journey/coffee-journey/Views/Equipment/Details/MaintenanceTemplateForm.swift#L137), [`ConsumptionSection.swift:124`](../../coffee-journey/coffee-journey/Views/Stats/ConsumptionSection.swift#L124)
 
 **Problem:** These places call `withAnimation` directly, so Reduce Motion has no effect. The rule in the [architecture page](../architecture.md#motion-and-haptics) and its helper only cover `.animation(_:value:)`.
 
@@ -46,7 +46,7 @@ M2 is not an accessibility finding, but it depends on the text size and is small
 
 **Medium · Effort M** · Review: [X12](../code-review.md#x12-layouts-do-not-adapt-to-large-text)
 
-**Where:** [`BrewSummaryGrid.swift:13`](../../coffee-journey/coffee-journey/Views/Components/BrewSummaryGrid.swift#L13), [`HighlightsSection.swift:113-123`](../../coffee-journey/coffee-journey/Views/Stats/HighlightsSection.swift#L113-L123), [`ConsumptionSection.swift:138`](../../coffee-journey/coffee-journey/Views/Stats/ConsumptionSection.swift#L138), [`CoffeeShelfEntryView.swift:65-79`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L65-L79), [`EquipmentShelfEntryView.swift:16-39`](../../coffee-journey/coffee-journey/Views/Equipment/EquipmentShelfEntryView.swift#L16-L39), [`RhythmSection.swift:46`](../../coffee-journey/coffee-journey/Views/Stats/RhythmSection.swift#L46), [`QualitySection.swift:45`](../../coffee-journey/coffee-journey/Views/Stats/QualitySection.swift#L45), [`BeanAgeChartView.swift:75`](../../coffee-journey/coffee-journey/Views/Coffee/Charts/BeanAgeChartView.swift#L75)
+**Where:** [`BrewSummaryGrid.swift:14`](../../coffee-journey/coffee-journey/Views/Components/BrewSummaryGrid.swift#L14), [`HighlightsSection.swift:114-124`](../../coffee-journey/coffee-journey/Views/Stats/HighlightsSection.swift#L114-L124), [`ConsumptionSection.swift:139`](../../coffee-journey/coffee-journey/Views/Stats/ConsumptionSection.swift#L139), [`CoffeeShelfEntryView.swift:69-83`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L69-L83), [`EquipmentShelfEntryView.swift:20-43`](../../coffee-journey/coffee-journey/Views/Equipment/EquipmentShelfEntryView.swift#L20-L43), [`RhythmSection.swift:47`](../../coffee-journey/coffee-journey/Views/Stats/RhythmSection.swift#L47), [`QualitySection.swift:46`](../../coffee-journey/coffee-journey/Views/Stats/QualitySection.swift#L46), [`BeanAgeChartView.swift:76`](../../coffee-journey/coffee-journey/Views/Coffee/Charts/BeanAgeChartView.swift#L76)
 
 **Problem:** Columns stay side by side, some texts are limited to one line and several charts have a fixed height. At the largest size, the brew summary breaks inside words ("Co/ffe/e").
 
@@ -58,7 +58,7 @@ M2 is not an accessibility finding, but it depends on the text size and is small
 
 **Medium · Effort S** · Review: [X13](../code-review.md#x13-confirmation-sheets-cut-off-their-content-at-large-text-sizes)
 
-**Where:** [`SheetCoordinatorView.swift:59-75`](../../coffee-journey/coffee-journey/Presentation/SheetCoordinatorView.swift#L59-L75), [`ConfirmEmptyingModalView.swift:22`](../../coffee-journey/coffee-journey/Views/Coffee/ConfirmEmptyingModalView.swift#L22), [`ConfirmCalibrationModalView.swift:21`](../../coffee-journey/coffee-journey/Views/Coffee/ConfirmCalibrationModalView.swift#L21)
+**Where:** [`SheetCoordinatorView.swift:59-75`](../../coffee-journey/coffee-journey/Presentation/SheetCoordinatorView.swift#L59-L75), [`ConfirmEmptyingModalView.swift:26`](../../coffee-journey/coffee-journey/Views/Coffee/ConfirmEmptyingModalView.swift#L26), [`ConfirmCalibrationModalView.swift:25`](../../coffee-journey/coffee-journey/Views/Coffee/ConfirmCalibrationModalView.swift#L25)
 
 **Problem:** Both sheets have one fixed height and don't scroll. The sheet for emptying a coffee shows "Bea… 13… → 0.…", so users confirm something they can't read.
 
@@ -70,7 +70,7 @@ M2 is not an accessibility finding, but it depends on the text size and is small
 
 **Medium · Effort S** · Review: [X14](../code-review.md#x14-some-brew-actions-exist-only-as-swipes-and-a-full-swipe-deletes)
 
-**Where:** [`BrewHistoryView.swift:145-175`](../../coffee-journey/coffee-journey/Views/Coffee/Details/BrewHistoryView.swift#L145-L175), [`MaintenanceTemplateForm.swift:36-44`](../../coffee-journey/coffee-journey/Views/Equipment/Details/MaintenanceTemplateForm.swift#L36-L44)
+**Where:** [`BrewHistoryView.swift:146-176`](../../coffee-journey/coffee-journey/Views/Coffee/Details/BrewHistoryView.swift#L146-L176), [`MaintenanceTemplateForm.swift:40-48`](../../coffee-journey/coffee-journey/Views/Equipment/Details/MaintenanceTemplateForm.swift#L40-L48)
 
 **Problem:** Calibrating from a brew and deleting one have no visible control. A full swipe deletes a brew without asking. The beans and counts come back since A4 was fixed, but the brew itself is lost. Maintenance steps can only be reordered by dragging.
 
@@ -82,7 +82,7 @@ M2 is not an accessibility finding, but it depends on the text size and is small
 
 **Medium · Effort S** · Review: [X15](../code-review.md#x15-forms-do-not-explain-why-they-cannot-be-saved)
 
-**Where:** [`BrewDrinkModalView.swift:137`](../../coffee-journey/coffee-journey/Views/Coffee/BrewDrinkModalView.swift#L137), [`CoffeeFormView.swift:31-34`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeFormView.swift#L31-L34), [`RecipeFormContent.swift:113-116`](../../coffee-journey/coffee-journey/Views/Coffee/Details/RecipeFormContent.swift#L113-L116), [`EquipmentFormView.swift:92`](../../coffee-journey/coffee-journey/Views/Equipment/EquipmentFormView.swift#L92)
+**Where:** [`BrewDrinkModalView.swift:141`](../../coffee-journey/coffee-journey/Views/Coffee/BrewDrinkModalView.swift#L141), [`CoffeeFormView.swift:32-35`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeFormView.swift#L32-L35), [`RecipeFormContent.swift:114-117`](../../coffee-journey/coffee-journey/Views/Coffee/Details/RecipeFormContent.swift#L114-L117), [`EquipmentFormView.swift:93`](../../coffee-journey/coffee-journey/Views/Equipment/EquipmentFormView.swift#L93)
 
 **Problem:** Buttons are disabled without a reason, and required fields are not marked. If a coffee has no recipe, the brew sheet shows an empty picker and a disabled "Next". Maintenance steps already explain a missing title.
 
@@ -94,7 +94,7 @@ M2 is not an accessibility finding, but it depends on the text size and is small
 
 **Medium · Effort S** · Review: [M2](../code-review.md#m2-show-the-recipe-title-once-the-heading-is-really-gone)
 
-**Where:** [`RecipeDetailsView.swift:85-89`](../../coffee-journey/coffee-journey/Views/Coffee/Details/RecipeDetailsView.swift#L85-L89)
+**Where:** [`RecipeDetailsView.swift:86-90`](../../coffee-journey/coffee-journey/Views/Coffee/Details/RecipeDetailsView.swift#L86-L90)
 
 **Problem:** The title appears in the bar after a fixed 60 points of scrolling, but the heading grows with its length and the text size. With two lines, the title appears twice while half of the heading is still visible.
 
@@ -107,7 +107,7 @@ M2 is not an accessibility finding, but it depends on the text size and is small
 
 **Medium · Effort S** · Review: [X6](../code-review.md#x6-shelf-rows-leave-out-what-their-icons-mean)
 
-**Where:** [`CoffeeShelfEntryView.swift:31-32`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L31-L32), [`CoffeeShelfEntryView.swift:107-119`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L107-L119), [`EquipmentShelfEntryView.swift:28-34`](../../coffee-journey/coffee-journey/Views/Equipment/EquipmentShelfEntryView.swift#L28-L34)
+**Where:** [`CoffeeShelfEntryView.swift:35-36`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L35-L36), [`CoffeeShelfEntryView.swift:111-123`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L111-L123), [`EquipmentShelfEntryView.swift:32-38`](../../coffee-journey/coffee-journey/Views/Equipment/EquipmentShelfEntryView.swift#L32-L38)
 
 **Problem:** Whether beans are resting, at their peak or stale is shown only by a symbol and a colour. The date and the percentage have no context either, so VoiceOver users hear roughly "2 weeks ago, 180 g, 72 %".
 
@@ -117,7 +117,7 @@ M2 is not an accessibility finding, but it depends on the text size and is small
 
 **Medium · Effort S** · Review: [X7](../code-review.md#x7-the-roast-level-is-shown-only-by-colour)
 
-**Where:** [`CoffeeBagIndicator.swift:24-36`](../../coffee-journey/coffee-journey/Views/Components/CoffeeBagIndicator.swift#L24-L36), [`RoastCategory+Color.swift:12-14`](../../coffee-journey/coffee-journey/Views/Components/RoastCategory+Color.swift#L12-L14), [`CoffeeDetailsHeaderView.swift:40-88`](../../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsHeaderView.swift#L40-L88)
+**Where:** [`CoffeeBagIndicator.swift:25-37`](../../coffee-journey/coffee-journey/Views/Components/CoffeeBagIndicator.swift#L25-L37), [`RoastCategory+Color.swift:13-15`](../../coffee-journey/coffee-journey/Views/Components/RoastCategory+Color.swift#L13-L15), [`CoffeeDetailsHeaderView.swift:41-89`](../../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsHeaderView.swift#L41-L89)
 
 **Problem:** Light, medium and dark roasts differ only in the colour of the bag and background. The light bag has a contrast of only 2.35:1 on white.
 
@@ -132,13 +132,13 @@ M2 is not an accessibility finding, but it depends on the text size and is small
 
 | Where | Used for | Light | Dark |
 | --- | --- | --- | --- |
-| [`CoffeeShelfEntryView.swift:139`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L139) | Beans 35–44 days old | 1.8 | 2.1 |
-| [`CoffeeShelfEntryView.swift:140`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L140) | 45–59 days | 2.2 | 2.6 |
-| [`CoffeeShelfEntryView.swift:141`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L141) | 60–67 days | 3.4 | 4.2 |
-| [`CoffeeShelfEntryView.swift:102`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L102), [`CoffeeShelfEntryView.swift:133`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L133) | Low supply, resting beans | 3.3 | 10.1 |
-| [`MaintenanceTemplateForm.swift:50`](../../coffee-journey/coffee-journey/Views/Equipment/Details/MaintenanceTemplateForm.swift#L50) | "New Step" | 2.2 | 8.4 |
-| [`CoffeeFormView.swift:33`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeFormView.swift#L33), [`RecipeFormContent.swift:115`](../../coffee-journey/coffee-journey/Views/Coffee/Details/RecipeFormContent.swift#L115) | Error messages | 3.6 | 5.0 |
-| [`RangeBar.swift:69`](../../coffee-journey/coffee-journey/Views/Components/RangeBar.swift#L69), [`RecipeRow.swift:22`](../../coffee-journey/coffee-journey/Views/Components/RecipeRow.swift#L22) | Sweet spot sparkles | 1.5 | 12.1 |
+| [`CoffeeShelfEntryView.swift:143`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L143) | Beans 35–44 days old | 1.8 | 2.1 |
+| [`CoffeeShelfEntryView.swift:144`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L144) | 45–59 days | 2.2 | 2.6 |
+| [`CoffeeShelfEntryView.swift:145`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L145) | 60–67 days | 3.4 | 4.2 |
+| [`CoffeeShelfEntryView.swift:106`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L106), [`CoffeeShelfEntryView.swift:137`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L137) | Low supply, resting beans | 3.3 | 10.1 |
+| [`MaintenanceTemplateForm.swift:54`](../../coffee-journey/coffee-journey/Views/Equipment/Details/MaintenanceTemplateForm.swift#L54) | "New Step" | 2.2 | 8.4 |
+| [`CoffeeFormView.swift:34`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeFormView.swift#L34), [`RecipeFormContent.swift:116`](../../coffee-journey/coffee-journey/Views/Coffee/Details/RecipeFormContent.swift#L116) | Error messages | 3.6 | 5.0 |
+| [`RangeBar.swift:73`](../../coffee-journey/coffee-journey/Views/Components/RangeBar.swift#L73), [`RecipeRow.swift:26`](../../coffee-journey/coffee-journey/Views/Components/RecipeRow.swift#L26) | Sweet spot sparkles | 1.5 | 12.1 |
 
 - [ ] Use `semanticNegative` at full strength for fading beans (5.4 and 6.4), and let the symbol show the phase.
 - [ ] Use it for error messages too.
@@ -161,7 +161,7 @@ M2 is not an accessibility finding, but it depends on the text size and is small
 
 **Medium · Effort S** · Review: [X11](../code-review.md#x11-tables-are-split-into-many-small-voiceover-stops)
 
-**Where:** [`BrewHistoryView.swift:84-142`](../../coffee-journey/coffee-journey/Views/Coffee/Details/BrewHistoryView.swift#L84-L142), [`BrewSummaryGrid.swift:29-36`](../../coffee-journey/coffee-journey/Views/Components/BrewSummaryGrid.swift#L29-L36), [`ConfirmCalibrationModalView.swift:27-39`](../../coffee-journey/coffee-journey/Views/Coffee/ConfirmCalibrationModalView.swift#L27-L39), [`CoffeeDetailsHeaderView.swift:41-87`](../../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsHeaderView.swift#L41-L87), [`EquipmentHeaderView.swift:18-65`](../../coffee-journey/coffee-journey/Views/Equipment/Details/EquipmentHeaderView.swift#L18-L65)
+**Where:** [`BrewHistoryView.swift:85-143`](../../coffee-journey/coffee-journey/Views/Coffee/Details/BrewHistoryView.swift#L85-L143), [`BrewSummaryGrid.swift:30-37`](../../coffee-journey/coffee-journey/Views/Components/BrewSummaryGrid.swift#L30-L37), [`ConfirmCalibrationModalView.swift:31-43`](../../coffee-journey/coffee-journey/Views/Coffee/ConfirmCalibrationModalView.swift#L31-L43), [`CoffeeDetailsHeaderView.swift:42-88`](../../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsHeaderView.swift#L42-L88), [`EquipmentHeaderView.swift:22-69`](../../coffee-journey/coffee-journey/Views/Equipment/Details/EquipmentHeaderView.swift#L22-L69)
 
 **Problem:** Labels, icons and values are separate elements. One brew in the history has an estimated 28 stops. In the calibration sheet, nothing connects a value to its "Current" or "New" column.
 
@@ -174,7 +174,7 @@ M2 is not an accessibility finding, but it depends on the text size and is small
 
 **Low · Effort S** · Review: [X16](../code-review.md#x16-the-coffee-rating-slider-is-named-after-its-value)
 
-**Where:** [`CoffeeFormView.swift:54-61`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeFormView.swift#L54-L61)
+**Where:** [`CoffeeFormView.swift:55-62`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeFormView.swift#L55-L62)
 
 **Problem:** The slider's label is its value, for example "3.0".
 
@@ -184,7 +184,7 @@ M2 is not an accessibility finding, but it depends on the text size and is small
 
 **Low · Effort S** · Review: [X17](../code-review.md#x17-steps-and-successful-saves-are-not-announced)
 
-**Where:** [`BrewDrinkModalView.swift:122-194`](../../coffee-journey/coffee-journey/Views/Coffee/BrewDrinkModalView.swift#L122-L194), [`AddCoffeeModalView.swift:75`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/AddCoffeeModalView.swift#L75)
+**Where:** [`BrewDrinkModalView.swift:126-198`](../../coffee-journey/coffee-journey/Views/Coffee/BrewDrinkModalView.swift#L126-L198), [`AddCoffeeModalView.swift:76`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/AddCoffeeModalView.swift#L76)
 
 **Problem:** "Next" replaces the page without moving the VoiceOver focus. The thumbs buttons also save and close the sheet, but nothing says so.
 
@@ -195,7 +195,7 @@ M2 is not an accessibility finding, but it depends on the text size and is small
 
 **Low · Effort S** · Review: [X18](../code-review.md#x18-symbols-and-short-units-may-be-read-out-badly)
 
-**Where:** [`RecipeRow.swift:40-54`](../../coffee-journey/coffee-journey/Views/Components/RecipeRow.swift#L40-L54), [`CoffeeDetailsHeaderView.swift:24-34`](../../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsHeaderView.swift#L24-L34), [`CoffeeShelfEntryView.swift:100`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L100), [`FormattedValueText.swift:33`](../../coffee-journey/coffee-journey/Views/Components/FormattedValueText.swift#L33)
+**Where:** [`RecipeRow.swift:44-58`](../../coffee-journey/coffee-journey/Views/Components/RecipeRow.swift#L44-L58), [`CoffeeDetailsHeaderView.swift:25-35`](../../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsHeaderView.swift#L25-L35), [`CoffeeShelfEntryView.swift:104`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L104), [`FormattedValueText.swift:33`](../../coffee-journey/coffee-journey/Views/Components/FormattedValueText.swift#L33)
 
 **Problem:** Arrows, tildes, slashes and ratios stand in for words, as in `18 g → 36 g · 1:2.0`. How VoiceOver reads them was not tested.
 
@@ -205,7 +205,7 @@ M2 is not an accessibility finding, but it depends on the text size and is small
 
 **Low · Effort S** · Review: [X19](../code-review.md#x19-some-headings-are-not-marked-as-headings)
 
-**Where:** [`CoffeeDetailsView.swift:36`](../../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsView.swift#L36), [`CoffeeDetailsView.swift:177`](../../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsView.swift#L177), [`EquipmentDetailsView.swift:31`](../../coffee-journey/coffee-journey/Views/Equipment/Details/EquipmentDetailsView.swift#L31), [`StatsSection.swift:49`](../../coffee-journey/coffee-journey/Views/Stats/StatsSection.swift#L49)
+**Where:** [`CoffeeDetailsView.swift:40`](../../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsView.swift#L40), [`CoffeeDetailsView.swift:181`](../../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsView.swift#L181), [`EquipmentDetailsView.swift:32`](../../coffee-journey/coffee-journey/Views/Equipment/Details/EquipmentDetailsView.swift#L32), [`StatsSection.swift:49`](../../coffee-journey/coffee-journey/Views/Stats/StatsSection.swift#L49)
 
 **Problem:** These texts look like headings but don't have the heading trait, so VoiceOver users can't jump between them.
 
@@ -215,7 +215,7 @@ M2 is not an accessibility finding, but it depends on the text size and is small
 
 **Low · Effort S** · Review: [X20](../code-review.md#x20-some-buttons-are-too-small)
 
-**Where:** [`ChecklistRow.swift:18-38`](../../coffee-journey/coffee-journey/Views/Components/ChecklistRow.swift#L18-L38), [`CoffeeDetailsView.swift:43`](../../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsView.swift#L43), [`ConsumptionSection.swift:122-128`](../../coffee-journey/coffee-journey/Views/Stats/ConsumptionSection.swift#L122-L128)
+**Where:** [`ChecklistRow.swift:18-38`](../../coffee-journey/coffee-journey/Views/Components/ChecklistRow.swift#L18-L38), [`CoffeeDetailsView.swift:47`](../../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsView.swift#L47), [`ConsumptionSection.swift:123-129`](../../coffee-journey/coffee-journey/Views/Stats/ConsumptionSection.swift#L123-L129)
 
 **Problem:** Their touch area is only about one line of text high. In the checklist, the empty space beside a step may not react.
 
@@ -225,7 +225,7 @@ M2 is not an accessibility finding, but it depends on the text size and is small
 
 **Low · Effort M** · Review: [X21](../code-review.md#x21-charts-rely-on-faint-or-similar-colours)
 
-**Where:** [`ConsumptionSection.swift:42`](../../coffee-journey/coffee-journey/Views/Stats/ConsumptionSection.swift#L42), [`BeanAgeChartView.swift:70-71`](../../coffee-journey/coffee-journey/Views/Coffee/Charts/BeanAgeChartView.swift#L70-L71), [`DialingInChartView.swift:73-75`](../../coffee-journey/coffee-journey/Views/Coffee/Charts/DialingInChartView.swift#L73-L75)
+**Where:** [`ConsumptionSection.swift:43`](../../coffee-journey/coffee-journey/Views/Stats/ConsumptionSection.swift#L43), [`BeanAgeChartView.swift:71-72`](../../coffee-journey/coffee-journey/Views/Coffee/Charts/BeanAgeChartView.swift#L71-L72), [`DialingInChartView.swift:77-79`](../../coffee-journey/coffee-journey/Views/Coffee/Charts/DialingInChartView.swift#L77-L79)
 
 **Problem:** The "Bought" bars have a contrast of 1.7:1. Good and bad brews in "Best by Bean Age" differ by only 1.6:1 in light mode. The spoken text of the dialing-in chart leaves out the date.
 
@@ -237,7 +237,7 @@ M2 is not an accessibility finding, but it depends on the text size and is small
 
 **Low · Effort S** · Review: [X22](../code-review.md#x22-some-controls-have-misleading-names)
 
-**Where:** [`EquipmentDetailsView.swift:60`](../../coffee-journey/coffee-journey/Views/Equipment/Details/EquipmentDetailsView.swift#L60), [`MaintenanceView.swift:51`](../../coffee-journey/coffee-journey/Views/Equipment/Details/MaintenanceView.swift#L51), [`EquipmentFormView.swift:77`](../../coffee-journey/coffee-journey/Views/Equipment/EquipmentFormView.swift#L77), [`CoffeeFormView.swift:65`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeFormView.swift#L65)
+**Where:** [`EquipmentDetailsView.swift:61`](../../coffee-journey/coffee-journey/Views/Equipment/Details/EquipmentDetailsView.swift#L61), [`MaintenanceView.swift:52`](../../coffee-journey/coffee-journey/Views/Equipment/Details/MaintenanceView.swift#L52), [`EquipmentFormView.swift:78`](../../coffee-journey/coffee-journey/Views/Equipment/EquipmentFormView.swift#L78), [`CoffeeFormView.swift:66`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeFormView.swift#L66)
 
 **Problem:** "Add Maintenance" either sets up a checklist or opens it, and the checklist is titled "Maintenance Template". The notes field for equipment is called "Tasting notes, brew methods, etc.", and field names disappear once text is entered.
 
