@@ -36,7 +36,7 @@ Reads and writes take different paths ([ADR 0002](decisions/0002-read-with-query
 
 The compiler enforces part of this. The app can read the stored properties of a model but not change them, because they are `public internal(set)`. Repositories and single use cases are internal to the package. Nothing stops a view from inserting or deleting a model through the `ModelContext`, so that part remains a convention.
 
-Don't use `package(set)` for the models. SwiftData finds the property of a query by comparing key paths, and a bug in the Swift compiler makes those of the app and the package differ. Debug builds still work, but the release build crashes at launch. `QueryKeyPathTests` in the app's test target checks this. Add a property there when a view starts to filter or sort by it.
+Don't use `package(set)` for the models. SwiftData finds the property of a query by comparing key paths, and a bug in the Swift compiler makes those of the app and the package differ. Debug builds still work, but the release build crashes at launch. `SourceRulesTests` in the package checks the setters of every property. `QueryKeyPathTests` in the app's test target compares the key paths of some queried properties, to show that `internal(set)` still works with a new compiler.
 
 All of this runs on the main actor, which is the default isolation for the app, the package and their tests. The package doesn't inherit the build settings of the app, so its Swift settings are repeated in [`Package.swift`](../coffee-journey/CoffeeCore/Package.swift). Keep both the same.
 
@@ -63,7 +63,7 @@ All of this runs on the main actor, which is the default isolation for the app, 
 
 - **Making something available to the app:** mark it `public`. A public struct also needs a written `public init` if the app creates it. Leave everything else internal.
 - **In the Xcode project:** `CoffeeCore` is added as a folder and its libraries are linked to the app target. Don't add it as a package dependency, because Xcode then hides its tests from the schemes and test plans of the app.
-- **`check.sh`:** the compiler doesn't notice if the package imports SwiftUI or UIKit, or if a new schema version has public setters. [`check.sh`](../coffee-journey/CoffeeCore/check.sh) finds both. Nothing runs it automatically.
+- **Rules the compiler doesn't check:** it doesn't notice if the package imports a UI framework, or if a new schema version has public or `package(set)` setters. [`SourceRulesTests`](../coffee-journey/CoffeeCore/Tests/CoffeeCoreTests/SourceRulesTests.swift) reads the source files and finds both. If the package needs another framework that has nothing to do with the UI, add it to the list there. The tests are skipped on a device, because it can't read the files.
 
 ## Domain model
 
@@ -160,7 +160,7 @@ sequenceDiagram
 To change a stored property:
 
 1. Copy the latest schema to a new `SchemaV*` and make the change there. Leave released versions untouched.
-2. Declare new stored properties as `public internal(set) var`, not `package(set)`, and extend the public initializers. Then run `CoffeeCore/check.sh`.
+2. Declare new stored properties as `public internal(set) var`, not `package(set)`, and extend the public initializers. `SourceRulesTests` fails if a property has another setter.
 3. Add the schema and a migration stage to `CoffeeJourneyMigrationPlan`. A lightweight stage is enough for a new optional property. Use a custom stage if existing data has to be transformed.
 4. Point the typealiases in `Models/` and the schema in `ContainerFactory` at the new version.
 5. For a custom stage, add a test to `MigrationTests`. The tests there open older stores through `ContainerFactory`, so they always migrate to the current version.

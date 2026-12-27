@@ -45,8 +45,8 @@ The business logic moves into one local Swift package, `CoffeeCore`. The UI stay
 ## Consequences
 
 - The compiler stops views from changing the properties of a model, and the business logic from using the app's views and presentation code.
-- The compiler does not stop the package from importing SwiftUI, or a new schema version from having public or `package(set)` setters. A script in the package checks both, but it has to be run.
-- A test in the app compares the key paths of the queried properties with those of the models. New ones have to be added to it by hand.
+- The compiler does not stop the package from importing SwiftUI, or a new schema version from having public or `package(set)` setters. A test in the package reads the source files and checks both. It is skipped on a device, which can't read them.
+- A test in the app compares the key paths of some queried properties with those of the models. It shows that `internal(set)` still works with a new compiler. Its list doesn't have to be complete, because the test in the package checks the setters of every property.
 - Views can still insert or delete models through the `ModelContext`. That part of ADR 0002 remains a convention.
 - The tests of the business logic can run on macOS without a simulator. They don't replace a check on iOS, because the two systems can behave differently.
 - A widget or another app could reuse the logic. It would also need access to the store, which this decision does not cover.
