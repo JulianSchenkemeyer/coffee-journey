@@ -1,5 +1,5 @@
 //
-//  EquipmentRepository.swift
+//  EquipmentRepositoryTests.swift
 //  coffee-journey
 //
 //  Created by Julian Schenkemeyer on 11.03.26.

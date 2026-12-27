@@ -1,5 +1,5 @@
 //
-//  CoffeeRepo.swift
+//  CoffeeRepository.swift
 //  coffee-journey
 //
 //  Created by Julian Schenkemeyer on 24.10.25.

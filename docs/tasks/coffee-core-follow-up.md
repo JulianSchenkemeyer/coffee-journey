@@ -412,7 +412,7 @@ No behaviour changes. One commit is enough.
 
 **Effort S · Not tried**
 
-- [ ] Correct the file name in the header comment of these files. `EquipmentShelfView.swift` also has a second, pasted header.
+- [x] Correct the file name in the header comment of these files. `EquipmentShelfView.swift` also has a second, pasted header.
 
   | File | Header says |
   | --- | --- |
@@ -429,8 +429,8 @@ No behaviour changes. One commit is enough.
   | `CoffeeRepositoryTests.swift` | `CoffeeRepositoryTest.swift` |
   | `EquipmentRepositoryTests.swift` | `EquipmentRepository.swift` |
 
-- [ ] In `SwiftDataPersistenceContext.swift`, refer to `PersistenceTransaction.swift` instead of `SwiftDataPersistenceTransaction.swift`.
-- [ ] Move `RoastCategory` from `CreateCoffeeRequest.swift` to `CoffeeModel.swift`.
+- [x] In `SwiftDataPersistenceContext.swift`, refer to `PersistenceTransaction.swift` instead of `SwiftDataPersistenceTransaction.swift`.
+- [x] Move `RoastCategory` from `CreateCoffeeRequest.swift` to `CoffeeModel.swift`.
 
 **Done when:** this prints nothing in `coffee-journey/`:
 

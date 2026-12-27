@@ -65,3 +65,7 @@ extension Coffee: SearchableModel {
         }
     }
 }
+
+public enum RoastCategory: String, Codable, CaseIterable {
+    case light, medium, dark
+}
