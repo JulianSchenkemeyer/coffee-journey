@@ -7,7 +7,7 @@
 import CoffeeCore
 import Foundation
 import SwiftUI
-import CoffeeSampleData
+import SwiftData
 
 
 struct ConfirmCalibrationModalView: View {
@@ -92,19 +92,23 @@ private struct ComparisonRow<V: Equatable, F: FormatStyle>: View where F.FormatI
     }
 }
 
-#Preview {
-    @Previewable let request = CalibrateRecipeRequest(
-        recipe: .Mock.espresso,
-        temperature: 96,
-        grindSetting: 20.0,
-        extractionTime: 300,
-        amountBeans: 20.0,
-        output: 40.0
-    )
-    
+#Preview(traits: .sampleData) {
+    @Previewable @Query(filter: #Predicate<Coffee> { $0.name == "Apas" }) var coffees: [Coffee]
+
     Text("test")
         .sheet(isPresented: .constant(true)) {
-            ConfirmCalibrationModalView(recipe: .Mock.espresso, request: request)
-                .presentationDetents([.fraction(0.45)])
+            if let recipe = coffees.first?.lastUsedRecipe {
+                let request = CalibrateRecipeRequest(
+                    recipe: recipe,
+                    temperature: 96,
+                    grindSetting: 9.4,
+                    extractionTime: 32,
+                    amountBeans: 19.0,
+                    output: 38.5
+                )
+
+                ConfirmCalibrationModalView(recipe: recipe, request: request)
+                    .presentationDetents([.fraction(0.45)])
+            }
         }
 }

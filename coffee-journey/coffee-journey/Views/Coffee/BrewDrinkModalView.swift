@@ -7,7 +7,7 @@
 
 import CoffeeCore
 import SwiftUI
-import CoffeeSampleData
+import SwiftData
 
 
 struct BrewDrinkModalView: View {
@@ -203,6 +203,11 @@ struct BrewDrinkModalView: View {
 }
 
 
-#Preview {
-    BrewDrinkModalView(coffee: Coffee.Mock.espresso)
+#Preview(traits: .sampleData) {
+    // Found by name, so that it stays the same coffee when its amount changes.
+    @Previewable @Query(filter: #Predicate<Coffee> { $0.name == "Apas" }) var coffees: [Coffee]
+
+    if let coffee = coffees.first {
+        BrewDrinkModalView(coffee: coffee)
+    }
 }

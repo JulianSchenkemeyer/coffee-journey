@@ -350,9 +350,9 @@ Each group is one branch. Work through them in order.
 
 **Problem:** They lack `.sampleData`. According to the code, confirming in the first four crashes, because no use cases are injected. The search has no store, so it never finds anything.
 
-- [ ] Add `traits: .sampleData`.
-- [ ] In the four sheets, use a coffee from the store with `@Previewable @Query` instead of a mock. A mock is shared and keeps its changes while the previews run.
-- [ ] Search for a term that exists in the sample data, such as "Apas".
+- [x] Add `traits: .sampleData`.
+- [x] In the four sheets, use a coffee from the store with `@Previewable @Query` instead of a mock. A mock is shared and keeps its changes while the previews run.
+- [x] Search for a term that exists in the sample data, such as "Apas".
 
 **Done when:** confirming works in the four interactive previews, and the search preview shows results.
 
