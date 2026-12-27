@@ -29,7 +29,8 @@
       shouldUseLaunchSchemeArgsEnv = "YES">
       <TestPlans>
          <TestPlanReference
-            reference = "container:coffee-journey.xctestplan">
+            reference = "container:coffee-journey.xctestplan"
+            default = "YES">
          </TestPlanReference>
       </TestPlans>
       <Testables>
