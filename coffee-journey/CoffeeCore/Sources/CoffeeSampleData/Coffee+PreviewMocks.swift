@@ -1,9 +1,12 @@
-import CoffeeCore
 import Foundation
 
 // MARK: - Coffee Preview Mocks
 // These mocks are intended for SwiftUI previews and tests.
 #if DEBUG
+// The mocks set properties that only `CoffeeCore` can change.
+@testable import CoffeeCore
+
+
 extension Coffee {
     @MainActor
     public struct Mock {

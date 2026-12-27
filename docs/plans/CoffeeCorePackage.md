@@ -39,7 +39,7 @@ The upgrade check compared only the number of records, not their values. Step 8 
 
 - [x] Accept the ADR, or change it first.
 - [x] Merge or pause other open work. Step 3 moves most files outside the views, so parallel branches would conflict.
-- [ ] Export the store from the device and keep the copy. It is needed in step 8.
+- [x] Export the store from the device and keep the copy. It is needed in step 8.
 - [x] Run all tests and note the number: 209 on `371204b`.
 
 **Verify:** a copy of the exported store opens and has the expected coffees and brews. All tests pass.
@@ -154,19 +154,21 @@ Behaviour that no test covers can still have changed. The check on the device in
 
 ## Step 5: Restrict the setters
 
-- [x] Change the 69 stored properties of the `SchemaV6` models and `GrinderOptions` from `public var` to `public package(set) var`.
+- [x] Change the 69 stored properties of the `SchemaV6` models and `GrinderOptions` from `public var` to `public internal(set) var`. The first version used `package(set)`, which made the release build crash at launch. The [ADR](../decisions/NNNN-move-the-business-logic-into-a-package.md) explains why.
+- [x] Import `CoffeeCore` with `@testable` inside `#if DEBUG` in the sample data files that set properties.
+- [x] Add `QueryKeyPathTests` to the app tests. It fails if SwiftData could not find a property that a view queries.
 - [x] Extend `check.sh` before its last line. It checks the newest schema, so a later version with a public setter is noticed too:
 
   ```sh
   schema=$(ls CoffeeCore/Persistence/Schema/SchemaV*.swift | sort -V | tail -1)
   [ -f "$schema" ] || { echo "error: no schema found"; exit 1; }
-  if grep -nE '^[^/]*public var ' "$schema" | grep -v '{'; then
-      echo "error: stored properties in $schema need 'public package(set) var'"
+  if grep -nE '^[^/]*public (package\(set\) )?var ' "$schema" | grep -v '{'; then
+      echo "error: stored properties in $schema need 'public internal(set) var'"
       failed=1
   fi
   ```
 
-**Verify:** everything builds, all tests pass and `check.sh` succeeds. Then write `coffee.amountLeft = 9` in a view: it must not compile. Remove it again.
+**Verify:** everything builds, all tests pass and `check.sh` succeeds. The Release build also starts in a simulator and shows the shelf: building it is not enough. Then write `coffee.amountLeft = 9` in a view: it must not compile. Remove it again.
 
 **Outcome:** the compiler enforces the write rule of [ADR 0002](../decisions/0002-read-with-query-write-through-use-cases.md). Inserting and deleting through the `ModelContext` remains possible and stays a convention.
 
@@ -197,8 +199,8 @@ The rehearsal made nearly everything public. Step 3 was more careful and already
 
 ## Step 8: Check with real data and release
 
-- [ ] Open a copy of the real store with the new app in a simulator, without changing anything in the app.
-- [ ] Compare all values before and after. Keep the `-wal` and `-shm` files next to each store, because they can hold recent changes:
+- [x] Open a copy of the real store with the new app in a simulator, without changing anything in the app.
+- [x] Compare all values before and after. Keep the `-wal` and `-shm` files next to each store, because they can hold recent changes:
 
   ```sh
   dump() {

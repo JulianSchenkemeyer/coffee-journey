@@ -28,7 +28,7 @@ The business logic moves into one local Swift package, `CoffeeCore`. The UI stay
 
 - **Dependencies:** the app uses the package, never the other way round. `CoffeeCore` does not import SwiftUI.
 - **Persistence:** it is part of `CoffeeCore`. Views still read with `@Query` and write through use cases, so ADR 0002 stays in place.
-- **Setters:** the stored properties of the current models are `public package(set)`. The app can read them, but only code in the package can change them.
+- **Setters:** the stored properties of the current models are `public internal(set)`. The app can read them, but only `CoffeeCore` can change them. `CoffeeSampleData` gets access with `@testable import`, in debug builds only.
 - **Schema versions:** `SchemaV6` gets these access modifiers although it is already in use. ADR 0005 forbids changing such a version so that it keeps describing the stored data. Access modifiers don't affect what is stored.
 - **Platforms:** the package targets the same iOS version as the app ([ADR 0008](0008-target-the-newest-ios-release.md)). It also supports macOS, only so that its tests can run without a simulator.
 - **Release:** the split is released on its own, before the next schema version. If a store then fails to open, the cause is clear.
@@ -38,13 +38,15 @@ The business logic moves into one local Swift package, `CoffeeCore`. The UI stay
 - **Keep one app target:** this needs no work, and the folders already keep the code tidy. The separation would remain a convention.
 - **A separate package for the UI:** nothing else would use it. Many shared components need the domain types anyway, and the assets would have to move as well.
 - **A separate package for persistence:** the logic works directly on the SwiftData classes. Separating the two would need a second set of models.
+- **`public package(set)` for the setters:** this was the first choice, because it also gives `CoffeeSampleData` access. The release build then crashed at launch. SwiftData compares the key paths of the app with those of the package, and with `package(set)` the Swift compiler (6.4.4) creates different ones. Debug builds worked, so the tests didn't notice.
 - **Hide SwiftData behind plain structs:** the UI would no longer depend on SwiftData, but we would need mapping code and a replacement for `@Query`. This contradicts ADR 0002.
 - **One package per feature:** the routers and sheets connect all features, so this would add work without much benefit at the current size.
 
 ## Consequences
 
 - The compiler stops views from changing the properties of a model, and the business logic from using the app's views and presentation code.
-- The compiler does not stop the package from importing SwiftUI, or a new schema version from having public setters. A script in the package checks both, but it has to be run.
+- The compiler does not stop the package from importing SwiftUI, or a new schema version from having public or `package(set)` setters. A script in the package checks both, but it has to be run.
+- A test in the app compares the key paths of the queried properties with those of the models. New ones have to be added to it by hand.
 - Views can still insert or delete models through the `ModelContext`. That part of ADR 0002 remains a convention.
 - The tests of the business logic can run on macOS without a simulator. They don't replace a check on iOS, because the two systems can behave differently.
 - A widget or another app could reuse the logic. It would also need access to the store, which this decision does not cover.

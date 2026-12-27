@@ -34,7 +34,9 @@ Reads and writes take different paths ([ADR 0002](decisions/0002-read-with-query
 - **Reads:** views load models with `@Query` or follow relationships such as `coffee.brews`. They don't go through repositories.
 - **Writes:** views call a use case. The use case changes the models and saves through a repository. Views never save the store themselves.
 
-The compiler enforces part of this. The app can read the stored properties of a model but not change them, because they are `public package(set)`. Repositories and single use cases are internal to the package. Nothing stops a view from inserting or deleting a model through the `ModelContext`, so that part remains a convention.
+The compiler enforces part of this. The app can read the stored properties of a model but not change them, because they are `public internal(set)`. Repositories and single use cases are internal to the package. Nothing stops a view from inserting or deleting a model through the `ModelContext`, so that part remains a convention.
+
+Don't use `package(set)` for the models. SwiftData finds the property of a query by comparing key paths, and a bug in the Swift compiler makes those of the app and the package differ. Debug builds still work, but the release build crashes at launch. `QueryKeyPathTests` in the app's test target checks this. Add a property there when a view starts to filter or sort by it.
 
 All of this runs on the main actor, which is the default isolation for the app, the package and their tests. The package doesn't inherit the build settings of the app, so its Swift settings are repeated in [`Package.swift`](../coffee-journey/CoffeeCore/Package.swift). Keep both the same.
 
@@ -158,7 +160,7 @@ sequenceDiagram
 To change a stored property:
 
 1. Copy the latest schema to a new `SchemaV*` and make the change there. Leave released versions untouched.
-2. Declare new stored properties as `public package(set) var` and extend the public initializers. Then run `CoffeeCore/check.sh`.
+2. Declare new stored properties as `public internal(set) var`, not `package(set)`, and extend the public initializers. Then run `CoffeeCore/check.sh`.
 3. Add the schema and a migration stage to `CoffeeJourneyMigrationPlan`. A lightweight stage is enough for a new optional property. Use a custom stage if existing data has to be transformed.
 4. Point the typealiases in `Models/` and the schema in `ContainerFactory` at the new version.
 5. For a custom stage, add a test to `MigrationTests`. The tests there open older stores through `ContainerFactory`, so they always migrate to the current version.
@@ -184,10 +186,10 @@ To add a screen, add a case to `Router.Route` or `SheetCoordinator.ActiveSheet` 
 
 ## Tests, previews and sample data
 
-- **Tests** use Swift Testing. Those of the business logic are in `CoffeeCoreTests`, grouped into `Models`, `Persistence`, `Projections` and `UseCases`. Those of the presentation code are in the app's test target `coffee-journey-tests`. They run against real repositories on an in-memory store instead of mocks ([ADR 0007](decisions/0007-test-with-an-in-memory-store.md)). Migration tests use a store on disk.
+- **Tests** use Swift Testing. Those of the business logic are in `CoffeeCoreTests`, grouped into `Models`, `Persistence`, `Projections` and `UseCases`. Those of the presentation code, and of how the app queries the models, are in the app's test target `coffee-journey-tests`. They run against real repositories on an in-memory store instead of mocks ([ADR 0007](decisions/0007-test-with-an-in-memory-store.md)). Migration tests use a store on disk.
 - **Running the tests:** the `coffee-journey` scheme runs both test targets on iOS, through `coffee-journey.xctestplan`. While working on the business logic, `swift test` in `coffee-journey/CoffeeCore/` is faster, because it runs on macOS without a simulator. It doesn't replace a run on iOS, because the two systems can behave differently.
-- **Previews** use `#Preview(traits: .sampleData)`, which provides an in-memory store with sample data and all use cases. The sample data is in `CoffeeSampleData`, because code in the app can't change models. Sample data and preview helpers exist only in debug builds, so previews have to be wrapped in `#if DEBUG` as well.
-- **Release build:** debug builds and tests don't notice a missing `#if DEBUG`. Before merging, run this in `coffee-journey/`:
+- **Previews** use `#Preview(traits: .sampleData)`, which provides an in-memory store with sample data and all use cases. The sample data is in `CoffeeSampleData`, because code in the app can't change models. Files that set properties directly use `@testable import CoffeeCore` inside `#if DEBUG`. Sample data and preview helpers exist only in debug builds, so previews have to be wrapped in `#if DEBUG` as well.
+- **Release build:** debug builds and tests don't notice a missing `#if DEBUG`, and some crashes only happen in a release build. Before merging, run this in `coffee-journey/`, then install the app in a simulator and start it:
 
   ```sh
   xcodebuild build -scheme coffee-journey -configuration Release \
