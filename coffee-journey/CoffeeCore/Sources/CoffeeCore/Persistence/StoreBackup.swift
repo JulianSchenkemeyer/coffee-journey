@@ -13,12 +13,8 @@ import SwiftData
 ///
 /// The copy may only be made while no container has the store open. Otherwise the copied
 /// files might not match each other.
-public struct StoreBackup {
+struct StoreBackup {
     let storeURL: URL
-
-    public init(storeURL: URL) {
-        self.storeURL = storeURL
-    }
 
     private var directory: URL {
         storeURL.deletingLastPathComponent().appending(path: "MigrationBackup", directoryHint: .isDirectory)
@@ -35,7 +31,7 @@ public struct StoreBackup {
     }
 
     /// The files of the store and of its copy, as far as they exist.
-    public var existingFiles: [URL] {
+    var existingFiles: [URL] {
         (Self.files(of: storeURL) + Self.files(of: copyURL)).filter(Self.exists)
     }
 

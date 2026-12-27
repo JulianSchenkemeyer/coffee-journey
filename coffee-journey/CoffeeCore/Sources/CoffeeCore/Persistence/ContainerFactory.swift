@@ -15,7 +15,12 @@ public enum ContainerFactory {
     private static let isPreview = ProcessInfo.processInfo
             .environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
 
-    public static let defaultConfiguration = ModelConfiguration(isStoredInMemoryOnly: false)
+    private static let defaultConfiguration = ModelConfiguration(isStoredInMemoryOnly: false)
+
+    /// The files of the store on disk and of its copy from before a migration, as far as they exist.
+    public static var storeFiles: [URL] {
+        StoreBackup(storeURL: defaultConfiguration.url).existingFiles
+    }
     
     /// Opens the store on disk, and migrates it if it has an older schema. The store is copied
     /// before a migration, and not migrated if that fails. The copy is deleted once the store is
