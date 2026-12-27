@@ -23,8 +23,8 @@
 
 /* Begin PBXFileReference section */
 		2400038C30E03B0A00A9E3E1 /* coffee-journey.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = "coffee-journey.xctestplan"; sourceTree = "<group>"; };
-		24C0FFEE2FE0000400A1B2C3 /* CoffeeCore */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = CoffeeCore; sourceTree = "<group>"; };
 		24BDA1712F5DC82C00895E7C /* coffee-journey-tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "coffee-journey-tests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		24C0FFEE2FE0000400A1B2C3 /* CoffeeCore */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = CoffeeCore; sourceTree = "<group>"; };
 		24CFACB82EABCA19004C952A /* coffee-journey.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "coffee-journey.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
