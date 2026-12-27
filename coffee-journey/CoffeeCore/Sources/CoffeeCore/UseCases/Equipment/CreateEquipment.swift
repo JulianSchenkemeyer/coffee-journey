@@ -18,7 +18,7 @@ struct CreateEquipment {
             name: identity.name,
             brand: identity.brand,
             type: request.type.rawValue,
-            notes: request.notes,
+            notes: request.notes.trimmingCharacters(in: .whitespacesAndNewlines),
             grinderOptions: EquipmentRules.grinderOptions(request.grinderOptions, for: request.type)
         )
         return try repository.create(newEquipment)
