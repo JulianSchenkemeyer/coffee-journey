@@ -8,7 +8,7 @@
 import CoffeeCore
 import Foundation
 import SwiftUI
-import CoffeeSampleData
+import SwiftData
 
 
 struct ConfirmEmptyingModalView: View {
@@ -61,10 +61,15 @@ struct ConfirmEmptyingModalView: View {
 }
 
 
-#Preview {
+#Preview(traits: .sampleData) {
+    // Found by name, so that it stays the same coffee when its amount changes.
+    @Previewable @Query(filter: #Predicate<Coffee> { $0.name == "Apas" }) var coffees: [Coffee]
+
     Text("test")
         .sheet(isPresented: .constant(true)) {
-            ConfirmEmptyingModalView(coffee: .Mock.espresso)
-                .presentationDetents([.fraction(0.25)])
+            if let coffee = coffees.first {
+                ConfirmEmptyingModalView(coffee: coffee)
+                    .presentationDetents([.fraction(0.25)])
+            }
         }
 }

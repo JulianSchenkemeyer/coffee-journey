@@ -43,6 +43,6 @@ struct SearchResultsView<T: SearchableModel, R: ResultRowRenderer>: View where R
 }
 
 
-#Preview {
-    SearchResultsView(searchTerm: "Test", renderer: CoffeeRowRenderer(), selection: .constant(nil))
+#Preview(traits: .sampleData) {
+    SearchResultsView(searchTerm: "Apas", renderer: CoffeeRowRenderer(), selection: .constant(nil))
 }
