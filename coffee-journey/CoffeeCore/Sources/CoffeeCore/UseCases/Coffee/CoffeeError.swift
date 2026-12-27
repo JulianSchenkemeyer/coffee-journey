@@ -5,7 +5,7 @@
 import Foundation
 
 
-enum CoffeeError: PresentableError {
+nonisolated enum CoffeeError: PresentableError {
 
     case missingNameOrRoaster
     case duplicate
@@ -13,7 +13,7 @@ enum CoffeeError: PresentableError {
     case invalidRating
     case roastedInFuture
 
-    nonisolated var content: (title: String, description: String) {
+    var content: (title: String, description: String) {
         switch self {
         case .missingNameOrRoaster:
             return (title: "Name or roaster missing", description: "A coffee needs a name and a roaster.")
@@ -26,9 +26,5 @@ enum CoffeeError: PresentableError {
         case .roastedInFuture:
             return (title: "Roast date not possible", description: "The roast date can't be in the future.")
         }
-    }
-
-    nonisolated var errorDescription: String? {
-        content.description
     }
 }
