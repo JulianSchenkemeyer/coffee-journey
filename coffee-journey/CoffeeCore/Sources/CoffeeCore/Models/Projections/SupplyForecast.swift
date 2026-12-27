@@ -8,7 +8,7 @@ import Foundation
 
 // Typical dose of the latest brews and how many more brews the remaining beans allow at that dose.
 public struct SupplyForecast {
-    public static let sampleSize = 5
+    static let sampleSize = 5
 
     public let gramsPerBrew: Double
     public let brewsLeft: Int

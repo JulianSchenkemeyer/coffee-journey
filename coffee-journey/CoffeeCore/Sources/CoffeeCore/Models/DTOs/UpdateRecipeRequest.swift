@@ -8,16 +8,16 @@
 /// New values for a recipe. `nil` leaves the recipe's range untouched.
 /// Brewer and grinder are missing on purpose: they are fixed once a recipe exists.
 public struct UpdateRecipeRequest {
-    public var temperature: Int?
-    public var grindSetting: Double?
-    public var extractionTime: Int?
-    public var amountBeans: Double?
-    public var output: Double?
+    var temperature: Int?
+    var grindSetting: Double?
+    var extractionTime: Int?
+    var amountBeans: Double?
+    var output: Double?
 }
 
 extension UpdateRecipeRequest {
     /// Keeps only the values that differ from what `recipe` currently suggests.
-    public init(
+    init(
         changing recipe: Recipe,
         temperature: Int,
         grindSetting: Double,

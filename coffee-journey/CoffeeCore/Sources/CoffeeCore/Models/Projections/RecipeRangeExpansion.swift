@@ -18,9 +18,9 @@ public struct RecipeRangeExpansion: Equatable {
 
     // Settings picked before brewing. Output and extraction time are measured results that
     // drift a little on almost every shot, so widening only those isn't a new sweet spot.
-    public static let dialedParameters: Set<Parameter> = [.amountBeans, .grindSetting, .temperature]
+    static let dialedParameters: Set<Parameter> = [.amountBeans, .grindSetting, .temperature]
 
-    public static let none = RecipeRangeExpansion(parameters: [])
+    static let none = RecipeRangeExpansion(parameters: [])
 
     public let parameters: Set<Parameter>
 

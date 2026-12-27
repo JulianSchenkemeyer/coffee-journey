@@ -10,10 +10,10 @@ import SwiftData
 
 
 public struct MaintenanceStepData {
-    public let id: PersistentIdentifier?
-    public let title: String
-    public let notes: String
-    public let sortOrder: Int
+    let id: PersistentIdentifier?
+    let title: String
+    let notes: String
+    let sortOrder: Int
 
     public init(id: PersistentIdentifier?, title: String, notes: String, sortOrder: Int) {
         self.id = id
@@ -24,7 +24,7 @@ public struct MaintenanceStepData {
 }
 
 public struct UpdateMaintenanceTemplateRequest {
-    public let steps: [MaintenanceStepData]
+    let steps: [MaintenanceStepData]
 
     public init(steps: [MaintenanceStepData]) {
         self.steps = steps

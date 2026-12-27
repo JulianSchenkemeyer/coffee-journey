@@ -6,13 +6,13 @@
 //
 
 public struct CreateRecipeRequest {
-    public let grinder: Equipment
-    public let brewer: Equipment
+    let grinder: Equipment
+    let brewer: Equipment
     
-    public let coffee: Coffee
-    public let temperature: Int
-    public let grindSetting: Double
-    public let extractionTime: Int
-    public let amountBeans: Double
-    public let output: Double
+    let coffee: Coffee
+    let temperature: Int
+    let grindSetting: Double
+    let extractionTime: Int
+    let amountBeans: Double
+    let output: Double
 }

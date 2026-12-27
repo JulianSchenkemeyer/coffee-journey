@@ -52,7 +52,7 @@ public enum StatsPeriod: CaseIterable, Hashable {
 public struct BrewStatistics {
     public let period: StatsPeriod
     /// From the start of the period's first day to the end of today.
-    public let interval: DateInterval
+    let interval: DateInterval
     public let brewCount: Int
 
     public let rhythm: Rhythm
@@ -89,7 +89,7 @@ public struct BrewStatistics {
     }
 
     /// The start of every bucket that overlaps `start...last`, oldest first, including empty ones.
-    public static func bucketStarts(from start: Date, to last: Date, unit: Calendar.Component, calendar: Calendar) -> [Date] {
+    static func bucketStarts(from start: Date, to last: Date, unit: Calendar.Component, calendar: Calendar) -> [Date] {
         guard var bucket = calendar.dateInterval(of: unit, for: start)?.start else { return [] }
 
         var starts: [Date] = []
@@ -107,23 +107,23 @@ public struct BrewStatistics {
 
 extension BrewStatistics {
     /// A brew with everything the stats need, read from the model once.
-    public struct BrewEntry {
-        public let date: Date
+    struct BrewEntry {
+        let date: Date
         /// The start of the day the brew was made on.
-        public let day: Date
-        public let weekday: Int
-        public let hour: Int
+        let day: Date
+        let weekday: Int
+        let hour: Int
         /// The start of the chart bucket the brew falls into.
-        public let bucket: Date
+        let bucket: Date
 
-        public let amountCoffee: Double
-        public let extractionTime: Int
-        public let isThumbsUp: Bool
-        public let taste: BrewTaste
-        public let ratio: Double?
+        let amountCoffee: Double
+        let extractionTime: Int
+        let isThumbsUp: Bool
+        let taste: BrewTaste
+        let ratio: Double?
 
-        public let coffee: Coffee?
-        public let recipe: Recipe?
+        let coffee: Coffee?
+        let recipe: Recipe?
 
         fileprivate init(_ brew: Brew, date: Date, bucketing: inout Bucketing) {
             let components = bucketing.calendar.dateComponents([.weekday, .hour], from: date)
@@ -143,9 +143,9 @@ extension BrewStatistics {
         }
     }
 
-    public struct RefillEntry {
-        public let amount: Double
-        public let bucket: Date
+    struct RefillEntry {
+        let amount: Double
+        let bucket: Date
     }
 
     /// Finds the bucket of a day, and remembers it for the other brews of that day.
@@ -197,7 +197,7 @@ extension BrewStatistics {
 
     /// When brews happen.
     public struct Rhythm {
-        public static let busiestDayCount = 3
+        static let busiestDayCount = 3
 
         /// Brews per day, counted from the first day with a brew in the period, so a period that
         /// starts before the first brew isn't diluted by days that had no chance of one.
@@ -211,7 +211,7 @@ extension BrewStatistics {
         /// The days with the most brews, most brews first and more recent first on a tie.
         public let busiestDays: [DayCount]
 
-        public init(brews: [BrewEntry], today: Date, calendar: Calendar) {
+        init(brews: [BrewEntry], today: Date, calendar: Calendar) {
             let countsByDay = Dictionary(grouping: brews, by: \.day).mapValues(\.count)
 
             if let firstDay = countsByDay.keys.min() {
@@ -274,7 +274,7 @@ extension BrewStatistics {
         /// One entry per bucket of the period, including empty ones.
         public let buckets: [ConsumptionBucket]
 
-        public init(brews: [BrewEntry], refills: [RefillEntry], bucketStarts: [Date]) {
+        init(brews: [BrewEntry], refills: [RefillEntry], bucketStarts: [Date]) {
             gramsBrewed = brews.map(\.amountCoffee).reduce(0, +)
             gramsBought = refills.map(\.amount).reduce(0, +)
             averageDose = brews.isEmpty ? nil : gramsBrewed / Double(brews.count)
@@ -341,7 +341,7 @@ extension BrewStatistics {
         public let averageExtractionTime: Double?
         public let tasteBalance: TasteBalance
 
-        public init(brews: [BrewEntry], bucketStarts: [Date]) {
+        init(brews: [BrewEntry], bucketStarts: [Date]) {
             thumbsUpRate = Self.thumbsUpRate(of: brews)
 
             let brewsByBucket = Dictionary(grouping: brews, by: \.bucket)
@@ -405,7 +405,7 @@ extension BrewStatistics {
             let grinder: PersistentIdentifier?
         }
 
-        public init(brews: [BrewEntry]) {
+        init(brews: [BrewEntry]) {
             coffee = Self.favorite(in: brews, key: { $0.coffee?.persistentModelID }, subject: \.coffee)
             roaster = Self.favorite(in: brews, key: { $0.coffee?.roaster }, subject: { $0.coffee?.roaster })
             roast = Self.favorite(in: brews, key: { $0.coffee?.roast }, subject: { $0.coffee?.roast })
