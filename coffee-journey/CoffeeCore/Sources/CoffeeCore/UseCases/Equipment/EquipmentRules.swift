@@ -14,9 +14,11 @@ enum EquipmentRules {
         return (name, brand.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
-    /// Only grinders carry options, so retyping a grinder clears them.
+    /// Only grinders carry options, so retyping a grinder clears them. The starting point is rounded,
+    /// because the stepper of the form adds up rounding errors.
     static func grinderOptions(_ options: GrinderOptions?, for type: EquipmentType) -> GrinderOptions? {
-        type == .grinder ? options : nil
+        guard type == .grinder, let options else { return nil }
+        return GrinderOptions(isStepless: options.isStepless, startingPoint: options.startingPoint.roundTo(places: 1))
     }
 
     /// Returns the steps with trimmed texts if each one has a title.

@@ -231,21 +231,23 @@ struct EquipmentUseCasesTests {
         }
     }
 
-    @Test func equipmentNamesAreStoredWithoutSurroundingSpaces() throws {
+    @Test func equipmentTextsAreStoredWithoutSurroundingSpaces() throws {
         let (repository, _, _) = try prepareEnvironment()
 
         let equipment = try CreateEquipment(repository: repository)(request: EquipmentRequest(
-            name: " Stagg EKG ", brand: "Fellow\n", type: .kettle, notes: ""
+            name: " Stagg EKG ", brand: "Fellow\n", type: .kettle, notes: " Matte black\n"
         ))
         #expect(equipment.name == "Stagg EKG")
         #expect(equipment.brand == "Fellow")
+        #expect(equipment.notes == "Matte black")
 
         // Only the name is required.
         try UpdateEquipment(repository: repository)(equipment: equipment, request: EquipmentRequest(
-            name: "\nStagg ", brand: " ", type: .kettle, notes: ""
+            name: "\nStagg ", brand: " ", type: .kettle, notes: "\nWhite "
         ))
         #expect(equipment.name == "Stagg")
         #expect(equipment.brand == "")
+        #expect(equipment.notes == "White")
     }
 
     @Test func onlyGrindersKeepGrinderOptions() throws {
@@ -266,6 +268,22 @@ struct EquipmentUseCasesTests {
             #expect(retyped.type == type)
             #expect(retyped.grinderOptions == nil)
         }
+    }
+
+    @Test func startingPointsAreStoredWithOneDecimal() throws {
+        let (repository, _, _) = try prepareEnvironment()
+        // What the stepper makes of 12.3 and 7.3.
+        let request = { (startingPoint: Double) in
+            EquipmentRequest(name: "C40", brand: "", type: .grinder, notes: "",
+                             grinderOptions: GrinderOptions(isStepless: true, startingPoint: startingPoint))
+        }
+
+        let grinder = try CreateEquipment(repository: repository)(request: request(12.299999999999999))
+        #expect(grinder.grinderOptions?.startingPoint == 12.3)
+        #expect(grinder.grinderOptions?.isStepless == true)
+
+        try UpdateEquipment(repository: repository)(equipment: grinder, request: request(7.299999999999999))
+        #expect(grinder.grinderOptions?.startingPoint == 7.3)
     }
 
     // MARK: - DeleteEquipment
