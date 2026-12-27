@@ -43,6 +43,14 @@ struct CoffeeUseCasesTests {
         return coffee
     }
 
+    private func makeRefillRequest(
+        amount: Double = 200,
+        roastDate: Date = .now,
+        keepsOldBeans: Bool = true
+    ) -> RefillRequest {
+        RefillRequest(amount: amount, roastDate: roastDate, keepsOldBeans: keepsOldBeans)
+    }
+
     private func makeCreateRequest(
         name: String = "Kenya AA",
         roaster: String = "Onyx",
@@ -211,15 +219,24 @@ struct CoffeeUseCasesTests {
         let tomorrow = Date.now.addingTimeInterval(24 * 60 * 60)
 
         let noBeans = #expect(throws: CoffeeError.self) {
-            try useCase(coffee: coffee, refill: Refill(amount: 0, roastDate: .now, date: .now))
+            try useCase(coffee: coffee, request: makeRefillRequest(amount: 0))
         }
         #expect(noBeans == .invalidAmount)
         let futureRoast = #expect(throws: CoffeeError.self) {
-            try useCase(coffee: coffee, refill: Refill(amount: 250, roastDate: tomorrow, date: .now))
+            try useCase(coffee: coffee, request: makeRefillRequest(roastDate: tomorrow))
         }
         #expect(futureRoast == .roastedInFuture)
+        // The amount is checked first.
+        let both = #expect(throws: CoffeeError.self) {
+            try useCase(coffee: coffee, request: makeRefillRequest(amount: 0, roastDate: tomorrow))
+        }
+        #expect(both == .invalidAmount)
         #expect(coffee.amountLeft == 50)
+        #expect(coffee.brewsSinceRefill == 3)
         #expect(coffee.refills.count == 1)
+        // A later save must not store anything left over from the rejected refills.
+        try context.save()
+        #expect(try ModelContext(context.container).fetchCount(FetchDescriptor<Refill>()) == 1)
     }
 
     // MARK: - DeleteCoffee
@@ -306,24 +323,22 @@ struct CoffeeUseCasesTests {
 
     // MARK: - RefillBeans
 
-    @Test func refillBeansAccumulatesAmount() throws {
+    @Test func refillBeansKeepingOldBeansAddsAmount() throws {
         let (repository, context) = try prepareEnvironment()
         let useCase = RefillBeans(repository: repository)
         let coffee = makeCoffee(amountLeft: 50.0, into: context)
-        let refill = Refill(amount: 200.0, roastDate: .now, date: .now)
 
-        try useCase(coffee: coffee, refill: refill, dumpRest: false)
+        try useCase(coffee: coffee, request: makeRefillRequest(keepsOldBeans: true))
 
         #expect(coffee.amountLeft == 250.0)
     }
 
-    @Test func refillBeansWithDumpRestReplacesAmount() throws {
+    @Test func refillBeansWithoutKeepingOldBeansReplacesAmount() throws {
         let (repository, context) = try prepareEnvironment()
         let useCase = RefillBeans(repository: repository)
         let coffee = makeCoffee(amountLeft: 50.0, into: context)
-        let refill = Refill(amount: 200.0, roastDate: .now, date: .now)
 
-        try useCase(coffee: coffee, refill: refill, dumpRest: true)
+        try useCase(coffee: coffee, request: makeRefillRequest(keepsOldBeans: false))
 
         #expect(coffee.amountLeft == 200.0)
     }
@@ -332,32 +347,38 @@ struct CoffeeUseCasesTests {
         let (repository, context) = try prepareEnvironment()
         let useCase = RefillBeans(repository: repository)
         let coffee = makeCoffee(into: context)   // starts with brewsSinceRefill = 3
-        let refill = Refill(amount: 200.0, roastDate: .now, date: .now)
 
-        try useCase(coffee: coffee, refill: refill)
+        try useCase(coffee: coffee, request: makeRefillRequest())
 
         #expect(coffee.brewsSinceRefill == 0)
     }
 
-    @Test func refillBeansUpdatesLastRefill() throws {
+    @Test func refillBeansStoresTheRefillWithTheCurrentDate() throws {
         let (repository, context) = try prepareEnvironment()
         let useCase = RefillBeans(repository: repository)
         let coffee = makeCoffee(into: context)
-        let refillDate = Date(timeIntervalSinceReferenceDate: 800_000_000)
-        let refill = Refill(amount: 200.0, roastDate: .now, date: refillDate)
+        coffee.lastRefill = Date(timeIntervalSinceReferenceDate: 700_000_000)
+        let roastDate = Date(timeIntervalSinceReferenceDate: 800_000_000)
 
-        try useCase(coffee: coffee, refill: refill)
+        let start = Date.now
+        try useCase(coffee: coffee, request: makeRefillRequest(roastDate: roastDate))
+        let end = Date.now
 
-        #expect(coffee.lastRefill == refillDate)
+        // Fresh context so the result comes from the store, not from the in-memory objects.
+        let stored = try #require(try ModelContext(context.container).fetch(FetchDescriptor<Coffee>()).first)
+        let refill = try #require(stored.refills.first { $0.roastDate == roastDate })
+        #expect(stored.refills.count == 2)
+        #expect((start...end).contains(refill.date))
+        #expect(refill.amount == 200)
+        #expect(stored.lastRefill == refill.date)
     }
 
     @Test func refillBeansAppendsRefillToHistory() throws {
         let (repository, context) = try prepareEnvironment()
         let useCase = RefillBeans(repository: repository)
         let coffee = makeCoffee(into: context)
-        let refill = Refill(amount: 200.0, roastDate: .now, date: .now)
 
-        try useCase(coffee: coffee, refill: refill)
+        try useCase(coffee: coffee, request: makeRefillRequest())
 
         // coffee already has one refill from its init, so we expect 2 total
         #expect(coffee.refills.count == 2)
@@ -367,9 +388,8 @@ struct CoffeeUseCasesTests {
         let (repository, context) = try prepareEnvironment()
         let useCase = RefillBeans(repository: repository)
         let coffee = makeCoffee(into: context)
-        let refill = Refill(amount: 200.0, roastDate: .now, date: .now)
 
-        let result = try useCase(coffee: coffee, refill: refill)
+        let result = try useCase(coffee: coffee, request: makeRefillRequest())
 
         #expect(result.persistentModelID == coffee.persistentModelID)
     }

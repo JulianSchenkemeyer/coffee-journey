@@ -12,18 +12,19 @@ struct RefillBeans {
     
     
     @discardableResult
-    func callAsFunction(coffee: Coffee, refill: Refill, dumpRest: Bool = false) throws -> Coffee {
-        try CoffeeRules.checkAmount(refill.amount, in: CoffeeConstants.Amount.refillRange)
-        try CoffeeRules.checkRoastDate(refill.roastDate)
+    func callAsFunction(coffee: Coffee, request: RefillRequest) throws -> Coffee {
+        try CoffeeRules.checkAmount(request.amount, in: CoffeeConstants.Amount.refillRange)
+        try CoffeeRules.checkRoastDate(request.roastDate)
 
+        let refill = Refill(amount: request.amount, roastDate: request.roastDate, date: .now)
         coffee.refills.append(refill)
         
         coffee.lastRefill = refill.date
         coffee.brewsSinceRefill = 0
-        if dumpRest {
-            coffee.amountLeft = refill.amount
-        } else {
+        if request.keepsOldBeans {
             coffee.amountLeft = (coffee.amountLeft + refill.amount).roundTo(places: 1)
+        } else {
+            coffee.amountLeft = refill.amount
         }
         
         return try repository.update(coffee)

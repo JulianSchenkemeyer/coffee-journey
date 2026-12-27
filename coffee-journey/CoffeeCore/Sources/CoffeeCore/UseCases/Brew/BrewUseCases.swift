@@ -10,7 +10,7 @@ import Foundation
 
 public struct BrewUseCases {
     public var delete: @MainActor (Brew) async throws -> Void
-    public var brew: @MainActor (Coffee, Brew, Recipe) async throws -> RecipeRangeExpansion
+    public var brew: @MainActor (BrewRequest) async throws -> RecipeRangeExpansion
 }
 
 enum BrewUseCaseFactory {

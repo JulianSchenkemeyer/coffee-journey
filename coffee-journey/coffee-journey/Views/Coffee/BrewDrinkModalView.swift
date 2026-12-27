@@ -129,12 +129,12 @@ struct BrewDrinkModalView: View {
     }
 
     private func saveBrew(with rating: BrewRating) {
-        guard !isSaving, let recipe = draft.recipe, let brew = draft.brew(of: coffee, rating: rating) else { return }
+        guard !isSaving, let recipe = draft.recipe, let request = draft.request(for: coffee, rating: rating) else { return }
         isSaving = true
 
         Task {
             do {
-                let expansion = try await brewUseCases.brew(coffee, brew, recipe)
+                let expansion = try await brewUseCases.brew(request)
                 sweetSpotTracker.record(expansion, for: recipe)
                 didSave = true
                 sheetCoordinator.dismiss()

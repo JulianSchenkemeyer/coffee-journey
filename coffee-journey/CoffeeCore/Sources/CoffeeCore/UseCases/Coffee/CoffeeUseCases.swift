@@ -14,7 +14,7 @@ public struct CoffeeUseCases {
     public var update: @MainActor (Coffee, UpdateCoffeeRequest) throws -> Coffee
     public var delete: @MainActor (Coffee) throws -> Void
     public var checkExists: @MainActor (String, String, Coffee?) throws -> Bool
-    public var refill: @MainActor (Coffee, Refill, Bool) throws -> Coffee
+    public var refill: @MainActor (Coffee, RefillRequest) throws -> Coffee
     public var empty: @MainActor (Coffee) throws -> Coffee
 }
 

@@ -26,7 +26,7 @@ extension UseCases {
             update: { _, _ in fatalError("CoffeeUseCases not injected") },
             delete: { _ in fatalError("CoffeeUseCases not injected") },
             checkExists: { _, _, _ in fatalError("CoffeeUseCases not injected") },
-            refill: { _, _, _ in fatalError("CoffeeUseCases not injected") },
+            refill: { _, _ in fatalError("CoffeeUseCases not injected") },
             empty: { _ in fatalError("CoffeeUseCases not injected") }
         ),
         recipe: RecipeUseCases(
@@ -44,7 +44,7 @@ extension UseCases {
         ),
         brew: BrewUseCases(
             delete: { _ in fatalError("BrewUseCases not injected") },
-            brew: { _, _, _ in fatalError("BrewUseCases not injected") }
+            brew: { _ in fatalError("BrewUseCases not injected") }
         )
     )
 }
