@@ -9,9 +9,9 @@ import Foundation
 
 
 public struct UpdateCoffeeRequest {
-    public let name: String
-    public let roaster: String
-    public let roastCategory: RoastCategory
-    public let rating: Double
-    public let notes: String
+    let name: String
+    let roaster: String
+    let roastCategory: RoastCategory
+    let rating: Double
+    let notes: String
 }

@@ -9,11 +9,11 @@ import Foundation
 
 
 public struct UpdateEquipmentRequest {
-    public let name: String
-    public let brand: String
-    public let type: EquipmentType
-    public let notes: String
-    public var grinderOptions: GrinderOptions? = nil
+    let name: String
+    let brand: String
+    let type: EquipmentType
+    let notes: String
+    var grinderOptions: GrinderOptions? = nil
 
     public init(
         name: String,

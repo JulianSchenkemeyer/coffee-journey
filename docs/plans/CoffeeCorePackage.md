@@ -176,7 +176,7 @@ The rehearsal made nearly everything public. Step 3 was more careful and already
 
 - [x] Make the repositories, the transaction, the persistence context and the single use case structs internal. Views need only the bundles, such as `BrewUseCases`.
 - [x] Keep `UseCaseFactory.makeAll` and `ContainerFactory.openDefault` and `createInMemory` public.
-- [ ] Remove `public` where the app does not need it.
+- [x] Remove `public` where the app does not need it.
 
 **Verify:** all builds and tests as in step 3. Then use `SwiftDataCoffeeRepository` in a view: it must not compile. Remove it again.
 

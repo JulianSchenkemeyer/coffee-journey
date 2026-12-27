@@ -13,11 +13,11 @@ public enum RoastCategory: String, Codable, CaseIterable {
 }
 
 public struct CreateCoffeeRequest {
-    public let name: String
-    public let roaster: String
-    public let roastCategory: RoastCategory
-    public let amount: Double
-    public let roastDate: Date
-    public let rating: Double
-    public let notes: String
+    let name: String
+    let roaster: String
+    let roastCategory: RoastCategory
+    let amount: Double
+    let roastDate: Date
+    let rating: Double
+    let notes: String
 }
