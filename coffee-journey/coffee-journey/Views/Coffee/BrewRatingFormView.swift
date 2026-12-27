@@ -7,37 +7,28 @@
 
 import CoffeeCore
 import SwiftUI
-import SwiftData
 
 
 struct BrewRatingFormView: View {
-    let recipe: Recipe
-    let usedCoffee: Double
-    let grindSetting: Double
-    let temperature: Int
-    let extractionTime: Int
-    let output: Double
-
-    @Binding var taste: Double
-    @Binding var clarity: Double
+    @Binding var draft: BrewDraft
 
     var body: some View {
         Form {
             Section("Summary") {
                 BrewSummaryGrid(summary: BrewSummary(
-                    amountCoffee: usedCoffee,
-                    grindSetting: grindSetting,
-                    temperature: temperature,
-                    extractionTime: extractionTime,
-                    output: output
-                ), grindFractionDigits: recipe.grindFractionDigits)
+                    amountCoffee: draft.amountCoffee,
+                    grindSetting: draft.grindSetting,
+                    temperature: draft.temperature,
+                    extractionTime: draft.extractionTime,
+                    output: draft.output
+                ), grindFractionDigits: draft.recipe?.grindFractionDigits ?? 0)
             }
 
             Section("Rating") {
                 RatingSlider(
                     title: "Taste",
-                    level: BrewTaste(rawValue: Int(taste))?.description ?? "",
-                    value: $taste,
+                    level: BrewTaste(rawValue: Int(draft.taste))?.description ?? "",
+                    value: $draft.taste,
                     range: RecipeConstants.Taste.range,
                     step: RecipeConstants.Taste.step,
                     neutralValue: RecipeConstants.Taste.defaultValue,
@@ -47,8 +38,8 @@ struct BrewRatingFormView: View {
 
                 RatingSlider(
                     title: "Clarity",
-                    level: BrewClarity(rawValue: Int(clarity))?.description ?? "",
-                    value: $clarity,
+                    level: BrewClarity(rawValue: Int(draft.clarity))?.description ?? "",
+                    value: $draft.clarity,
                     range: RecipeConstants.Clarity.range,
                     step: RecipeConstants.Clarity.step,
                     neutralValue: RecipeConstants.Clarity.defaultValue,
@@ -109,21 +100,8 @@ private struct RatingSlider: View {
 }
 
 
-#Preview(traits: .sampleData) {
-    @Previewable @Query var coffees: [Coffee]
-    @Previewable @State var taste = RecipeConstants.Taste.defaultValue
-    @Previewable @State var clarity = RecipeConstants.Clarity.defaultValue
+#Preview {
+    @Previewable @State var draft = BrewDraft()
 
-    if let coffee = coffees.first, let recipe = coffee.recipes.first {
-        BrewRatingFormView(
-            recipe: recipe,
-            usedCoffee: 18.0,
-            grindSetting: 12.0,
-            temperature: 96,
-            extractionTime: 30,
-            output: 36.0,
-            taste: $taste,
-            clarity: $clarity
-        )
-    }
+    BrewRatingFormView(draft: $draft)
 }

@@ -477,10 +477,12 @@ These change the screen that is used most or the way data is passed. Decide befo
 
 **Where:** [`BrewDrinkModalView.swift:39`](../../coffee-journey/coffee-journey/Views/Coffee/BrewDrinkModalView.swift#L39), [`BrewParameterFormView.swift`](../../coffee-journey/coffee-journey/Views/Coffee/BrewParameterFormView.swift)
 
+**Decision (27 December 2026):** Build it, together with 6.2. The screen looks and behaves as before.
+
 **Problem:** The sheet keeps eight separate values and passes most of them through two child views. The code that takes over the values of a recipe exists twice. Coffees and recipes already have a draft.
 
-- [ ] Decide whether the simplification is worth changing the most used screen.
-- [ ] If so, add a `BrewDraft` to `CoffeeCore` with tests in `FormDraftTests`, and use it in the sheet.
+- [x] Decide whether the simplification is worth changing the most used screen.
+- [x] If so, add a `BrewDraft` to `CoffeeCore` with tests in `FormDraftTests`, and use it in the sheet.
 
 **Done when:** the decision is noted here. If built, logging a brew stores the same values as before, for a normal and a stepless grinder.
 
