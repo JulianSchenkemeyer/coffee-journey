@@ -5,13 +5,6 @@
 //  Created by Julian Schenkemeyer on 17.11.25.
 //
 
-//
-//  CoffeeShelfView.swift
-//  coffee-journey
-//
-//  Created by Julian Schenkemeyer on 01.11.25.
-//
-
 import CoffeeCore
 import Foundation
 import SwiftUI

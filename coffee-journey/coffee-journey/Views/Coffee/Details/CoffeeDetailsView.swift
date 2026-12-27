@@ -1,5 +1,5 @@
 //
-//  CoffeeDetails.swift
+//  CoffeeDetailsView.swift
 //  coffee-journey
 //
 //  Created by Julian Schenkemeyer on 24.11.25.

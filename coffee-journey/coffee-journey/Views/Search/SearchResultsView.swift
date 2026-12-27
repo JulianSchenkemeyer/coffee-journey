@@ -1,5 +1,5 @@
 //
-//  SearchResults.swift
+//  SearchResultsView.swift
 //  coffee-journey
 //
 //  Created by Julian Schenkemeyer on 28.01.26.

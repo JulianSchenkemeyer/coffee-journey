@@ -1,5 +1,5 @@
 //
-//  CoffeeRepositoryTest.swift
+//  CoffeeRepositoryTests.swift
 //  coffee-journey
 //
 //  Created by Julian Schenkemeyer on 10.03.26.

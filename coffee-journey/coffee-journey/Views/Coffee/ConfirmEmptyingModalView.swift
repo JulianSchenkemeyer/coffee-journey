@@ -1,5 +1,5 @@
 //
-//  ConfirmEmptyingBeansModalView.swift
+//  ConfirmEmptyingModalView.swift
 //  coffee-journey
 //
 //  Created by Julian Schenkemeyer on 14.03.26.
