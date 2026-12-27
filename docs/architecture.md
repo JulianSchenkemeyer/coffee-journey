@@ -34,7 +34,7 @@ Reads and writes take different paths ([ADR 0002](decisions/0002-read-with-query
 - **Reads:** views load models with `@Query` or follow relationships such as `coffee.brews`. They don't go through repositories.
 - **Writes:** views call a use case. The use case changes the models and saves through a repository. Views never save the store themselves.
 
-The compiler enforces part of this. The app can read the stored properties of a model but not change them, because they are `public internal(set)`. Repositories and single use cases are internal to the package. Nothing stops a view from inserting or deleting a model through the `ModelContext`, so that part remains a convention.
+The compiler enforces part of this. The app can read the stored properties of a model but not change them, because they are `public internal(set)`. Repositories and single use cases are internal to the package. Views also can't create a `Coffee`, `Equipment`, `MaintenanceTemplate` or `MaintenanceInstance`, because their initializers are `package`. Nothing stops a view from inserting one of the other models or deleting any model through the `ModelContext`, so that part remains a convention.
 
 Don't use `package(set)` for the models. SwiftData finds the property of a query by comparing key paths, and a bug in the Swift compiler makes those of the app and the package differ. Debug builds still work, but the release build crashes at launch. `SourceRulesTests` in the package checks the setters of every property. `QueryKeyPathTests` in the app's test target compares the key paths of some queried properties, to show that `internal(set)` still works with a new compiler.
 
@@ -160,7 +160,7 @@ sequenceDiagram
 To change a stored property:
 
 1. Copy the latest schema to a new `SchemaV*` and make the change there. Leave released versions untouched.
-2. Declare new stored properties as `public internal(set) var`, not `package(set)`, and extend the public initializers. `SourceRulesTests` fails if a property has another setter.
+2. Declare new stored properties as `public internal(set) var`, not `package(set)`, and extend the initializers. Keep an initializer `package` unless the app or its tests use it. `SourceRulesTests` fails if a property has another setter.
 3. Add the schema and a migration stage to `CoffeeJourneyMigrationPlan`. A lightweight stage is enough for a new optional property. Use a custom stage if existing data has to be transformed.
 4. Point the typealiases in `Models/` and the schema in `ContainerFactory` at the new version.
 5. For a custom stage, add a test to `MigrationTests`. The tests there open older stores through `ContainerFactory`, so they always migrate to the current version.

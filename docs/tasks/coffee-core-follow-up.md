@@ -162,9 +162,9 @@ Each group is one branch. Work through them in order.
 
 **Problem:** These initializers are public, but neither the app nor its tests call them. A view could insert a coffee and skip the checks of the use case.
 
-- [ ] Change the four initializers to `package init`. Leave those of `Brew`, `Refill`, `Recipe`, `MaintenanceTemplateStep` and `GrinderOptions` public, because the app or its tests use them.
-- [ ] Say in ADR 0011 that views can't create these models anymore. Deleting through the `ModelContext` remains a convention.
-- [ ] Mention `package` initializers in step 2 of "To change a stored property" in `architecture.md`. ADR 0005 is not affected, because the stored data doesn't change.
+- [x] Change the four initializers to `package init`. Leave those of `Brew`, `Refill`, `Recipe`, `MaintenanceTemplateStep` and `GrinderOptions` public, because the app or its tests use them.
+- [x] Say in ADR 0011 that views can't create these models anymore. Deleting through the `ModelContext` remains a convention.
+- [x] Mention `package` initializers in step 2 of "To change a stored property" in `architecture.md`. ADR 0005 is not affected, because the stored data doesn't change.
 
 **Done when:** `_ = Coffee(...)` with all arguments doesn't compile in a view, and is then removed. The Release app opens a store with sample data that a debug build created, and shows the shelf.
 
