@@ -9,16 +9,18 @@ struct UpdateEquipment {
     let repository: EquipmentRepository
 
     @discardableResult
-    func callAsFunction(equipment: Equipment, request: UpdateEquipmentRequest) throws -> Equipment {
+    func callAsFunction(equipment: Equipment, request: EquipmentRequest) throws -> Equipment {
+        // Checked before anything is changed, so a rejected request leaves the equipment as it was.
+        let identity = try EquipmentRules.validIdentity(name: request.name, brand: request.brand)
         guard equipment.selectableTypes.contains(request.type) else {
             throw EquipmentError.typeUsedInRecipes
         }
 
-        equipment.name = request.name
-        equipment.brand = request.brand
+        equipment.name = identity.name
+        equipment.brand = identity.brand
         equipment.typeDescription = request.type.rawValue
         equipment.notes = request.notes
-        equipment.grinderOptions = request.grinderOptions
+        equipment.grinderOptions = EquipmentRules.grinderOptions(request.grinderOptions, for: request.type)
         return try repository.update(equipment)
     }
 }

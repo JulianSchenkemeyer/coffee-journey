@@ -101,9 +101,9 @@ Values that can be calculated from stored data are not saved. Small types in `Mo
 
 ## Use cases
 
-Each action is a small struct with a `callAsFunction` method, such as `CreateRecipe` or `RefillBeans`. It receives its repositories through its initializer. Rules that must always hold are enforced here, even if a form already checks them. A broken rule throws an error such as `CoffeeError` or `RecipeError`, before anything is changed.
+Each action is a small struct with a `callAsFunction` method, such as `CreateRecipe` or `RefillBeans`. It receives its repositories through its initializer. Rules that must always hold are enforced here, even if a form already checks them. A broken rule throws an error such as `CoffeeError`, `EquipmentError` or `RecipeError`, before anything is changed.
 
-Forms that share their fields keep them in a draft, `RecipeDraft` or `CoffeeDraft`. It starts with defaults or an existing model, knows whether the form is complete and creates the request for the use case.
+The forms for coffees, recipes and equipment keep their fields in a draft, such as `CoffeeDraft`. It starts with defaults or an existing model, knows whether the form is complete and creates the request for the use case.
 
 The actions of one area are bundled into a struct of closures, such as `RecipeUseCases`. Views read it from the SwiftUI environment ([ADR 0003](decisions/0003-inject-use-cases-as-closures.md)):
 

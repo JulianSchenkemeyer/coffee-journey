@@ -34,8 +34,8 @@ struct EquipmentUseCasesTests {
         return equipment
     }
 
-    private func makeCreateRequest() -> CreateEquipmentRequest {
-        CreateEquipmentRequest(
+    private func makeCreateRequest() -> EquipmentRequest {
+        EquipmentRequest(
             name: "Picopresso",
             brand: "Wacaco",
             type: .machine,
@@ -82,7 +82,7 @@ struct EquipmentUseCasesTests {
         let (repository, _, context) = try prepareEnvironment()
         let useCase = UpdateEquipment(repository: repository)
         let equipment = makeEquipment(into: context)
-        let request = UpdateEquipmentRequest(
+        let request = EquipmentRequest(
             name: "Niche Duo",
             brand: "Niche Coffee",
             type: .grinder,
@@ -101,7 +101,7 @@ struct EquipmentUseCasesTests {
         let (repository, _, context) = try prepareEnvironment()
         let useCase = UpdateEquipment(repository: repository)
         let equipment = makeEquipment(into: context)
-        let request = UpdateEquipmentRequest(
+        let request = EquipmentRequest(
             name: "Updated",
             brand: "Updated",
             type: .kettle,
@@ -118,7 +118,7 @@ struct EquipmentUseCasesTests {
     @Test func createEquipmentPersistsGrinderOptions() throws {
         let (repository, _, context) = try prepareEnvironment()
         let useCase = CreateEquipment(repository: repository)
-        let request = CreateEquipmentRequest(
+        let request = EquipmentRequest(
             name: "C40",
             brand: "Comandante",
             type: .grinder,
@@ -153,7 +153,7 @@ struct EquipmentUseCasesTests {
         let useCase = UpdateEquipment(repository: repository)
         let equipment = makeEquipment(into: context)
         equipment.grinderOptions = GrinderOptions(isStepless: true, startingPoint: 7.5)
-        let request = UpdateEquipmentRequest(
+        let request = EquipmentRequest(
             name: equipment.name,
             brand: equipment.brand,
             type: .grinder,
@@ -173,7 +173,7 @@ struct EquipmentUseCasesTests {
         let useCase = UpdateEquipment(repository: repository)
         let equipment = makeEquipment(into: context)
         equipment.grinderOptions = GrinderOptions(isStepless: true, startingPoint: 7.5)
-        let request = UpdateEquipmentRequest(
+        let request = EquipmentRequest(
             name: equipment.name,
             brand: equipment.brand,
             type: .machine,
@@ -185,6 +185,87 @@ struct EquipmentUseCasesTests {
 
         let fetched = try #require(try ModelContext(context.container).fetch(FetchDescriptor<Equipment>()).first)
         #expect(fetched.grinderOptions == nil)
+    }
+
+    // MARK: - Equipment rules
+
+    @Test func createEquipmentRejectsABlankName() throws {
+        let (repository, _, context) = try prepareEnvironment()
+        let useCase = CreateEquipment(repository: repository)
+
+        for name in ["", " \n"] {
+            let thrown = #expect(throws: EquipmentError.self) {
+                try useCase(request: EquipmentRequest(name: name, brand: "Fellow", type: .kettle, notes: ""))
+            }
+            #expect(thrown == .missingName)
+        }
+        #expect(!context.hasChanges)
+        #expect(try ModelContext(context.container).fetchCount(FetchDescriptor<Equipment>()) == 0)
+    }
+
+    @Test func updateEquipmentRejectsABlankNameAndChangesNothing() throws {
+        let (repository, _, context) = try prepareEnvironment()
+        let useCase = UpdateEquipment(repository: repository)
+        let equipment = makeEquipment(into: context)
+        equipment.grinderOptions = GrinderOptions(isStepless: true, startingPoint: 7.5)
+        try context.save()
+
+        for name in ["", " \n"] {
+            let thrown = #expect(throws: EquipmentError.self) {
+                try useCase(equipment: equipment, request: EquipmentRequest(
+                    name: name, brand: "Changed", type: .kettle, notes: "Changed"
+                ))
+            }
+            #expect(thrown == .missingName)
+        }
+        #expect(!context.hasChanges)
+
+        // Fresh context so the second result comes from the store, not from the in-memory object.
+        let stored = try #require(try ModelContext(context.container).fetch(FetchDescriptor<Equipment>()).first)
+        for unchanged in [equipment, stored] {
+            #expect(unchanged.name == "Niche Zero")
+            #expect(unchanged.brand == "Niche")
+            #expect(unchanged.type == .grinder)
+            #expect(unchanged.notes == "")
+            #expect(unchanged.grinderOptions?.startingPoint == 7.5)
+        }
+    }
+
+    @Test func equipmentNamesAreStoredWithoutSurroundingSpaces() throws {
+        let (repository, _, _) = try prepareEnvironment()
+
+        let equipment = try CreateEquipment(repository: repository)(request: EquipmentRequest(
+            name: " Stagg EKG ", brand: "Fellow\n", type: .kettle, notes: ""
+        ))
+        #expect(equipment.name == "Stagg EKG")
+        #expect(equipment.brand == "Fellow")
+
+        // Only the name is required.
+        try UpdateEquipment(repository: repository)(equipment: equipment, request: EquipmentRequest(
+            name: "\nStagg ", brand: " ", type: .kettle, notes: ""
+        ))
+        #expect(equipment.name == "Stagg")
+        #expect(equipment.brand == "")
+    }
+
+    @Test func onlyGrindersKeepGrinderOptions() throws {
+        let (repository, _, context) = try prepareEnvironment()
+        let options = GrinderOptions(isStepless: true, startingPoint: 7.5)
+
+        for type in EquipmentType.allCases where type != .grinder {
+            let created = try CreateEquipment(repository: repository)(request: EquipmentRequest(
+                name: "Created", brand: "", type: type, notes: "", grinderOptions: options
+            ))
+            #expect(created.grinderOptions == nil)
+
+            let retyped = makeEquipment(into: context)
+            retyped.grinderOptions = options
+            try UpdateEquipment(repository: repository)(equipment: retyped, request: EquipmentRequest(
+                name: "Retyped", brand: "", type: type, notes: "", grinderOptions: options
+            ))
+            #expect(retyped.type == type)
+            #expect(retyped.grinderOptions == nil)
+        }
     }
 
     // MARK: - DeleteEquipment
@@ -291,6 +372,74 @@ struct EquipmentUseCasesTests {
         #expect(templates.map(\.title) == ["Niche Zero"])
         #expect(templates.first?.equipment?.name == "Niche Zero")
         #expect(templates.first?.steps.map(\.title) == ["Descale"])
+    }
+
+    @Test func updateMaintenanceTemplateRejectsAStepWithoutATitleAndChangesNothing() async throws {
+        let (repository, transaction, context) = try prepareEnvironment()
+        let useCase = UpdateMaintenanceTemplate(repository: repository, transaction: transaction)
+        let equipment = makeEquipment(into: context)
+        let kept = MaintenanceTemplateStep(title: "Backflush", notes: "Daily", sortOrder: 0)
+        let removed = MaintenanceTemplateStep(title: "Descale", notes: "", sortOrder: 1)
+        equipment.maintenanceTemplate = MaintenanceTemplate(title: "Cleaning", equipment: equipment, steps: [kept, removed])
+        try context.save()
+
+        // The valid changes before the blank step must not be saved either.
+        let thrown = await #expect(throws: EquipmentError.self) {
+            try await useCase(equipment: equipment, request: UpdateMaintenanceTemplateRequest(steps: [
+                MaintenanceStepData(id: kept.id, title: "Changed", notes: "Changed", sortOrder: 1),
+                MaintenanceStepData(id: nil, title: "New", notes: "", sortOrder: 0),
+                MaintenanceStepData(id: nil, title: " \n", notes: "Use Cafiza", sortOrder: 2),
+            ]))
+        }
+        #expect(thrown == .missingStepTitle)
+        #expect(!context.hasChanges)
+        #expect(kept.title == "Backflush")
+
+        // Fresh context so the result comes from the store, not from the in-memory objects.
+        let steps = try ModelContext(context.container).fetch(
+            FetchDescriptor<MaintenanceTemplateStep>(sortBy: [SortDescriptor(\.sortOrder)])
+        )
+        #expect(steps.map(\.title) == ["Backflush", "Descale"])
+        #expect(steps.map(\.notes) == ["Daily", ""])
+    }
+
+    @Test func aRejectedFirstStepCreatesNoMaintenanceTemplate() async throws {
+        let (repository, transaction, context) = try prepareEnvironment()
+        let useCase = UpdateMaintenanceTemplate(repository: repository, transaction: transaction)
+        let equipment = makeEquipment(into: context)
+        try context.save()
+
+        let thrown = await #expect(throws: EquipmentError.self) {
+            try await useCase(equipment: equipment, request: UpdateMaintenanceTemplateRequest(steps: [
+                MaintenanceStepData(id: nil, title: "", notes: "", sortOrder: 0)
+            ]))
+        }
+        #expect(thrown == .missingStepTitle)
+        #expect(equipment.maintenanceTemplate == nil)
+
+        let stored = ModelContext(context.container)
+        #expect(try stored.fetchCount(FetchDescriptor<MaintenanceTemplate>()) == 0)
+        #expect(try stored.fetchCount(FetchDescriptor<MaintenanceTemplateStep>()) == 0)
+    }
+
+    @Test func maintenanceStepsAreStoredWithoutSurroundingSpaces() async throws {
+        let (repository, transaction, context) = try prepareEnvironment()
+        let useCase = UpdateMaintenanceTemplate(repository: repository, transaction: transaction)
+        let equipment = makeEquipment(into: context)
+        let existing = MaintenanceTemplateStep(title: "Backflush", notes: "", sortOrder: 0)
+        equipment.maintenanceTemplate = MaintenanceTemplate(title: "Cleaning", equipment: equipment, steps: [existing])
+        try context.save()
+
+        try await useCase(equipment: equipment, request: UpdateMaintenanceTemplateRequest(steps: [
+            MaintenanceStepData(id: existing.id, title: " Backflush\n", notes: " Daily ", sortOrder: 0),
+            MaintenanceStepData(id: nil, title: " Descale ", notes: "\nMonthly", sortOrder: 1),
+        ]))
+
+        let steps = try ModelContext(context.container).fetch(
+            FetchDescriptor<MaintenanceTemplateStep>(sortBy: [SortDescriptor(\.sortOrder)])
+        )
+        #expect(steps.map(\.title) == ["Backflush", "Descale"])
+        #expect(steps.map(\.notes) == ["Daily", "Monthly"])
     }
 
     // MARK: - PerformMaintenance
@@ -412,8 +561,8 @@ struct EquipmentUseCasesTests {
 
     // MARK: - Type of used equipment
 
-    private func makeUpdateRequest(type: EquipmentType) -> UpdateEquipmentRequest {
-        UpdateEquipmentRequest(name: "Renamed", brand: "Niche", type: type, notes: "")
+    private func makeUpdateRequest(type: EquipmentType) -> EquipmentRequest {
+        EquipmentRequest(name: "Renamed", brand: "Niche", type: type, notes: "")
     }
 
     private func addRecipe(brewer: Equipment? = nil, grinder: Equipment? = nil, into context: ModelContext) throws {

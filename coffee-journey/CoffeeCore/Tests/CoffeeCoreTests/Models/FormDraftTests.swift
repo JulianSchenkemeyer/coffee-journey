@@ -88,4 +88,36 @@ struct FormDraftTests {
         #expect(request.rating == 4.5)
         #expect(request.notes == "Berries")
     }
+
+    @Test func anEquipmentDraftNeedsAName() {
+        #expect(!EquipmentDraft().isComplete)
+        #expect(!EquipmentDraft(name: " \n", brand: "Fellow").isComplete)
+        #expect(EquipmentDraft(name: "Stagg EKG").isComplete)
+    }
+
+    @Test func anEquipmentDraftStartsWithTheValuesOfTheEquipment() {
+        let grinder = Equipment(name: "C40", brand: "Comandante", type: EquipmentType.grinder.rawValue, notes: "Red Clix",
+                                grinderOptions: GrinderOptions(isStepless: true, startingPoint: 7.5))
+        context.insert(grinder)
+
+        let request = EquipmentDraft(equipment: grinder).request
+
+        #expect(request.name == "C40")
+        #expect(request.brand == "Comandante")
+        #expect(request.type == .grinder)
+        #expect(request.notes == "Red Clix")
+        #expect(request.grinderOptions?.isStepless == true)
+        #expect(request.grinderOptions?.startingPoint == 7.5)
+    }
+
+    @Test func aSteppedEquipmentDraftHasAWholeStartingPoint() {
+        var draft = EquipmentDraft(name: "C40", type: .grinder, isStepless: true, startingPoint: 7.4)
+
+        draft.isStepless = false
+        #expect(draft.startingPoint == 7)
+
+        // Switching back doesn't bring the decimal back.
+        draft.isStepless = true
+        #expect(draft.startingPoint == 7)
+    }
 }

@@ -460,10 +460,10 @@ done
 
 **Problem:** Only the forms trim the name, require it, keep grinder options to grinders and require a title for each maintenance step. Called directly, the use case saved a kettle with a blank name and grinder options. The architecture page says such rules belong in the use cases, as `CoffeeRules` does for coffees.
 
-- [ ] Write the tests first, in `EquipmentUseCasesTests`: a blank name is rejected when creating and updating, name and brand are trimmed, options of anything but a grinder are dropped, and a maintenance step without a title is rejected.
-- [ ] Add the checks to the use cases, with new cases in `EquipmentError`.
-- [ ] Add an `EquipmentDraft` like `CoffeeDraft` with tests in `FormDraftTests`, and use it in the form.
-- [ ] Replace `CreateEquipmentRequest` and `UpdateEquipmentRequest` with one type, because they are identical.
+- [x] Write the tests first, in `EquipmentUseCasesTests`: a blank name is rejected when creating and updating, name and brand are trimmed, options of anything but a grinder are dropped, and a maintenance step without a title is rejected.
+- [x] Add the checks to the use cases, with new cases in `EquipmentError`.
+- [x] Add an `EquipmentDraft` like `CoffeeDraft` with tests in `FormDraftTests`, and use it in the form.
+- [x] Replace `CreateEquipmentRequest` and `UpdateEquipmentRequest` with one type, because they are identical.
 
 **Done when:** the new tests fail without the checks and pass with them. Adding, editing and retyping equipment works in the app as before.
 
