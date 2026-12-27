@@ -399,12 +399,12 @@ No behaviour changes. One commit is enough.
 
 **Effort S · Tested in debug builds**
 
-**Where:** [`Date+Extension.swift`](../../coffee-journey/CoffeeCore/Sources/CoffeeCore/Extensions/Date+Extension.swift)
+**Where:** `Date+Extension.swift` (deleted by this task)
 
 **Problem:** The package publishes `oneYearAgo`, `oneWeekAgo` and `twoWeeksAgo` but doesn't use them. The last two are only used by the previews of `CoffeeDetailsHeaderView`.
 
-- [ ] Move `oneYearAgo` to the app. If task 3.5 made it unnecessary, delete it.
-- [ ] Use `DateHelper.daysAgo` in the previews and delete the other two.
+- [x] Move `oneYearAgo` to the app. If task 3.5 made it unnecessary, delete it.
+- [x] Use `DateHelper.daysAgo` in the previews and delete the other two.
 
 **Done when:** the file is gone from the package and `swift test` passes.
 

@@ -19,7 +19,7 @@ struct CoffeeShelfView: View {
 
     /// A constant, because a computed property would create a new query each time the view is created.
     private static let recentlyEmptied: FetchDescriptor<Coffee> = {
-        let oneYearAgo = Date.oneYearAgo
+        let oneYearAgo = Calendar.current.date(byAdding: .year, value: -1, to: Date())!
         return FetchDescriptor(
             predicate: #Predicate { $0.amountLeft == 0 && $0.lastRefill >= oneYearAgo },
             sortBy: [SortDescriptor(\.lastRefill, order: .reverse)]
