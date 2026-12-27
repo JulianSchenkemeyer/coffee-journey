@@ -8,11 +8,11 @@
 public struct RecipeDraft {
     public var brewer: Equipment?
     public var grinder: Equipment?
-    public var temperature = RecipeConstants.Temperature.defaultValue
-    public var grindSetting = RecipeConstants.GrindSetting.defaultValue
-    public var extractionTime = RecipeConstants.ExtractionTime.defaultValue
-    public var amountBeans = RecipeConstants.Beans.defaultValue
-    public var output = RecipeConstants.Output.defaultValue
+    public var temperature: Int
+    public var grindSetting: Double
+    public var extractionTime: Int
+    public var amountBeans: Double
+    public var output: Double
 
     public init(
         brewer: Equipment? = nil,
