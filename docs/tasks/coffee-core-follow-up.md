@@ -55,7 +55,7 @@ Each group is one branch. Work through them in order.
 
 **Effort S · Tested**
 
-**Where:** [`check.sh`](../../coffee-journey/CoffeeCore/check.sh), [`QueryKeyPathTests.swift:19`](../../coffee-journey/coffee-journey-tests/Persistence/QueryKeyPathTests.swift#L19)
+**Where:** `check.sh` (deleted by this task), [`QueryKeyPathTests.swift:19`](../../coffee-journey/coffee-journey-tests/Persistence/QueryKeyPathTests.swift#L19)
 
 **Problem:** Nothing runs the script, so a new schema version with the wrong setters can go unnoticed. It also misses `import struct SwiftUI.Color` and other UI frameworks such as Charts.
 
