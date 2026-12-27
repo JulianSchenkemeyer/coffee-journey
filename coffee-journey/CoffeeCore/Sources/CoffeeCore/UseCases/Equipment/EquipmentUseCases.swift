@@ -10,8 +10,8 @@ import SwiftData
 
 
 public struct EquipmentUseCases {
-    public var create: @MainActor (CreateEquipmentRequest) throws -> Equipment
-    public var update: @MainActor (Equipment, UpdateEquipmentRequest) throws -> Equipment
+    public var create: @MainActor (EquipmentRequest) throws -> Equipment
+    public var update: @MainActor (Equipment, EquipmentRequest) throws -> Equipment
     public var delete: @MainActor (Equipment) throws -> Void
     public var performMaintenance: @MainActor (Equipment, [String], [String]) async throws -> Equipment
     public var updateMaintenanceTemplate: @MainActor (Equipment, UpdateMaintenanceTemplateRequest) async throws -> Void

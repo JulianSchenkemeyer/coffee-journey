@@ -16,54 +16,40 @@ struct EquipmentFormView: View {
     
     var equipment: Equipment?
 
-    @State private var name: String
-    @State private var brand: String
-    @State private var type: EquipmentType
-    @State private var isStepless: Bool
-    @State private var startingPoint: Double
-    @State private var notes: String
+    @State private var draft: EquipmentDraft
 
     init(equipment: Equipment? = nil) {
         self.equipment = equipment
-        name = equipment?.name ?? ""
-        brand = equipment?.brand ?? ""
-        type = equipment?.type ?? .machine
-        isStepless = equipment?.grinderOptions?.isStepless ?? false
-        startingPoint = equipment?.startingGrindSetting ?? RecipeConstants.GrindSetting.defaultValue
-        notes = equipment?.notes ?? ""
+        draft = equipment.map(EquipmentDraft.init(equipment:)) ?? EquipmentDraft()
     }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Name", text: $name)
+                    TextField("Name", text: $draft.name)
                         .textInputAutocapitalization(.words)
                         .autocorrectionDisabled()
 
-                    TextField("Brand", text: $brand)
+                    TextField("Brand", text: $draft.brand)
                         .textInputAutocapitalization(.words)
                     
-                    Picker("Type", selection: $type) {
+                    Picker("Type", selection: $draft.type) {
                         ForEach(selectableTypes, id: \.self) { category in
                             Text(category.description.capitalized).tag(category)
                         }
                     }
                     .disabled(selectableTypes.count == 1)
                     
-                    if type == .grinder {
-                        Toggle(isOn: $isStepless) {
+                    if draft.type == .grinder {
+                        Toggle(isOn: $draft.isStepless) {
                             Text("Is stepless?")
                         }
-                        .onChange(of: isStepless) { _, isStepless in
-                            // The stepped display hides decimals, so a leftover one would be saved unseen.
-                            if !isStepless { startingPoint = startingPoint.rounded() }
-                        }
                         
-                        Stepper("Starting Point: \(startingPoint, format: .number.precision(.fractionLength(isStepless ? 1 : 0)))",
-                                value: $startingPoint,
+                        Stepper("Starting Point: \(draft.startingPoint, format: .number.precision(.fractionLength(draft.isStepless ? 1 : 0)))",
+                                value: $draft.startingPoint,
                                 in: RecipeConstants.GrindSetting.range,
-                                step: isStepless ? RecipeConstants.GrindSetting.steplessStep : RecipeConstants.GrindSetting.steppedStep)
+                                step: draft.isStepless ? RecipeConstants.GrindSetting.steplessStep : RecipeConstants.GrindSetting.steppedStep)
                     }
                 } header: {
                     Text("Details")
@@ -74,7 +60,7 @@ struct EquipmentFormView: View {
                 }
 
                 Section("Notes") {
-                    TextField("Tasting notes, brew methods, etc.", text: $notes, axis: .vertical)
+                    TextField("Tasting notes, brew methods, etc.", text: $draft.notes, axis: .vertical)
                         .multilineTextAlignment(.leading)
                         .frame(minHeight: 120, alignment: .topLeading)
                         .lineLimit(5, reservesSpace: true)
@@ -89,7 +75,7 @@ struct EquipmentFormView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(role: .confirm) { submit() }
-                        .disabled(!isFormValid)
+                        .disabled(!draft.isComplete)
                 }
             }
         }
@@ -99,44 +85,14 @@ struct EquipmentFormView: View {
         equipment?.selectableTypes ?? EquipmentType.allCases
     }
 
-    private var isNameValid: Bool {
-        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    }
-    
-    private var isFormValid: Bool {
-        guard isNameValid else { return false }
-        return true
-    }
-
     private func submit() {
-        guard isFormValid else { return }
+        guard draft.isComplete else { return }
 
-        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trimmedBrand = brand.trimmingCharacters(in: .whitespacesAndNewlines)
-        // Only grinders carry options; retyping a grinder clears them.
-        let grinderOptions = type == .grinder
-            ? GrinderOptions(isStepless: isStepless, startingPoint: startingPoint)
-            : nil
-        
         do {
             if let equipment {
-                let request = UpdateEquipmentRequest(
-                    name: trimmedName,
-                    brand: trimmedBrand,
-                    type: type,
-                    notes: notes,
-                    grinderOptions: grinderOptions
-                )
-                _ = try equipmentUseCases.update(equipment, request)
+                _ = try equipmentUseCases.update(equipment, draft.request)
             } else {
-                let request = CreateEquipmentRequest(
-                    name: trimmedName,
-                    brand: trimmedBrand,
-                    type: type,
-                    notes: notes,
-                    grinderOptions: grinderOptions
-                )
-                _ = try equipmentUseCases.create(request)
+                _ = try equipmentUseCases.create(draft.request)
             }
             sheetCoordinator.dismiss()
         } catch {
