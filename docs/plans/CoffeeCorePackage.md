@@ -154,8 +154,8 @@ Behaviour that no test covers can still have changed. The check on the device in
 
 ## Step 5: Restrict the setters
 
-- [ ] Change the 69 stored properties of the `SchemaV6` models and `GrinderOptions` from `public var` to `public package(set) var`.
-- [ ] Extend `check.sh` before its last line. It checks the newest schema, so a later version with a public setter is noticed too:
+- [x] Change the 69 stored properties of the `SchemaV6` models and `GrinderOptions` from `public var` to `public package(set) var`.
+- [x] Extend `check.sh` before its last line. It checks the newest schema, so a later version with a public setter is noticed too:
 
   ```sh
   schema=$(ls CoffeeCore/Persistence/Schema/SchemaV*.swift | sort -V | tail -1)

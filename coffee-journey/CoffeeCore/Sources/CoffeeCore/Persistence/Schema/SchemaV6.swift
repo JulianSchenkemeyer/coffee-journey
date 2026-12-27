@@ -34,8 +34,8 @@ public enum SchemaV6: VersionedSchema {
     // Declared inside the schema version so a future change to its members
     // is a new SchemaV*, like any other model change.
     public struct GrinderOptions: Codable {
-        public var isStepless: Bool
-        public var startingPoint: Double
+        public package(set) var isStepless: Bool
+        public package(set) var startingPoint: Double
 
         public init(isStepless: Bool, startingPoint: Double) {
             self.isStepless = isStepless
@@ -44,20 +44,20 @@ public enum SchemaV6: VersionedSchema {
     }
     
     @Model public final class Brew {
-        public var coffee: Coffee?
-        public var recipe: Recipe?
+        public package(set) var coffee: Coffee?
+        public package(set) var recipe: Recipe?
         
-        public var date: Date
-        public var beanAge: Int?
-        public var amountCoffee: Double
-        public var grindSetting: Double
-        public var temperature: Int
-        public var extractionTime: Int
-        public var taste: Int
-        public var clarity: Int?
+        public package(set) var date: Date
+        public package(set) var beanAge: Int?
+        public package(set) var amountCoffee: Double
+        public package(set) var grindSetting: Double
+        public package(set) var temperature: Int
+        public package(set) var extractionTime: Int
+        public package(set) var taste: Int
+        public package(set) var clarity: Int?
         
-        public var output: Double
-        public var ratingString: String
+        public package(set) var output: Double
+        public package(set) var ratingString: String
 
 
         public init(date: Date, beanAge: Int?, amountCoffee: Double, grindSetting: Double, temperature: Int, extractionTime: Int, taste: Int, output: Double, rating: BrewRating, clarity: Int? = nil) {
@@ -75,21 +75,21 @@ public enum SchemaV6: VersionedSchema {
     }
     
     @Model public final class Coffee {
-        public var name: String
-        public var roaster: String
-        public var roastCategory: String
+        public package(set) var name: String
+        public package(set) var roaster: String
+        public package(set) var roastCategory: String
         
-        public var lastRefill: Date
-        @Relationship(deleteRule: .cascade, inverse: \Refill.coffee) public var refills: [Refill]
-        @Relationship(deleteRule: .cascade, inverse: \Brew.coffee) public var brews: [Brew]
-        @Relationship(deleteRule: .cascade, inverse: \Recipe.coffee) public var recipes: [Recipe]
-        public var amountLeft: Double
+        public package(set) var lastRefill: Date
+        @Relationship(deleteRule: .cascade, inverse: \Refill.coffee) public package(set) var refills: [Refill]
+        @Relationship(deleteRule: .cascade, inverse: \Brew.coffee) public package(set) var brews: [Brew]
+        @Relationship(deleteRule: .cascade, inverse: \Recipe.coffee) public package(set) var recipes: [Recipe]
+        public package(set) var amountLeft: Double
         
-        public var totalBrews: Int
-        public var brewsSinceRefill: Int
+        public package(set) var totalBrews: Int
+        public package(set) var brewsSinceRefill: Int
         
-        public var rating: Double
-        public var notes: String
+        public package(set) var rating: Double
+        public package(set) var notes: String
         
         
         public init(
@@ -123,21 +123,21 @@ public enum SchemaV6: VersionedSchema {
     }
     
     @Model public final class Equipment {
-        public var brewerRecipes: [Recipe]
-        public var grinderRecipes: [Recipe]
+        public package(set) var brewerRecipes: [Recipe]
+        public package(set) var grinderRecipes: [Recipe]
         
-        public var name: String
-        public var brand: String
-        public var typeDescription: String
-        public var grinderOptions: GrinderOptions?
+        public package(set) var name: String
+        public package(set) var brand: String
+        public package(set) var typeDescription: String
+        public package(set) var grinderOptions: GrinderOptions?
 
-        @Relationship(deleteRule: .cascade, inverse: \MaintenanceTemplate.equipment) public var maintenanceTemplate: MaintenanceTemplate?
+        @Relationship(deleteRule: .cascade, inverse: \MaintenanceTemplate.equipment) public package(set) var maintenanceTemplate: MaintenanceTemplate?
         
-        public var notes: String
-        public var maintenanceCounter: Int?
-        public var lastMaintenance: Date?
-        public var totalUses: Int?
-        public var usesSinceLastMaintenance: Int?
+        public package(set) var notes: String
+        public package(set) var maintenanceCounter: Int?
+        public package(set) var lastMaintenance: Date?
+        public package(set) var totalUses: Int?
+        public package(set) var usesSinceLastMaintenance: Int?
         
         public init(name: String, brand: String, type: String, notes: String, grinderOptions: GrinderOptions? = nil) {
             self.name = name
@@ -154,28 +154,28 @@ public enum SchemaV6: VersionedSchema {
     }
     
     @Model public final class Recipe {
-        @Relationship(deleteRule: .nullify, inverse: \Brew.recipe) public var brews: [Brew] = []
-        public var coffee: Coffee?
+        @Relationship(deleteRule: .nullify, inverse: \Brew.recipe) public package(set) var brews: [Brew] = []
+        public package(set) var coffee: Coffee?
         
-        @Relationship(deleteRule: .nullify, inverse: \Equipment.brewerRecipes) public var brewer: Equipment?
-        @Relationship(deleteRule: .nullify, inverse: \Equipment.grinderRecipes) public var grinder: Equipment?
+        @Relationship(deleteRule: .nullify, inverse: \Equipment.brewerRecipes) public package(set) var brewer: Equipment?
+        @Relationship(deleteRule: .nullify, inverse: \Equipment.grinderRecipes) public package(set) var grinder: Equipment?
         
-        public var lastUsed: Date?
+        public package(set) var lastUsed: Date?
         
-        public var minTemperature: Int
-        public var maxTemperature: Int
+        public package(set) var minTemperature: Int
+        public package(set) var maxTemperature: Int
         
-        public var minGrindSetting: Double
-        public var maxGrindSetting: Double
+        public package(set) var minGrindSetting: Double
+        public package(set) var maxGrindSetting: Double
         
-        public var minExtractionTime: Int
-        public var maxExtractionTime: Int
+        public package(set) var minExtractionTime: Int
+        public package(set) var maxExtractionTime: Int
         
-        public var minAmountBeans: Double
-        public var maxAmountBeans: Double
+        public package(set) var minAmountBeans: Double
+        public package(set) var maxAmountBeans: Double
         
-        public var minOutput: Double
-        public var maxOutput: Double
+        public package(set) var minOutput: Double
+        public package(set) var maxOutput: Double
         
         public init(
             minTemperature: Int,
@@ -207,10 +207,10 @@ public enum SchemaV6: VersionedSchema {
     }
     
     @Model public final class Refill {
-        public var coffee: Coffee?
-        public var amount: Double
-        public var roastDate: Date
-        public var date: Date
+        public package(set) var coffee: Coffee?
+        public package(set) var amount: Double
+        public package(set) var roastDate: Date
+        public package(set) var date: Date
         
         
         public init(amount: Double, roastDate: Date, date: Date) {
@@ -221,12 +221,12 @@ public enum SchemaV6: VersionedSchema {
     }
     
     @Model public final class MaintenanceTemplate {
-        public var title: String
-        public var equipment: Equipment?
+        public package(set) var title: String
+        public package(set) var equipment: Equipment?
         
-        @Relationship(deleteRule: .cascade, inverse: \MaintenanceTemplateStep.template) public var steps: [MaintenanceTemplateStep]
+        @Relationship(deleteRule: .cascade, inverse: \MaintenanceTemplateStep.template) public package(set) var steps: [MaintenanceTemplateStep]
         // .nullify is intentional: completed maintenance history outlives template deletion.
-        @Relationship(deleteRule: .nullify, inverse: \MaintenanceInstance.template) public var instances: [MaintenanceInstance]
+        @Relationship(deleteRule: .nullify, inverse: \MaintenanceInstance.template) public package(set) var instances: [MaintenanceInstance]
         
         public init(title: String, equipment: Equipment?, steps: [MaintenanceTemplateStep]) {
             self.title = title
@@ -237,11 +237,11 @@ public enum SchemaV6: VersionedSchema {
     }
     
     @Model public final class MaintenanceTemplateStep {
-        public var title: String
-        public var notes: String
-        public var sortOrder: Int
+        public package(set) var title: String
+        public package(set) var notes: String
+        public package(set) var sortOrder: Int
         
-        public var template: MaintenanceTemplate?
+        public package(set) var template: MaintenanceTemplate?
         
         public init(title: String, notes: String, sortOrder: Int) {
             self.title = title
@@ -253,11 +253,11 @@ public enum SchemaV6: VersionedSchema {
     @Model public final class MaintenanceInstance {
         // nil once the parent template has been deleted — completed maintenance
         // history outlives its template by design (see `MaintenanceTemplate.instances`).
-        public var template: MaintenanceTemplate?
-        public var completedAt: Date
+        public package(set) var template: MaintenanceTemplate?
+        public package(set) var completedAt: Date
         
-        public var completedSteps: [String]
-        public var uncompletedSteps: [String]
+        public package(set) var completedSteps: [String]
+        public package(set) var uncompletedSteps: [String]
         
         
         public init(template: MaintenanceTemplate, completedAt: Date, completedSteps: [String], uncompletedSteps: [String]) {
