@@ -60,7 +60,7 @@ public enum SchemaV6: VersionedSchema {
         public internal(set) var ratingString: String
 
 
-        public init(date: Date, beanAge: Int?, amountCoffee: Double, grindSetting: Double, temperature: Int, extractionTime: Int, taste: Int, output: Double, rating: BrewRating, clarity: Int? = nil) {
+        package init(date: Date, beanAge: Int?, amountCoffee: Double, grindSetting: Double, temperature: Int, extractionTime: Int, taste: Int, output: Double, rating: BrewRating, clarity: Int? = nil) {
             self.date = date
             self.beanAge = beanAge
             self.amountCoffee = amountCoffee
@@ -213,7 +213,7 @@ public enum SchemaV6: VersionedSchema {
         public internal(set) var date: Date
         
         
-        public init(amount: Double, roastDate: Date, date: Date) {
+        package init(amount: Double, roastDate: Date, date: Date) {
             self.amount = amount
             self.roastDate = roastDate
             self.date = date

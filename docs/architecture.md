@@ -34,7 +34,7 @@ Reads and writes take different paths ([ADR 0002](decisions/0002-read-with-query
 - **Reads:** views load models with `@Query` or follow relationships such as `coffee.brews`. They don't go through repositories.
 - **Writes:** views call a use case. The use case changes the models and saves through a repository. Views never save the store themselves.
 
-The compiler enforces part of this. The app can read the stored properties of a model but not change them, because they are `public internal(set)`. Repositories and single use cases are internal to the package. Views also can't create a `Coffee`, `Equipment`, `MaintenanceTemplate` or `MaintenanceInstance`, because their initializers are `package`. Nothing stops a view from inserting one of the other models or deleting any model through the `ModelContext`, so that part remains a convention.
+The compiler enforces part of this. The app can read the stored properties of a model but not change them, because they are `public internal(set)`. Repositories and single use cases are internal to the package. Views also can't create a `Coffee`, `Equipment`, `Brew`, `Refill`, `MaintenanceTemplate` or `MaintenanceInstance`, because their initializers are `package`. Nothing stops a view from inserting one of the other models or deleting any model through the `ModelContext`, so that part remains a convention.
 
 Don't use `package(set)` for the models. SwiftData finds the property of a query by comparing key paths, and a bug in the Swift compiler makes those of the app and the package differ. Debug builds still work, but the release build crashes at launch. `SourceRulesTests` in the package checks the setters of every property. `QueryKeyPathTests` in the app's test target compares the key paths of some queried properties, to show that `internal(set)` still works with a new compiler.
 
@@ -103,7 +103,7 @@ Values that can be calculated from stored data are not saved. Small types in `Mo
 
 Each action is a small struct with a `callAsFunction` method, such as `CreateRecipe` or `RefillBeans`. It receives its repositories through its initializer. Rules that must always hold are enforced here, even if a form already checks them. A broken rule throws an error such as `CoffeeError`, `EquipmentError` or `RecipeError`, before anything is changed.
 
-The forms for coffees, recipes, equipment and brews keep their fields in a draft, such as `CoffeeDraft`. It starts with defaults or an existing model, knows whether the form is complete and creates the request for the use case. `BrewDraft` creates the brew itself.
+The forms for coffees, recipes, equipment and brews keep their fields in a draft, such as `CoffeeDraft`. It starts with defaults or an existing model, knows whether the form is complete and creates the request for the use case.
 
 The actions of one area are bundled into a struct of closures, such as `RecipeUseCases`. Views read it from the SwiftUI environment ([ADR 0003](decisions/0003-inject-use-cases-as-closures.md)):
 
@@ -126,7 +126,7 @@ sequenceDiagram
     participant Tx as PersistenceTransaction
     participant Steps as Smaller use cases
 
-    View->>Brew: brew(coffee, brew, recipe)
+    View->>Brew: brew(request)
     Brew->>Tx: perform
     Tx->>Steps: UpdateRecipeFromBrew
     Tx->>Steps: IncrementEquipmentUses (grinder and brewer)
@@ -138,6 +138,7 @@ sequenceDiagram
 - A thumbs-up brew widens the recipe's ranges to include its values. A thumbs-down brew leaves the ranges unchanged. Both mark the recipe as last used, so the next brew starts with it.
 - Doses, grind settings and outputs are rounded to one decimal before they are stored, because steppers add up rounding errors. The recipe use cases do the same, and the equipment use cases do it for the starting point of a grinder.
 - Equipment uses are counted only if the recipe has both a brewer and a grinder.
+- The view passes a `BrewRequest`. `BrewDrink` creates the `Brew` from it, with the current date and the age of the beans.
 - `RecordBrew` adds the brew to the coffee and subtracts the dose from the remaining amount.
 - The returned `RecipeRangeExpansion` says which ranges grew. `SweetSpotTracker` keeps this in memory so the recipe can highlight a new sweet spot.
 

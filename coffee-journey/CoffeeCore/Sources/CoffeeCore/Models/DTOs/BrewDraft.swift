@@ -2,7 +2,6 @@
 //  BrewDraft.swift
 //  coffee-journey
 //
-import Foundation
 
 
 /// The values of the brew form while they are being edited.
@@ -42,11 +41,11 @@ public struct BrewDraft {
     /// Whether a recipe is selected.
     public var isComplete: Bool { recipe != nil }
 
-    /// A brew of `coffee` made now. nil until a recipe is selected.
-    public func brew(of coffee: Coffee, rating: BrewRating) -> Brew? {
-        guard isComplete else { return nil }
-        return Brew(date: .now, beanAge: coffee.beanAge, amountCoffee: amountCoffee, grindSetting: grindSetting,
-                    temperature: temperature, extractionTime: extractionTime, taste: Int(taste), output: output,
-                    rating: rating, clarity: Int(clarity))
+    /// nil until a recipe is selected.
+    public func request(for coffee: Coffee, rating: BrewRating) -> BrewRequest? {
+        guard let recipe else { return nil }
+        return BrewRequest(coffee: coffee, recipe: recipe, amountCoffee: amountCoffee, grindSetting: grindSetting,
+                           temperature: temperature, extractionTime: extractionTime, output: output,
+                           taste: Int(taste), clarity: Int(clarity), rating: rating)
     }
 }

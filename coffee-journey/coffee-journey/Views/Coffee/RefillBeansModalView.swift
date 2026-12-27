@@ -71,7 +71,8 @@ struct RefillBeansModalView: View {
         guard !didRefill else { return }
 
         do {
-            _ = try coffeeUseCases.refill(coffee, Refill(amount: newBeans, roastDate: roastDate, date: .now), !keepOld)
+            let request = RefillRequest(amount: newBeans, roastDate: roastDate, keepsOldBeans: keepOld)
+            _ = try coffeeUseCases.refill(coffee, request)
             didRefill = true
             sheetCoordinator.dismiss()
         } catch {

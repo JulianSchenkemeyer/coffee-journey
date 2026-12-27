@@ -492,10 +492,12 @@ These change the screen that is used most or the way data is passed. Decide befo
 
 **Where:** [`BrewDrinkModalView.swift:177`](../../coffee-journey/coffee-journey/Views/Coffee/BrewDrinkModalView.swift#L177), [`RefillBeansModalView.swift:74`](../../coffee-journey/coffee-journey/Views/Coffee/RefillBeansModalView.swift#L74)
 
+**Decision (27 December 2026):** Build it, together with 6.1.
+
 **Problem:** All other writes pass a request. Here, the view creates the `Brew` or `Refill` itself. The refill also takes an unnamed `Bool`.
 
-- [ ] Decide together with 6.1, because both change the same code.
-- [ ] If so, add a `BrewRequest` and a `RefillRequest`, and make the initializers of `Brew` and `Refill` `package`, as in task 1.4.
+- [x] Decide together with 6.1, because both change the same code.
+- [x] If so, add a `BrewRequest` and a `RefillRequest`, and make the initializers of `Brew` and `Refill` `package`, as in task 1.4.
 
 **Done when:** the decision is noted here. If built, `Brew(...)` and `Refill(...)` don't compile in a view.
 

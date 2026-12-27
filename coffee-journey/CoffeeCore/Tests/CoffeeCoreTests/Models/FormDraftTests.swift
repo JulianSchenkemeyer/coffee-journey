@@ -191,7 +191,7 @@ struct FormDraftTests {
         let coffee = makeCoffee()
         var draft = BrewDraft()
         #expect(!draft.isComplete)
-        #expect(draft.brew(of: coffee, rating: .thumbsUp) == nil)
+        #expect(draft.request(for: coffee, rating: .thumbsUp) == nil)
 
         // Without a recipe there is nothing to take over, so entered values stay.
         draft.output = 50
@@ -204,7 +204,7 @@ struct FormDraftTests {
         #expect(draft.isComplete)
     }
 
-    @Test func aBrewDraftCreatesABrewWithItsValues() throws {
+    @Test func aBrewDraftCreatesARequestWithItsValues() throws {
         let coffee = makeCoffee()
         let recipe = Recipe(temperature: 94, grindSetting: 10, extractionTime: 25, input: 18.4, output: 40.2)
         context.insert(recipe)
@@ -217,16 +217,17 @@ struct FormDraftTests {
         draft.taste = 4
         draft.clarity = 2
 
-        let brew = try #require(draft.brew(of: coffee, rating: .thumbsDown))
+        let request = try #require(draft.request(for: coffee, rating: .thumbsDown))
 
-        #expect(brew.beanAge == coffee.beanAge)
-        #expect(brew.amountCoffee == 18.6)
-        #expect(brew.grindSetting == 11)
-        #expect(brew.temperature == 95)
-        #expect(brew.extractionTime == 28)
-        #expect(brew.output == 41.5)
-        #expect(brew.taste == 4)
-        #expect(brew.clarity == 2)
-        #expect(brew.rating == .thumbsDown)
+        #expect(request.coffee == coffee)
+        #expect(request.recipe == recipe)
+        #expect(request.amountCoffee == 18.6)
+        #expect(request.grindSetting == 11)
+        #expect(request.temperature == 95)
+        #expect(request.extractionTime == 28)
+        #expect(request.output == 41.5)
+        #expect(request.taste == 4)
+        #expect(request.clarity == 2)
+        #expect(request.rating == .thumbsDown)
     }
 }
