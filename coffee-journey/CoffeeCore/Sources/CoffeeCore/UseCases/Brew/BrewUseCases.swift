@@ -11,14 +11,6 @@ import Foundation
 public struct BrewUseCases {
     public var delete: @MainActor (Brew) async throws -> Void
     public var brew: @MainActor (Coffee, Brew, Recipe) async throws -> RecipeRangeExpansion
-
-    public init(
-        delete: @escaping @MainActor (Brew) async throws -> Void,
-        brew: @escaping @MainActor (Coffee, Brew, Recipe) async throws -> RecipeRangeExpansion
-    ) {
-        self.delete = delete
-        self.brew = brew
-    }
 }
 
 enum BrewUseCaseFactory {

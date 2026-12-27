@@ -111,7 +111,9 @@ The actions of one area are bundled into a struct of closures, such as `RecipeUs
 @Environment(\.recipeUseCases) private var recipeUseCases
 ```
 
-`UseCaseFactory.makeAll(context:)` wires repositories and use cases together. The app calls it in `coffee_journeyApp` once the store is open, and previews call it with an in-memory store. The environment defaults call `fatalError`, so using a bundle that was not injected crashes immediately.
+`UseCaseFactory.makeAll(context:)` wires repositories and use cases together and returns the bundles of all areas in one `UseCases` struct. The app calls it in `coffee_journeyApp` once the store is open, and previews call it with an in-memory store. Both inject all bundles at once with the `useCases(_:)` modifier from `UseCaseEnvironment.swift`. The environment defaults come from `UseCases.notInjected` and call `fatalError`, so using a bundle that was not injected crashes immediately.
+
+To add an action, extend the bundle, its factory and `UseCases.notInjected`. Only the package can create a bundle, but its closures can be replaced from outside.
 
 ### Example: saving a brew
 

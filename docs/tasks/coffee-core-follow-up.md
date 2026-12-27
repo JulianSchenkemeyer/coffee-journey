@@ -190,9 +190,9 @@ Each group is one branch. Work through them in order.
 
 **Problem:** The tuple of `makeAll` is written out again in `OpenStore`, and the four bundles are injected by hand in the app and in the previews. Forgetting one compiles and crashes when it is used. The four public initializers exist only so that the app can build its crashing defaults.
 
-- [ ] Return a `public struct UseCases` with `coffee`, `recipe`, `equipment` and `brew` from `makeAll`.
-- [ ] Give it `public static let notInjected`, which holds the defaults that call `fatalError`. Remove the public initializers of the four bundles.
-- [ ] Shorten the environment values. Keep them in the single file `UseCaseEnvironment.swift`:
+- [x] Return a `public struct UseCases` with `coffee`, `recipe`, `equipment` and `brew` from `makeAll`.
+- [x] Give it `public static let notInjected`, which holds the defaults that call `fatalError`. Remove the public initializers of the four bundles.
+- [x] Shorten the environment values. Keep them in the single file `UseCaseEnvironment.swift`:
 
   ```swift
   extension EnvironmentValues {
@@ -212,9 +212,9 @@ Each group is one branch. Work through them in order.
   }
   ```
 
-- [ ] Use `.useCases(_:)` in the app and in `SampleDataModifier`. Keep creating the bundles once in `OpenStore`, not in `body`.
-- [ ] Also inject a new `SweetSpotTracker()` in `SampleDataModifier`. All previews share the default one today.
-- [ ] Update the use case section of `architecture.md`. The closures stay `public var`, so [ADR 0003](../decisions/0003-inject-use-cases-as-closures.md) still holds and doesn't need a change.
+- [x] Use `.useCases(_:)` in the app and in `SampleDataModifier`. Keep creating the bundles once in `OpenStore`, not in `body`.
+- [x] Also inject a new `SweetSpotTracker()` in `SampleDataModifier`. All previews share the default one today.
+- [x] Update the use case section of `architecture.md`. The closures stay `public var`, so [ADR 0003](../decisions/0003-inject-use-cases-as-closures.md) still holds and doesn't need a change.
 
 **Done when:** `grep -rn "environment(\\\\.brewUseCases" coffee-journey` finds one place. Logging and deleting a brew works in the app.
 

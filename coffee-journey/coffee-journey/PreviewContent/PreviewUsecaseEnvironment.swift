@@ -36,11 +36,9 @@ struct SampleDataModifier: PreviewModifier {
         
         content
             .modelContainer(context)
-            .environment(\.coffeeUseCases, useCases.coffee)
-            .environment(\.recipeUseCases, useCases.recipe)
-            .environment(\.equipmentUseCases, useCases.equipment)
-            .environment(\.brewUseCases, useCases.brew)
+            .useCases(useCases)
             .environment(\.sheetCoordinator, SheetCoordinator())
+            .environment(\.sweetSpotTracker, SweetSpotTracker())
             .environment(\.router, Router())
     }
 }
