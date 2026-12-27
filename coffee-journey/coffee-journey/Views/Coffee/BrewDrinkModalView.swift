@@ -7,6 +7,9 @@
 
 import CoffeeCore
 import SwiftUI
+#if DEBUG
+import CoffeeSampleData
+#endif
 
 
 struct BrewDrinkModalView: View {

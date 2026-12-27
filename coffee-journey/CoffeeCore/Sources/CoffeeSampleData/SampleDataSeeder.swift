@@ -17,10 +17,10 @@ import SwiftData
 /// data created while using the app. To re-seed, delete the app from the
 /// simulator (or Device → Erase All Content and Settings) and launch again.
 @MainActor
-enum SampleDataSeeder {
+public enum SampleDataSeeder {
     private static let launchArgument = "-seedSampleData"
 
-    static func seedIfRequested(_ context: ModelContext) {
+    public static func seedIfRequested(_ context: ModelContext) {
         guard ProcessInfo.processInfo.arguments.contains(launchArgument) else { return }
 
         do {

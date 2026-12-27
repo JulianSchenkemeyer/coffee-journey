@@ -9,6 +9,9 @@ import CoffeeCore
 import Foundation
 import SwiftUI
 import SwiftData
+#if DEBUG
+import CoffeeSampleData
+#endif
 
 
 struct MaintenanceTemplateForm: View {

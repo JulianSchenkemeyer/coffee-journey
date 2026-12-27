@@ -7,6 +7,9 @@
 import CoffeeCore
 import SwiftUI
 import SwiftData
+#if DEBUG
+import CoffeeSampleData
+#endif
 
 #if DEBUG
 

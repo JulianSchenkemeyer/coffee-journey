@@ -7,6 +7,9 @@
 import CoffeeCore
 import Foundation
 import SwiftUI
+#if DEBUG
+import CoffeeSampleData
+#endif
 
 
 struct ConfirmCalibrationModalView: View {

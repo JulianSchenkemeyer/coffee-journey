@@ -8,6 +8,9 @@
 import CoffeeCore
 import SwiftUI
 import SwiftData
+#if DEBUG
+import CoffeeSampleData
+#endif
 
 @main
 struct coffee_journeyApp: App {

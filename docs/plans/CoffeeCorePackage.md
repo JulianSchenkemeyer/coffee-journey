@@ -141,10 +141,10 @@ Behaviour that no test covers can still have changed. The check on the device in
 
 ## Step 4: Move the sample data
 
-- [ ] Add the target and library `CoffeeSampleData` to the package and link the library to the app target. Keep `CoffeeCore` as a folder in the project, as in step 2.
-- [ ] Move the mocks, `DateHelper`, `SampleDataFactoryV2`, `SampleDataSeeder` and `previewCoffee` there, and make them `public`. Keep the `#if DEBUG`.
-- [ ] Leave `PreviewUsecaseEnvironment.swift` in the app, because it uses the router and the sheet coordinator.
-- [ ] Import `CoffeeSampleData` inside `#if DEBUG` in the views whose previews use it.
+- [x] Add the target and library `CoffeeSampleData` to the package and link the library to the app target. Keep `CoffeeCore` as a folder in the project, as in step 2.
+- [x] Move the mocks, `DateHelper`, `SampleDataFactoryV2`, `SampleDataSeeder` and `previewCoffee` there, and make them `public`. Keep the `#if DEBUG`.
+- [x] Leave `PreviewUsecaseEnvironment.swift` in the app, because it uses the router and the sheet coordinator.
+- [x] Import `CoffeeSampleData` inside `#if DEBUG` in the views whose previews use it.
 
 **Verify:** Debug and Release build, and the `coffee-journey Data seeded` scheme fills an empty store. The app scheme still runs all 209 tests: a second library changes the schemes of the package. Step 5 proves that no code in the app still changes a model.
 
@@ -209,7 +209,7 @@ The rehearsal made nearly everything public. Step 3 was more careful and already
   }
   dump before/default.store > before.txt
   dump after/default.store > after.txt
-  diff before.txt after.txt
+  diff -a before.txt after.txt
   ```
 
 - [ ] Install the new version on the device over the old one. Log a brew, delete it and open the stats.
