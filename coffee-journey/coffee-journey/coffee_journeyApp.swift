@@ -30,7 +30,7 @@ struct coffee_journeyApp: App {
             case .failure(let error):
                 StoreRecoveryView(
                     error: error,
-                    files: StoreBackup(storeURL: ContainerFactory.defaultConfiguration.url).existingFiles,
+                    files: ContainerFactory.storeFiles,
                     retry: {
                         store = Self.openStore()
                         if case .success = store { return true }

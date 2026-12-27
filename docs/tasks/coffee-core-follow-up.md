@@ -264,8 +264,8 @@ Each group is one branch. Work through them in order.
 
 **Problem:** `StoreBackup` and `defaultConfiguration` are public only so that the app can list the files on the recovery screen.
 
-- [ ] Add `public static var storeFiles: [URL]` to `ContainerFactory` and use it in the app.
-- [ ] Make `StoreBackup` internal and `defaultConfiguration` private.
+- [x] Add `public static var storeFiles: [URL]` to `ContainerFactory` and use it in the app.
+- [x] Make `StoreBackup` internal and `defaultConfiguration` private.
 
 **Done when:** `grep -rn "StoreBackup\|defaultConfiguration" coffee-journey` finds nothing, and the recovery screen still offers the same files.
 
