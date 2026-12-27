@@ -24,10 +24,7 @@ struct coffee_journeyApp: App {
             case .success(let store):
                 ContentView()
                     .environment(\.modelContext, store.context)
-                    .environment(\.coffeeUseCases, store.useCases.coffee)
-                    .environment(\.recipeUseCases, store.useCases.recipe)
-                    .environment(\.equipmentUseCases, store.useCases.equipment)
-                    .environment(\.brewUseCases, store.useCases.brew)
+                    .useCases(store.useCases)
                     .environment(\.sheetCoordinator, store.sheetCoordinator)
                     .environment(\.sweetSpotTracker, store.sweetSpotTracker)
             case .failure(let error):
@@ -54,7 +51,7 @@ struct coffee_journeyApp: App {
 @MainActor
 private struct OpenStore {
     let context: ModelContext
-    let useCases: (coffee: CoffeeUseCases, recipe: RecipeUseCases, equipment: EquipmentUseCases, brew: BrewUseCases)
+    let useCases: UseCases
     let sheetCoordinator = SheetCoordinator()
     let sweetSpotTracker = SweetSpotTracker()
     

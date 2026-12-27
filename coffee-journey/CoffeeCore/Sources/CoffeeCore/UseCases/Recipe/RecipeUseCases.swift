@@ -14,18 +14,6 @@ public struct RecipeUseCases {
     public var update: @MainActor (Recipe, UpdateRecipeRequest) throws -> Recipe
     public var delete: @MainActor (Recipe) throws -> Void
     public var calibrate: @MainActor (CalibrateRecipeRequest) throws -> Recipe
-
-    public init(
-        create: @escaping @MainActor (CreateRecipeRequest) throws -> Recipe,
-        update: @escaping @MainActor (Recipe, UpdateRecipeRequest) throws -> Recipe,
-        delete: @escaping @MainActor (Recipe) throws -> Void,
-        calibrate: @escaping @MainActor (CalibrateRecipeRequest) throws -> Recipe
-    ) {
-        self.create = create
-        self.update = update
-        self.delete = delete
-        self.calibrate = calibrate
-    }
 }
 
 enum RecipeUseCaseFactory {
