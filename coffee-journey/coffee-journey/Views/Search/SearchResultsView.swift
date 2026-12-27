@@ -44,5 +44,7 @@ struct SearchResultsView<T: SearchableModel, R: ResultRowRenderer>: View where R
 
 
 #Preview(traits: .sampleData) {
-    SearchResultsView(searchTerm: "Apas", renderer: CoffeeRowRenderer(), selection: .constant(nil))
+    NavigationStack {
+        SearchResultsView(searchTerm: "Apas", renderer: CoffeeRowRenderer(), selection: .constant(nil))
+    }
 }
