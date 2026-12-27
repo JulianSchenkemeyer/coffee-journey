@@ -52,7 +52,7 @@ Each group is one branch. Work through them in order.
 | [3. Sample data and previews](#3-sample-data-and-previews) | 3.1 to 3.5 | S each | No, only previews and the seeded app |
 | [4. Clean-up](#4-clean-up) | 4.1 to 4.4 | S each | No |
 | [5. Equipment rules](#5-equipment-rules) | 5.1 | M | Yes, invalid equipment is rejected |
-| [6. To decide](#6-to-decide-first) | 6.1, 6.2 | M each | Depends |
+| [6. To decide](#6-to-decide-first) | 6.1, 6.2 | M each | No |
 
 ## 1. Safety checks
 
@@ -162,7 +162,7 @@ Each group is one branch. Work through them in order.
 
 **Problem:** These initializers are public, but neither the app nor its tests call them. A view could insert a coffee and skip the checks of the use case.
 
-- [x] Change the four initializers to `package init`. Leave those of `Brew`, `Refill`, `Recipe`, `MaintenanceTemplateStep` and `GrinderOptions` public, because the app or its tests use them.
+- [x] Change the four initializers to `package init`. Leave those of `Brew`, `Refill`, `Recipe`, `MaintenanceTemplateStep` and `GrinderOptions` public, because the app or its tests use them. (`Brew` and `Refill` followed in task 6.2.)
 - [x] Say in ADR 0011 that views can't create these models anymore. Deleting through the `ModelContext` remains a convention.
 - [x] Mention `package` initializers in step 2 of "To change a stored property" in `architecture.md`. ADR 0005 is not affected, because the stored data doesn't change.
 
