@@ -38,7 +38,7 @@ The upgrade check compared only the number of records, not their values. Step 8 
 ## Step 0: Prepare
 
 - [x] Accept the ADR, or change it first.
-- [ ] Merge or pause other open work. Step 3 moves most files outside the views, so parallel branches would conflict.
+- [x] Merge or pause other open work. Step 3 moves most files outside the views, so parallel branches would conflict.
 - [ ] Export the store from the device and keep the copy. It is needed in step 8.
 - [x] Run all tests and note the number: 209 on `371204b`.
 
@@ -141,12 +141,12 @@ Behaviour that no test covers can still have changed. The check on the device in
 
 ## Step 4: Move the sample data
 
-- [ ] Add the target and library `CoffeeSampleData` to the package and link it to the app.
+- [ ] Add the target and library `CoffeeSampleData` to the package and link the library to the app target. Keep `CoffeeCore` as a folder in the project, as in step 2.
 - [ ] Move the mocks, `DateHelper`, `SampleDataFactoryV2`, `SampleDataSeeder` and `previewCoffee` there, and make them `public`. Keep the `#if DEBUG`.
 - [ ] Leave `PreviewUsecaseEnvironment.swift` in the app, because it uses the router and the sheet coordinator.
 - [ ] Import `CoffeeSampleData` inside `#if DEBUG` in the views whose previews use it.
 
-**Verify:** Debug and Release build, and the `coffee-journey Data seeded` scheme fills an empty store. Step 5 proves that no code in the app still changes a model.
+**Verify:** Debug and Release build, and the `coffee-journey Data seeded` scheme fills an empty store. The app scheme still runs all 209 tests: a second library changes the schemes of the package. Step 5 proves that no code in the app still changes a model.
 
 **Judgement:** whether the previews still look right.
 
@@ -184,9 +184,10 @@ The rehearsal made nearly everything public. Step 3 was more careful and already
 
 ## Step 7: Update the docs
 
-- [ ] `docs/architecture.md`: modules, folder table, the steps for a new schema version (now with access modifiers and `check.sh`), and how to run the tests.
+- [ ] `docs/architecture.md`: modules, folder table, the steps for a new schema version (now with access modifiers and `check.sh`), why `CoffeeCore` is a folder in the project and not a package dependency, and how to run the tests.
 - [ ] Links to moved files in `docs/tasks/`.
-- [ ] ADR: set it to Accepted. Just before merging, replace `NNNN` with the next free number in the file name, the heading and the link in this plan, and add it to the table.
+- [x] ADR: set it to Accepted.
+- [ ] ADR: just before merging, replace `NNNN` with the next free number in the file name, the heading and the link in this plan, and add it to the table.
 
 **Verify:** `grep -rn NNNN docs` finds only `docs/decisions/README.md`, the template and this step. Every relative link in `docs/` points to an existing file.
 
