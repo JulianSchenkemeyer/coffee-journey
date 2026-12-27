@@ -6,7 +6,6 @@
 //
 import CoffeeCore
 import CoffeeSampleData
-import Foundation
 import SwiftUI
 import SwiftData
 

@@ -7,7 +7,6 @@
 
 import CoffeeCore
 import SwiftUI
-import SwiftData
 import CoffeeSampleData
 
 

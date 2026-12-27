@@ -9,7 +9,6 @@ import Foundation
 import SwiftData
 
 
-@MainActor
 protocol PersistenceTransaction {
     func perform<T>(_ block: () async throws -> T) async throws -> T
 }
@@ -25,7 +24,6 @@ enum TransactionScope {
 }
 
 
-@MainActor
 struct SwiftDataPersistenceTransaction: PersistenceTransaction {
     let persistenceContext: SwiftDataPersistenceContext
 

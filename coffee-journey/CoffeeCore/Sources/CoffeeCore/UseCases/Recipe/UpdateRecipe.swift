@@ -8,7 +8,7 @@ import Foundation
 import SwiftData
 
 
-@MainActor struct UpdateRecipe {
+struct UpdateRecipe {
     let repository: RecipeRepository
 
     @discardableResult

@@ -7,7 +7,7 @@
 import Foundation
 
 
-@MainActor struct CalibrateRecipe {
+struct CalibrateRecipe {
     let repository: RecipeRepository
     
     @discardableResult

@@ -6,7 +6,6 @@ import Foundation
 
 
 extension Coffee {
-    @MainActor
     public struct Mock {
         public static let espresso = Coffee(
             name: "Ethiopia Yirgacheffe",

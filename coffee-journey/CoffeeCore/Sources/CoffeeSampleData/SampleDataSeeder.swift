@@ -16,7 +16,6 @@ import SwiftData
 /// simulator (or Device → Erase All Content and Settings) and launch again.
 ///
 /// Does nothing in release builds.
-@MainActor
 public enum SampleDataSeeder {
     public static func seedIfRequested(_ context: ModelContext) {
 #if DEBUG

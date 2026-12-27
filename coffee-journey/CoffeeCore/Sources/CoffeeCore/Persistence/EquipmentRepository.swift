@@ -20,7 +20,6 @@ protocol EquipmentRepository {
     func remove(_ step: MaintenanceTemplateStep)
 }
 
-@MainActor
 final class SwiftDataEquipmentRepository: SwiftDataRepositoryBase<Equipment>, EquipmentRepository {
     func insert(_ instance: MaintenanceInstance) {
         context.insert(instance)

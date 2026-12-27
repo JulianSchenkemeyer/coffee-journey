@@ -7,7 +7,7 @@
 
 import Foundation
 
-@MainActor struct CreateEquipment {
+struct CreateEquipment {
     let repository: EquipmentRepository
     
     @discardableResult
