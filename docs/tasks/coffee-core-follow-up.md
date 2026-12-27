@@ -391,7 +391,7 @@ No behaviour changes. One commit is enough.
 
 **Problem:** `espressoEquipment`, `turbo`, `turboUsed`, `allNew`, `allUsed` and `all` are used nowhere, and are part of the released app.
 
-- [ ] Delete them.
+- [x] Delete them.
 
 **Done when:** `grep -rnE "turbo|allNew|allUsed|espressoEquipment" coffee-journey CoffeeCore/Sources` finds nothing, and both configurations build.
 
