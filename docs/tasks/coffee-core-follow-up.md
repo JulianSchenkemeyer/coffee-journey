@@ -176,7 +176,7 @@ Each group is one branch. Work through them in order.
 
 **Problem:** The package targets iOS 27.3 but macOS 27.0. An API that is new in 27.1 to 27.3 therefore compiles for the app and breaks `swift test`. [ADR 0008](../decisions/0008-target-the-newest-ios-release.md) wants new APIs to be usable without availability checks.
 
-- [ ] Change it to `.macOS("27.3")`, with a comment that it is raised together with iOS.
+- [x] Change it to `.macOS("27.3")`, with a comment that it is raised together with iOS.
 
 **Done when:** `swift test` in `CoffeeCore/` passes. The Mac needs macOS 27.3 for this.
 
