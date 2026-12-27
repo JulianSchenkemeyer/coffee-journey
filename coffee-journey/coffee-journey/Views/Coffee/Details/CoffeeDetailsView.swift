@@ -192,26 +192,8 @@ private struct BeanAgeSection: View {
     }
 }
 
-#Preview("0 Recipes", traits: .sampleData) {
+#Preview("Recipes", traits: .sampleData, arguments: [0, 1, 3, 5]) { recipeCount in
     NavigationStack {
-        CoffeeDetailsView(coffee: .previewCoffee(recipeCount: 0))
-    }
-}
-
-#Preview("1 Recipe", traits: .sampleData) {
-    NavigationStack {
-        CoffeeDetailsView(coffee: .previewCoffee(recipeCount: 1))
-    }
-}
-
-#Preview("3 Recipes", traits: .sampleData) {
-    NavigationStack {
-        CoffeeDetailsView(coffee: .previewCoffee(recipeCount: 3))
-    }
-}
-
-#Preview("5 Recipes", traits: .sampleData) {
-    NavigationStack {
-        CoffeeDetailsView(coffee: .previewCoffee(recipeCount: 5))
+        CoffeeDetailsView(coffee: .previewCoffee(recipeCount: recipeCount))
     }
 }

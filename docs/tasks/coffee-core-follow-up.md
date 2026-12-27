@@ -330,7 +330,7 @@ Each group is one branch. Work through them in order.
 
 **Problem:** Four previews differ only in the number of recipes.
 
-- [ ] Replace them with one:
+- [x] Replace them with one:
 
   ```swift
   #Preview("Recipes", traits: .sampleData, arguments: [0, 1, 3, 5]) { recipeCount in
