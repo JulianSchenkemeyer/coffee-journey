@@ -19,11 +19,11 @@ public enum ContainerFactory {
     
     /// Opens the store on disk, and migrates it if it has an older schema. The store is copied
     /// before a migration, and not migrated if that fails. The copy is deleted once the store is
-    /// open. Always throws a `StoreOpeningError`.
+    /// open.
     static func open(
         _ configuration: ModelConfiguration,
         migrationPlan: any SchemaMigrationPlan.Type = CoffeeJourneyMigrationPlan.self
-    ) throws -> ModelContainer {
+    ) throws(StoreOpeningError) -> ModelContainer {
         let start = Date.now
         let backup = StoreBackup(storeURL: configuration.url)
 
@@ -63,7 +63,7 @@ public enum ContainerFactory {
         }
     }
     
-    public static func openDefault() throws -> ModelContainer {
+    public static func openDefault() throws(StoreOpeningError) -> ModelContainer {
         if isPreview {
             createInMemory()
         } else {

@@ -12,7 +12,7 @@ import CoffeeSampleData
 
 @main
 struct coffee_journeyApp: App {
-    @State private var store: Result<OpenStore, any Error>
+    @State private var store: Result<OpenStore, StoreOpeningError>
     
     init() {
         store = Self.openStore()
@@ -41,8 +41,10 @@ struct coffee_journeyApp: App {
         }
     }
     
-    private static func openStore() -> Result<OpenStore, any Error> {
-        Result { OpenStore(container: try ContainerFactory.openDefault()) }
+    private static func openStore() -> Result<OpenStore, StoreOpeningError> {
+        Result { () throws(StoreOpeningError) in
+            OpenStore(container: try ContainerFactory.openDefault())
+        }
     }
 }
 

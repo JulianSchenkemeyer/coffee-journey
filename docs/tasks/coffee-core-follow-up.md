@@ -226,9 +226,9 @@ Each group is one branch. Work through them in order.
 
 **Problem:** Only a comment promises that opening throws a `StoreOpeningError`. The recovery screen therefore casts the error three times and has fallbacks that can't be shown.
 
-- [ ] Declare `open` and `openDefault` as `throws(StoreOpeningError)`, and remove that sentence from the comment.
-- [ ] Use `Result<OpenStore, StoreOpeningError>` in the app, created with `Result { () throws(StoreOpeningError) in … }`.
-- [ ] Give `StoreRecoveryView` a `StoreOpeningError`, and remove the casts and fallbacks.
+- [x] Declare `open` and `openDefault` as `throws(StoreOpeningError)`, and remove that sentence from the comment.
+- [x] Use `Result<OpenStore, StoreOpeningError>` in the app, created with `Result { () throws(StoreOpeningError) in … }`.
+- [x] Give `StoreRecoveryView` a `StoreOpeningError`, and remove the casts and fallbacks.
 
 **Done when:** `grep -n "as?" coffee-journey/Views/Recovery/StoreRecoveryView.swift` finds nothing, `ContainerFactoryTests` pass and the previews of the recovery screen show the same texts as before.
 
