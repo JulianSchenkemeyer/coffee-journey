@@ -1,0 +1,32 @@
+{
+  "configurations" : [
+    {
+      "id" : "5FE2731C-DB98-497B-8556-6F9943A97A41",
+      "name" : "Configuration 1",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "testInteropMode" : "complete",
+    "testTimeoutsEnabled" : true
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:coffee-journey.xcodeproj",
+        "identifier" : "24BDA1702F5DC82C00895E7C",
+        "name" : "coffee-journey-tests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:CoffeeCore",
+        "identifier" : "CoffeeCoreTests",
+        "name" : "CoffeeCoreTests"
+      }
+    }
+  ],
+  "version" : 1
+}
