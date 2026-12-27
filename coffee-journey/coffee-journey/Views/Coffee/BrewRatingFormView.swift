@@ -109,8 +109,6 @@ private struct RatingSlider: View {
 }
 
 
-#if DEBUG
-
 #Preview(traits: .sampleData) {
     @Previewable @Query var coffees: [Coffee]
     @Previewable @State var taste = RecipeConstants.Taste.defaultValue
@@ -129,5 +127,3 @@ private struct RatingSlider: View {
         )
     }
 }
-
-#endif

@@ -8,9 +8,7 @@
 import CoffeeCore
 import Foundation
 import SwiftUI
-#if DEBUG
 import CoffeeSampleData
-#endif
 
 
 struct EquipmentHeaderView: View {
@@ -76,11 +74,7 @@ struct EquipmentHeaderView: View {
 }
 
 
-#if DEBUG
-
 #Preview {
     EquipmentHeaderView(equipment: .Mock.leverMachine)
         .padding()
 }
-
-#endif

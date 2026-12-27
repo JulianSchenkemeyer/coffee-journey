@@ -58,7 +58,7 @@ All of this runs on the main actor, which is the default isolation for the app, 
 | `Sources/CoffeeCore/UseCases/` | Actions grouped by `Brew`, `Coffee`, `Equipment` and `Recipe` |
 | `Sources/CoffeeCore/Constants/` | Input ranges, defaults and thresholds |
 | `Sources/CoffeeCore/Extensions/` | Helpers for `Date` and `Double` |
-| `Sources/CoffeeSampleData/` | Sample data for previews and for seeding the store. A separate module that is empty in release builds |
+| `Sources/CoffeeSampleData/` | Sample data for previews and for seeding the store. A separate module, of which release builds contain only the small mocks |
 | `Tests/CoffeeCoreTests/` | Tests of the business logic |
 
 - **Making something available to the app:** mark it `public`. A public struct also needs a written `public init` if the app creates it. Leave everything else internal.
@@ -188,8 +188,9 @@ To add a screen, add a case to `Router.Route` or `SheetCoordinator.ActiveSheet` 
 
 - **Tests** use Swift Testing. Those of the business logic are in `CoffeeCoreTests`, grouped into `Models`, `Persistence`, `Projections` and `UseCases`. Those of the presentation code, and of how the app queries the models, are in the app's test target `coffee-journey-tests`. They run against real repositories on an in-memory store instead of mocks ([ADR 0007](decisions/0007-test-with-an-in-memory-store.md)). Migration tests use a store on disk.
 - **Running the tests:** the `coffee-journey` scheme runs both test targets on iOS, through `coffee-journey.xctestplan`. While working on the business logic, `swift test` in `coffee-journey/CoffeeCore/` is faster, because it runs on macOS without a simulator. It doesn't replace a run on iOS, because the two systems can behave differently.
-- **Previews** use `#Preview(traits: .sampleData)`, which provides an in-memory store with sample data and all use cases. The sample data is in `CoffeeSampleData`, because code in the app can't change models. Files that set properties directly use `@testable import CoffeeCore` inside `#if DEBUG`. Sample data and preview helpers exist only in debug builds, so previews have to be wrapped in `#if DEBUG` as well.
-- **Release build:** debug builds and tests don't notice a missing `#if DEBUG`, and some crashes only happen in a release build. Before merging, run this in `coffee-journey/`, then install the app in a simulator and start it:
+- **Previews** use `#Preview(traits: .sampleData)`, which provides an in-memory store with sample data and all use cases. The sample data is in `CoffeeSampleData`, because code in the app can't change models. Its public functions and mocks exist in every configuration, so previews and the app need no `#if DEBUG`.
+- **Debug flags in `CoffeeSampleData`:** the data of `SampleDataFactoryV2` comes from a real store and must not be part of the released app. It is inside `#if DEBUG`, and `seedContext` and `seedIfRequested` do nothing in release builds. Code that sets properties of a model needs the flag too, because it depends on `@testable import CoffeeCore`, which release builds don't support. Mocks outside the flag can end up in the released app, so use only made-up data there.
+- **Release build:** debug builds and tests don't notice a missing `#if DEBUG` in `CoffeeSampleData`, and some crashes only happen in a release build. Before merging, run this in `coffee-journey/`, then install the app in a simulator and start it:
 
   ```sh
   xcodebuild build -scheme coffee-journey -configuration Release \

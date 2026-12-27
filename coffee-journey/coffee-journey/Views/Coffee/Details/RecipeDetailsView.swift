@@ -185,8 +185,6 @@ private struct RecentBrewsSection: View {
 }
 
 
-#if DEBUG
-
 #Preview(traits: .sampleData) {
     // A stored recipe: the view hides recipes that have no model context, as after a delete.
     @Previewable @Query(filter: #Predicate<Recipe> { !$0.brews.isEmpty }) var recipes: [Recipe]
@@ -198,5 +196,3 @@ private struct RecentBrewsSection: View {
         }
     }
 }
-
-#endif

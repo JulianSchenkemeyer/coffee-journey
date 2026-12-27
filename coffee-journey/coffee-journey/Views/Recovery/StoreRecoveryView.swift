@@ -81,8 +81,6 @@ struct StoreRecoveryView: View {
     }
 }
 
-#if DEBUG
-
 #Preview("Cannot be opened") {
     StoreRecoveryView(
         error: StoreOpeningError.openFailed(CocoaError(.fileReadCorruptFile), startedAt: .now),
@@ -98,5 +96,3 @@ struct StoreRecoveryView: View {
         retry: { false }
     )
 }
-
-#endif

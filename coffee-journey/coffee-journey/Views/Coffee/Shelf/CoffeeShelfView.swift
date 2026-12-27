@@ -139,10 +139,6 @@ struct CoffeeShelfView: View {
 }
 
 
-#if DEBUG
-
 #Preview(traits: .sampleData) {
     CoffeeShelfView()
 }
-
-#endif

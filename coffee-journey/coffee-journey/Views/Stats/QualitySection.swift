@@ -101,8 +101,6 @@ private struct TasteBalanceList: View {
 }
 
 
-#if DEBUG
-
 #Preview(traits: .sampleData) {
     @Previewable @Query var brews: [Brew]
     @Previewable @Query var refills: [Refill]
@@ -112,5 +110,3 @@ private struct TasteBalanceList: View {
             .padding(24)
     }
 }
-
-#endif

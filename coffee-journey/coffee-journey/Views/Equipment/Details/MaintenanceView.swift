@@ -115,12 +115,8 @@ struct MaintenanceView: View {
 }
 
 
-#if DEBUG
-
 #Preview(traits: .sampleData) {
     @Previewable @Query(filter: #Predicate<Equipment> { $0.maintenanceTemplate != nil }) var equipment: [Equipment]
 
     MaintenanceView(equipment: equipment.first!)
 }
-
-#endif

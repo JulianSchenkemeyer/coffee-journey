@@ -80,10 +80,6 @@ struct AddCoffeeModalView: View {
     }
 }
 
-#if DEBUG
-
 #Preview(traits: .sampleData) {
     AddCoffeeModalView()
 }
-
-#endif

@@ -8,9 +8,7 @@
 import CoffeeCore
 import SwiftUI
 import SwiftData
-#if DEBUG
 import CoffeeSampleData
-#endif
 
 
 struct CoffeeDetailsView: View {
@@ -188,8 +186,6 @@ private struct BeanAgeSection: View {
 }
 
 
-#if DEBUG
-
 #Preview(traits: .sampleData) {
     NavigationStack {
         CoffeeDetailsView(coffee: .Mock.espresso)
@@ -219,5 +215,3 @@ private struct BeanAgeSection: View {
         CoffeeDetailsView(coffee: .previewCoffee(recipeCount: 5))
     }
 }
-
-#endif

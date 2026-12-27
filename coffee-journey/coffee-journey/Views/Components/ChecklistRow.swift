@@ -43,8 +43,6 @@ struct ChecklistRow: View {
 }
 
 
-#if DEBUG
-
 #Preview {
     @Previewable @State var firstDone = false
     @Previewable @State var secondDone = true
@@ -62,5 +60,3 @@ struct ChecklistRow: View {
         }
     }
 }
-
-#endif

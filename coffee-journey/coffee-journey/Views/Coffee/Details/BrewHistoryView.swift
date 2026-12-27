@@ -179,8 +179,6 @@ struct BrewHistoryList: View {
 }
 
 
-#if DEBUG
-
 #Preview(traits: .sampleData) {
     @Previewable @Query(filter: #Predicate<Coffee> { coffee in
         coffee.recipes.count > 0
@@ -191,5 +189,3 @@ struct BrewHistoryList: View {
         BrewHistoryView(coffee: coffees.first!)
     }
 }
-
-#endif
