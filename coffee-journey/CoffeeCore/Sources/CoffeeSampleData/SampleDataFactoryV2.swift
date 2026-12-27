@@ -5,11 +5,12 @@
 //  Generated from default.store (2026-11-15 export) — SchemaV6-native sample data.
 //
 
-import CoffeeCore
 import Foundation
 import SwiftData
 
 #if DEBUG
+// The sample data sets properties that only `CoffeeCore` can change.
+@testable import CoffeeCore
 
 /// Sample data factory built from the real rows in `default.store`.
 /// Dates are reproduced exactly via the Core Data reference epoch so previews

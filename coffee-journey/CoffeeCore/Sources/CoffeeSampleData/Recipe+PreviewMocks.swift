@@ -5,10 +5,11 @@
 //  Created by Julian Schenkemeyer on 02.02.26.
 //
 
-import CoffeeCore
-
-
 #if DEBUG
+// The mocks set properties that only `CoffeeCore` can change.
+@testable import CoffeeCore
+
+
 extension Recipe {
     @MainActor
     public struct Mock {
