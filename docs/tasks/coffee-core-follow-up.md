@@ -59,7 +59,7 @@ Each group is one branch. Work through them in order.
 
 **Problem:** Nothing runs the script, so a new schema version with the wrong setters can go unnoticed. It also misses `import struct SwiftUI.Color` and other UI frameworks such as Charts.
 
-- [ ] Add `CoffeeCore/Tests/CoffeeCoreTests/SourceRulesTests.swift`, directly in that folder, because the path to the sources depends on it:
+- [x] Add `CoffeeCore/Tests/CoffeeCoreTests/SourceRulesTests.swift`, directly in that folder, because the path to the sources depends on it:
 
   ```swift
   import Foundation
@@ -103,9 +103,9 @@ Each group is one branch. Work through them in order.
   }
   ```
 
-- [ ] Delete `check.sh`.
-- [ ] Describe the test instead of the script in `architecture.md` (the `check.sh` bullet and step 2 of "To change a stored property") and in the consequences of ADR 0011. Leave the finished plan as it is.
-- [ ] Say in the comment of `QueryKeyPathTests` that `SourceRulesTests` checks every property, and that this test shows that `internal(set)` still works with a new compiler. Its list then no longer has to be complete, so correct that in ADR 0011 and `architecture.md` too.
+- [x] Delete `check.sh`.
+- [x] Describe the test instead of the script in `architecture.md` (the `check.sh` bullet and step 2 of "To change a stored property") and in the consequences of ADR 0011. Leave the finished plan as it is.
+- [x] Say in the comment of `QueryKeyPathTests` that `SourceRulesTests` checks every property, and that this test shows that `internal(set)` still works with a new compiler. Its list then no longer has to be complete, so correct that in ADR 0011 and `architecture.md` too.
 
 **Done when:** the test run has 212 tests. Each of these makes one test fail, and is then reverted: a property in `SchemaV6` with `package(set)`, one with plain `public var`, and `import struct SwiftUI.Color` in a package file. `grep -rn "check.sh" docs` finds only the plan and this file.
 

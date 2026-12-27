@@ -12,9 +12,12 @@ import Testing
 /// SwiftData finds the property of a query by comparing key paths. The ones the app creates have to
 /// equal the ones the `@Model` macro created in the package. If they don't, debug builds still work,
 /// but the release build crashes as soon as a view runs the query.
+///
+/// `SourceRulesTests` in the package checks that every property is `internal(set)`. This test shows that
+/// `internal(set)` still works with a new compiler, so its list doesn't have to be complete.
 struct QueryKeyPathTests {
 
-    /// The properties the views filter and sort by.
+    /// Properties the views filter and sort by.
     @Test func keyPathsOfTheAppEqualThoseOfTheModels() throws {
         try expectSameKeyPath("amountLeft", \Coffee.amountLeft)
         try expectSameKeyPath("lastRefill", \Coffee.lastRefill)
