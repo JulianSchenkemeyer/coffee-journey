@@ -7,15 +7,15 @@ import Foundation
 
 /// The values of the coffee form while they are being edited.
 public struct CoffeeDraft {
-    public var name = ""
-    public var roaster = ""
-    public var roastCategory = RoastCategory.medium
-    public var rating = CoffeeConstants.Rating.defaultValue
-    public var notes = ""
+    public var name: String
+    public var roaster: String
+    public var roastCategory: RoastCategory
+    public var rating: Double
+    public var notes: String
 
     // Only asked for when a coffee is added.
-    public var amount = CoffeeConstants.Amount.defaultValue
-    public var roastDate = Date.now
+    public var amount: Double
+    public var roastDate: Date
 
     public init(
         name: String = "",

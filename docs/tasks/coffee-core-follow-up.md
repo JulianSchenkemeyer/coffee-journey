@@ -277,7 +277,7 @@ Each group is one branch. Work through them in order.
 
 **Problem:** Each default is written at the property and in the initializer. Only the one in the initializer counts, so changing the other does nothing.
 
-- [ ] Declare the properties without a value, such as `public var name: String`, and keep the defaults in the initializer.
+- [x] Declare the properties without a value, such as `public var name: String`, and keep the defaults in the initializer.
 
 **Done when:** no stored property in the two files has a value, and `FormDraftTests` pass.
 
