@@ -110,6 +110,18 @@ struct FormDraftTests {
         #expect(request.grinderOptions?.startingPoint == 7.5)
     }
 
+    @Test func anEquipmentDraftWithoutGrinderOptionsStartsWithTheDefaults() {
+        let grinder = Equipment(name: "C40", brand: "Comandante", type: EquipmentType.grinder.rawValue, notes: "",
+                                grinderOptions: nil)
+        context.insert(grinder)
+
+        #expect(EquipmentDraft().type == .machine)
+        for draft in [EquipmentDraft(), EquipmentDraft(equipment: grinder)] {
+            #expect(!draft.isStepless)
+            #expect(draft.startingPoint == RecipeConstants.GrindSetting.defaultValue)
+        }
+    }
+
     @Test func aSteppedEquipmentDraftHasAWholeStartingPoint() {
         var draft = EquipmentDraft(name: "C40", type: .grinder, isStepless: true, startingPoint: 7.4)
 
