@@ -92,7 +92,7 @@ public enum SchemaV6: VersionedSchema {
         public internal(set) var notes: String
         
         
-        public init(
+        package init(
             name: String,
             roaster: String,
             roastCategory: String,
@@ -139,7 +139,7 @@ public enum SchemaV6: VersionedSchema {
         public internal(set) var totalUses: Int?
         public internal(set) var usesSinceLastMaintenance: Int?
         
-        public init(name: String, brand: String, type: String, notes: String, grinderOptions: GrinderOptions? = nil) {
+        package init(name: String, brand: String, type: String, notes: String, grinderOptions: GrinderOptions? = nil) {
             self.name = name
             self.brand = brand
             self.typeDescription = type
@@ -228,7 +228,7 @@ public enum SchemaV6: VersionedSchema {
         // .nullify is intentional: completed maintenance history outlives template deletion.
         @Relationship(deleteRule: .nullify, inverse: \MaintenanceInstance.template) public internal(set) var instances: [MaintenanceInstance]
         
-        public init(title: String, equipment: Equipment?, steps: [MaintenanceTemplateStep]) {
+        package init(title: String, equipment: Equipment?, steps: [MaintenanceTemplateStep]) {
             self.title = title
             self.equipment = equipment
             self.steps = steps
@@ -260,7 +260,7 @@ public enum SchemaV6: VersionedSchema {
         public internal(set) var uncompletedSteps: [String]
         
         
-        public init(template: MaintenanceTemplate, completedAt: Date, completedSteps: [String], uncompletedSteps: [String]) {
+        package init(template: MaintenanceTemplate, completedAt: Date, completedSteps: [String], uncompletedSteps: [String]) {
             self.template = template
             self.completedAt = completedAt
             self.completedSteps = completedSteps
