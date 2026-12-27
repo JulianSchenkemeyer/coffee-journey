@@ -132,4 +132,101 @@ struct FormDraftTests {
         draft.isStepless = true
         #expect(draft.startingPoint == 7)
     }
+
+    @Test func aBrewDraftWithoutARecipeStartsWithTheDefaults() {
+        let draft = BrewDraft()
+
+        #expect(draft.recipe == nil)
+        #expect(draft.amountCoffee == RecipeConstants.Beans.defaultValue)
+        #expect(draft.grindSetting == RecipeConstants.GrindSetting.defaultValue)
+        #expect(draft.temperature == RecipeConstants.Temperature.defaultValue)
+        #expect(draft.extractionTime == RecipeConstants.ExtractionTime.defaultValue)
+        #expect(draft.output == RecipeConstants.Output.defaultValue)
+        #expect(draft.taste == RecipeConstants.Taste.defaultValue)
+        #expect(draft.clarity == RecipeConstants.Clarity.defaultValue)
+    }
+
+    @Test func aBrewDraftStartsWithTheValuesOfTheRecipe() {
+        let recipe = Recipe(temperature: 94, grindSetting: 10, extractionTime: 25, input: 18.4, output: 40.2)
+        context.insert(recipe)
+        let draft = BrewDraft(recipe: recipe)
+
+        #expect(draft.recipe == recipe)
+        #expect(draft.amountCoffee == 18.4)
+        #expect(draft.grindSetting == 10)
+        #expect(draft.temperature == 94)
+        #expect(draft.extractionTime == 25)
+        #expect(draft.output == 40.2)
+        #expect(draft.taste == RecipeConstants.Taste.defaultValue)
+        #expect(draft.clarity == RecipeConstants.Clarity.defaultValue)
+    }
+
+    @Test func aBrewDraftTakesOverTheParametersOfAnotherRecipe() {
+        let stepless = Equipment(name: "Lagom", brand: "", type: EquipmentType.grinder.rawValue, notes: "",
+                                 grinderOptions: GrinderOptions(isStepless: true, startingPoint: 9))
+        context.insert(stepless)
+        let first = Recipe(temperature: 94, grindSetting: 10, extractionTime: 25, input: 18.4, output: 40.2)
+        let second = Recipe(temperature: 91, grindSetting: 7.3, extractionTime: 32, input: 16.5, output: 33.1,
+                            grinder: stepless)
+        context.insert(first)
+        context.insert(second)
+        var draft = BrewDraft(recipe: first)
+        draft.amountCoffee = 20
+        draft.taste = 5
+        draft.clarity = 1
+
+        draft.recipe = second
+        draft.takeOverRecipeValues()
+
+        #expect(draft.amountCoffee == 16.5)
+        #expect(draft.grindSetting == 7.3)
+        #expect(draft.temperature == 91)
+        #expect(draft.extractionTime == 32)
+        #expect(draft.output == 33.1)
+        #expect(draft.taste == 5)
+        #expect(draft.clarity == 1)
+    }
+
+    @Test func aBrewDraftNeedsARecipe() {
+        let coffee = makeCoffee()
+        var draft = BrewDraft()
+        #expect(!draft.isComplete)
+        #expect(draft.brew(of: coffee, rating: .thumbsUp) == nil)
+
+        // Without a recipe there is nothing to take over, so entered values stay.
+        draft.output = 50
+        draft.takeOverRecipeValues()
+        #expect(draft.output == 50)
+
+        let recipe = Recipe(temperature: 94, grindSetting: 10, extractionTime: 25, input: 18.4, output: 40.2)
+        context.insert(recipe)
+        draft.recipe = recipe
+        #expect(draft.isComplete)
+    }
+
+    @Test func aBrewDraftCreatesABrewWithItsValues() throws {
+        let coffee = makeCoffee()
+        let recipe = Recipe(temperature: 94, grindSetting: 10, extractionTime: 25, input: 18.4, output: 40.2)
+        context.insert(recipe)
+        var draft = BrewDraft(recipe: recipe)
+        draft.amountCoffee = 18.6
+        draft.grindSetting = 11
+        draft.temperature = 95
+        draft.extractionTime = 28
+        draft.output = 41.5
+        draft.taste = 4
+        draft.clarity = 2
+
+        let brew = try #require(draft.brew(of: coffee, rating: .thumbsDown))
+
+        #expect(brew.beanAge == coffee.beanAge)
+        #expect(brew.amountCoffee == 18.6)
+        #expect(brew.grindSetting == 11)
+        #expect(brew.temperature == 95)
+        #expect(brew.extractionTime == 28)
+        #expect(brew.output == 41.5)
+        #expect(brew.taste == 4)
+        #expect(brew.clarity == 2)
+        #expect(brew.rating == .thumbsDown)
+    }
 }
