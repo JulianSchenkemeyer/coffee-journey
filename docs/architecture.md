@@ -190,10 +190,16 @@ To add a screen, add a case to `Router.Route` or `SheetCoordinator.ActiveSheet` 
 - **Running the tests:** the `coffee-journey` scheme runs both test targets on iOS, through `coffee-journey.xctestplan`. While working on the business logic, `swift test` in `coffee-journey/CoffeeCore/` is faster, because it runs on macOS without a simulator. It doesn't replace a run on iOS, because the two systems can behave differently.
 - **Previews** use `#Preview(traits: .sampleData)`, which provides an in-memory store with sample data and all use cases. The sample data is in `CoffeeSampleData`, because code in the app can't change models. Its public functions and mocks exist in every configuration, so previews and the app need no `#if DEBUG`.
 - **Debug flags in `CoffeeSampleData`:** the data of `SampleDataFactoryV2` comes from a real store and must not be part of the released app. It is inside `#if DEBUG`, and `seedContext` and `seedIfRequested` do nothing in release builds. Code that sets properties of a model needs the flag too, because it depends on `@testable import CoffeeCore`, which release builds don't support. Mocks outside the flag are part of the released app, so use only made-up data there. No code in the released app uses them, but the Swift compiler marks every `public` symbol of a module so that the linker keeps it. The same is true for unused `public` code in `CoffeeCore`.
-- **Release build:** debug builds and tests don't notice a missing `#if DEBUG` in `CoffeeSampleData`, and some crashes only happen in a release build. Before merging, run this in `coffee-journey/`, then install the app in a simulator and start it:
+- **Release build:** debug builds and tests don't notice a missing `#if DEBUG` in `CoffeeSampleData`, and some crashes only happen in a release build. Before merging, run both commands in `coffee-journey/`:
 
   ```sh
+  # Builds the app the way it is released.
   xcodebuild build -scheme coffee-journey -configuration Release \
     -destination 'generic/platform=iOS Simulator'
+  # Runs all tests in a release build. The tests of the app also start it.
+  xcodebuild test -scheme coffee-journey -configuration Release ENABLE_TESTABILITY=YES \
+    -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
   ```
+
+  The second command doesn't replace the first, because `ENABLE_TESTABILITY` could hide a `@testable import` without its `#if DEBUG`. It also only covers the first screen, with the data that is in that simulator. If a change affects other screens, open them in the release app by hand.
 - **Sample data in the app:** run the `coffee-journey Data seeded` scheme. It passes `-seedSampleData`, which fills the store in debug builds if it has no coffees.

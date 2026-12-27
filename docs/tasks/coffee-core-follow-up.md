@@ -29,7 +29,12 @@ xcodebuild test -scheme coffee-journey -destination 'platform=iOS Simulator,name
 xcodebuild build -scheme coffee-journey -configuration Release -destination 'generic/platform=iOS Simulator'
 ```
 
-Also start the release build once per group and look at the shelf, because the crash above doesn't show in a debug build. Task 1.2 replaces this for the first screen.
+Also run the tests in a release build once per group, because the crash above doesn't show in a debug build. This starts the app, but only covers the first screen, with the data that is in that simulator (task 1.2).
+
+```sh
+xcodebuild test -scheme coffee-journey -configuration Release ENABLE_TESTABILITY=YES \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
+```
 
 **How sure a task is**
 
@@ -117,14 +122,14 @@ Each group is one branch. Work through them in order.
 
 **Problem:** The release build has to be installed and started by hand. The app tests are hosted in the app, so running them in Release starts the Release app too.
 
-- [ ] Add this command to the "Release build" bullet. Keep the plain release build next to it, because `ENABLE_TESTABILITY` could hide a `@testable import` without its `#if DEBUG`:
+- [x] Add this command to the "Release build" bullet. Keep the plain release build next to it, because `ENABLE_TESTABILITY` could hide a `@testable import` without its `#if DEBUG`:
 
   ```sh
   xcodebuild test -scheme coffee-journey -configuration Release ENABLE_TESTABILITY=YES \
     -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
   ```
 
-- [ ] Mention its limit: it only covers the first screen, with the data that is in that simulator.
+- [x] Mention its limit: it only covers the first screen, with the data that is in that simulator.
 
 **Done when:** the command succeeds. In a copy of the project with `package(set)` on the properties of `SchemaV6`, it fails with "Couldn't find \Coffee…".
 
