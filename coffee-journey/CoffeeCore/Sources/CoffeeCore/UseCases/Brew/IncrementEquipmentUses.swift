@@ -7,7 +7,7 @@
 
 import Foundation
 
-@MainActor struct IncrementEquipmentUses {
+struct IncrementEquipmentUses {
     let equipmentRepository: EquipmentRepository
 
     @discardableResult

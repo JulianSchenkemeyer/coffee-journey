@@ -14,7 +14,6 @@ import SwiftData
 // their domain-specific methods (`exists`, non-saving inserts, etc.).
 // Internal to the SwiftData adapter — the domain Repository protocols remain
 // the portability boundary.
-@MainActor
 class SwiftDataRepositoryBase<Model: PersistentModel> {
     let persistenceContext: SwiftDataPersistenceContext
     var context: ModelContext { persistenceContext.modelContext }

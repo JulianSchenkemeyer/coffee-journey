@@ -6,7 +6,7 @@
 //
 import Foundation
 
-@MainActor struct BrewDrink {
+struct BrewDrink {
     let recordBrew: RecordBrew
     let updateRecipeFromBrew: UpdateRecipeFromBrew
     let incrementEquipmentUses: IncrementEquipmentUses

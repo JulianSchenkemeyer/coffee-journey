@@ -7,7 +7,6 @@
 
 
 import CoffeeCore
-import Foundation
 import SwiftUI
 
 struct EquipmentFormView: View {

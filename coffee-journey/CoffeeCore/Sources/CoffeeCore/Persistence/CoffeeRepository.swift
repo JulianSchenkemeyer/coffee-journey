@@ -14,7 +14,6 @@ protocol CoffeeRepository {
     func exists(name: String, roaster: String, excluding: Coffee?) throws -> Bool
 }
 
-@MainActor
 final class SwiftDataCoffeeRepository: SwiftDataRepositoryBase<Coffee>, CoffeeRepository {
     func exists(name: String, roaster: String, excluding: Coffee?) throws -> Bool {
         do {

@@ -5,7 +5,7 @@
 //  Created by Julian Schenkemeyer on 05.03.26.
 //
 
-@MainActor struct UpdateEquipment {
+struct UpdateEquipment {
     let repository: EquipmentRepository
 
     @discardableResult

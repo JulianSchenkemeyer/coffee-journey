@@ -445,8 +445,8 @@ done
 
 **Effort S · Tested in debug builds, imports also in Release**
 
-- [ ] Remove `import CoffeeCore` from `LowCoffeeWarning.swift`, `import SwiftData` from `CoffeeDetailsView.swift`, and `import Foundation` from the files of the app that build without it. If task 3.4 or another one needs an import again, keep it.
-- [ ] Remove `@MainActor` from the types in `CoffeeCore`, because it is the default isolation there. Keep it on the closure types of the use cases.
+- [x] Remove `import CoffeeCore` from `LowCoffeeWarning.swift`, `import SwiftData` from `CoffeeDetailsView.swift`, and `import Foundation` from the files of the app that build without it. If task 3.4 or another one needs an import again, keep it.
+- [x] Remove `@MainActor` from the types in `CoffeeCore`, because it is the default isolation there. Keep it on the closure types of the use cases.
 
 **Done when:** both configurations and `swift test` pass.
 

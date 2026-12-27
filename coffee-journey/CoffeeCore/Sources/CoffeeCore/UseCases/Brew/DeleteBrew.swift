@@ -10,7 +10,7 @@ import SwiftData
 
 /// Deletes a brew and takes back what saving it changed on the coffee and the equipment.
 /// The recipe keeps its ranges, because they don't record which brew widened them.
-@MainActor struct DeleteBrew {
+struct DeleteBrew {
     let brewRepository: BrewRepository
     let coffeeRepository: CoffeeRepository
     let equipmentRepository: EquipmentRepository

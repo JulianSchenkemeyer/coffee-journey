@@ -11,7 +11,7 @@ import SwiftData
 
 /// Saves the maintenance steps of a piece of equipment. The template is created with its first
 /// steps, so opening the checklist and closing it again stores nothing.
-@MainActor struct UpdateMaintenanceTemplate {
+struct UpdateMaintenanceTemplate {
     let repository: EquipmentRepository
     let transaction: any PersistenceTransaction
 

@@ -8,7 +8,7 @@
 import Foundation
 
 
-@MainActor struct EmptyBeans {
+struct EmptyBeans {
     let repository: CoffeeRepository
     
     
