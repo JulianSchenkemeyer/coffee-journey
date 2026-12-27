@@ -6,8 +6,8 @@ import Foundation
 #if DEBUG
 extension Coffee {
     @MainActor
-    struct Mock {
-        static let espresso = Coffee(
+    public struct Mock {
+        public static let espresso = Coffee(
             name: "Ethiopia Yirgacheffe",
             roaster: "Blue Bottle",
             roastCategory: "light",
@@ -24,7 +24,7 @@ extension Coffee {
             notes: "Floral, citrus, tea-like body"
         )
         
-        static let filter = Coffee(
+        public static let filter = Coffee(
             name: "Colombia Huila",
             roaster: "Square Mile",
             roastCategory: "medium",
@@ -40,7 +40,7 @@ extension Coffee {
             notes: "Caramel, red apple, balanced"
         )
         
-        static let darkRoast = Coffee(
+        public static let darkRoast = Coffee(
             name: "Sumatra Mandheling",
             roaster: "Local Roasters",
             roastCategory: "dark",
@@ -60,7 +60,7 @@ extension Coffee {
 
 extension Coffee {
     // A coffee with `recipeCount` recipes on distinct grinders, used on consecutive days.
-    @MainActor static func previewCoffee(recipeCount: Int) -> Coffee {
+    @MainActor public static func previewCoffee(recipeCount: Int) -> Coffee {
         let brewer = Equipment(name: "Picopresso", brand: "Wacaco", type: EquipmentType.machine.rawValue, notes: "")
         let recipes = (0..<recipeCount).map { index in
             let grinder = Equipment(name: "Grinder \(index + 1)", brand: "Generic", type: EquipmentType.grinder.rawValue, notes: "")

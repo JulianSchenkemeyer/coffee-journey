@@ -9,8 +9,8 @@ import Foundation
 
 #if DEBUG
 
-enum DateHelper {
-    static func daysAgo(_ daysAgo: Int, hour: Int, minute: Int) -> Date {
+public enum DateHelper {
+    public static func daysAgo(_ daysAgo: Int, hour: Int, minute: Int) -> Date {
         let base = Calendar.current.date(byAdding: .day, value: -daysAgo, to: Date()) ?? Date()
         return Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: base)!
     }

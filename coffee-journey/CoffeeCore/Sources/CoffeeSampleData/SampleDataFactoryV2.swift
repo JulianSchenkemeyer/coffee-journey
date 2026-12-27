@@ -14,7 +14,7 @@ import SwiftData
 /// Sample data factory built from the real rows in `default.store`.
 /// Dates are reproduced exactly via the Core Data reference epoch so previews
 /// and tests are reproducible.
-enum SampleDataFactoryV2 {
+public enum SampleDataFactoryV2 {
 
     // MARK: - Date helper
 
@@ -1123,7 +1123,7 @@ enum SampleDataFactoryV2 {
     /// Seeds a `ModelContext` with the full sample set built from `default.store`
     /// (15 coffees, 5 equipment, 24 recipes, 26 refills, 358 brews,
     /// 3 maintenance templates with 5 completed instances).
-    static func seedContext(_ context: ModelContext) throws {
+    public static func seedContext(_ context: ModelContext) throws {
         let equipment = createEquipment()
         let maintenance = createMaintenance(equipment: equipment)
         let coffees = createCoffees()

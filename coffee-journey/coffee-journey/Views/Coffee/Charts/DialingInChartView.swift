@@ -6,6 +6,9 @@
 import CoffeeCore
 import SwiftUI
 import Charts
+#if DEBUG
+import CoffeeSampleData
+#endif
 
 
 // How a recipe's brews moved toward balanced and clean, one point per brew.

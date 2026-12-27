@@ -5,6 +5,9 @@
 
 import CoffeeCore
 import SwiftUI
+#if DEBUG
+import CoffeeSampleData
+#endif
 
 
 // A recipe parameter's min…max range and target, as text and as a bar.

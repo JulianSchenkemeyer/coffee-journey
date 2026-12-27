@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		24C0FFEE2FE0000100A1B2C3 /* CoffeeCore in Frameworks */ = {isa = PBXBuildFile; productRef = 24C0FFEE2FE0000300A1B2C3 /* CoffeeCore */; };
+		24C0FFEE2FE0000500A1B2C3 /* CoffeeSampleData in Frameworks */ = {isa = PBXBuildFile; productRef = 24C0FFEE2FE0000600A1B2C3 /* CoffeeSampleData */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -59,6 +60,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				24C0FFEE2FE0000100A1B2C3 /* CoffeeCore in Frameworks */,
+				24C0FFEE2FE0000500A1B2C3 /* CoffeeSampleData in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -130,6 +132,7 @@
 			name = "coffee-journey";
 			packageProductDependencies = (
 				24C0FFEE2FE0000300A1B2C3 /* CoffeeCore */,
+				24C0FFEE2FE0000600A1B2C3 /* CoffeeSampleData */,
 			);
 			productName = "coffee-journey";
 			productReference = 24CFACB82EABCA19004C952A /* coffee-journey.app */;
@@ -510,6 +513,10 @@
 		24C0FFEE2FE0000300A1B2C3 /* CoffeeCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = CoffeeCore;
+		};
+		24C0FFEE2FE0000600A1B2C3 /* CoffeeSampleData */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CoffeeSampleData;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

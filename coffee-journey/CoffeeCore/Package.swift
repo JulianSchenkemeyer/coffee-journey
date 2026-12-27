@@ -17,9 +17,12 @@ let package = Package(
     platforms: [.iOS("27.3"), .macOS("27.0")],
     products: [
         .library(name: "CoffeeCore", targets: ["CoffeeCore"]),
+        .library(name: "CoffeeSampleData", targets: ["CoffeeSampleData"]),
     ],
     targets: [
         .target(name: "CoffeeCore", swiftSettings: swiftSettings),
+        // For previews and for seeding the store. Empty in release builds.
+        .target(name: "CoffeeSampleData", dependencies: ["CoffeeCore"], swiftSettings: swiftSettings),
         .testTarget(name: "CoffeeCoreTests", dependencies: ["CoffeeCore"], swiftSettings: swiftSettings),
     ]
 )
