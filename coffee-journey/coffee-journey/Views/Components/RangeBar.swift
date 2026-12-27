@@ -5,9 +5,7 @@
 
 import CoffeeCore
 import SwiftUI
-#if DEBUG
 import CoffeeSampleData
-#endif
 
 
 // A recipe parameter's min…max range and target, as text and as a bar.
@@ -147,8 +145,6 @@ private struct RangeBarTrack: View {
 }
 
 
-#if DEBUG
-
 #Preview(traits: .sampleData) {
     let oneDecimal = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(1))
     let whole = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0))
@@ -194,5 +190,3 @@ private struct RangeBarTrack: View {
         }
     }
 }
-
-#endif

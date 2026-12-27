@@ -44,8 +44,6 @@ struct FavoritesSection: View {
 }
 
 
-#if DEBUG
-
 #Preview(traits: .sampleData) {
     @Previewable @Query var brews: [Brew]
     @Previewable @Query var refills: [Refill]
@@ -55,5 +53,3 @@ struct FavoritesSection: View {
             .padding(24)
     }
 }
-
-#endif

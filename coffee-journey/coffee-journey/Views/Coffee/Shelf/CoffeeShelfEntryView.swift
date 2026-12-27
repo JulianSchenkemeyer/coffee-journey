@@ -7,9 +7,7 @@
 
 import CoffeeCore
 import SwiftUI
-#if DEBUG
 import CoffeeSampleData
-#endif
 
 
 struct CoffeeShelfEntryView: View {
@@ -150,12 +148,8 @@ struct CoffeeShelfEntryView: View {
     }
 }
 
-#if DEBUG
-
 #Preview {
     CoffeeShelfEntryView(coffee: Coffee.Mock.espresso)
     CoffeeShelfEntryView(coffee: Coffee.Mock.filter)
     CoffeeShelfEntryView(coffee: Coffee.Mock.darkRoast)
 }
-
-#endif

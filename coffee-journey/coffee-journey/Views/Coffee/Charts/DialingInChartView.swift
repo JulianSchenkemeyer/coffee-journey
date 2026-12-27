@@ -6,9 +6,7 @@
 import CoffeeCore
 import SwiftUI
 import Charts
-#if DEBUG
 import CoffeeSampleData
-#endif
 
 
 // How a recipe's brews moved toward balanced and clean, one point per brew.
@@ -331,8 +329,6 @@ private struct LegendLabelStyle<S: ShapeStyle>: LabelStyle {
 }
 
 
-#if DEBUG
-
 // Brews one day apart, oldest first. A refill is placed the evening before `refillBefore`.
 private func previewProgress(tastes: [Int], clarities: [Int?]? = nil, refillBefore: Int? = nil) -> DialingInProgress {
     let count = tastes.count
@@ -393,5 +389,3 @@ private func previewProgress(tastes: [Int], clarities: [Int?]? = nil, refillBefo
         }
     }
 }
-
-#endif

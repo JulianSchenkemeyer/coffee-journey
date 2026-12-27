@@ -5,9 +5,7 @@
 //  Created by Julian Schenkemeyer on 02.02.26.
 //
 
-#if DEBUG
-// The mocks set properties that only `CoffeeCore` can change.
-@testable import CoffeeCore
+import CoffeeCore
 
 
 extension Recipe {
@@ -16,11 +14,10 @@ extension Recipe {
         public static let espresso = Recipe(temperature: 94, grindSetting: 10, extractionTime: 33, input: 18.4, output: 37.3, brewer: Equipment.Mock.picopresso, grinder: Equipment.Mock.c40)
         public static let espressoUsed = Recipe(minTemperature: 92, maxTemperature: 96, minGrindSetting: 9, maxGrindSetting: 11, minExtractionTime: 30, maxExtractionTime: 36, minBeans: 18.2, maxBeans: 18.6, minOutput: 37.0, maxOutput: 37.6, brewer: Equipment.Mock.picopresso, grinder: Equipment.Mock.c40)
         public static var espressoEquipment: Recipe {
-            let espresso = Recipe(temperature: 94, grindSetting: 10, extractionTime: 33, input: 18.4, output: 37.3)
-            espresso.grinder = Equipment(name: "C40", brand: "Commandante", type: EquipmentType.grinder.rawValue, notes: "")
-            espresso.brewer = Equipment(name: "Picopresso", brand: "Wacaco", type: EquipmentType.machine.rawValue, notes: "")
+            let brewer = Equipment(name: "Picopresso", brand: "Wacaco", type: EquipmentType.machine.rawValue, notes: "")
+            let grinder = Equipment(name: "C40", brand: "Commandante", type: EquipmentType.grinder.rawValue, notes: "")
             
-            return espresso
+            return Recipe(temperature: 94, grindSetting: 10, extractionTime: 33, input: 18.4, output: 37.3, brewer: brewer, grinder: grinder)
         }
 
         public static let turbo = Recipe(temperature: 94, grindSetting: 14, extractionTime: 20, input: 18.3, output: 36.5, brewer: Equipment.Mock.leverMachine, grinder: Equipment.Mock.c40)
@@ -32,4 +29,3 @@ extension Recipe {
         public static let all: [Recipe] = allNew + allUsed + [espressoEquipment]
     }
 }
-#endif

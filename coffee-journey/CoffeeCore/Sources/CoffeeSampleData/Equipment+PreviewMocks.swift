@@ -8,7 +8,6 @@
 import CoffeeCore
 
 
-#if DEBUG
 extension Equipment {
     @MainActor
     public struct Mock {
@@ -19,4 +18,3 @@ extension Equipment {
     }
     
 }
-#endif

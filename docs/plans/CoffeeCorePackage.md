@@ -223,6 +223,42 @@ The rehearsal made nearly everything public. Step 3 was more careful and already
 
 **Outcome:** the split is in use and all existing data is unchanged. The [schema tasks](../tasks/schema-changes.md) can follow. A new `SchemaV7` then starts as a copy of `SchemaV6` that already has the right access modifiers.
 
+## How to remove the debug flags from the previews
+
+Done. Before, 40 files with previews needed `#if DEBUG`, because `CoffeeSampleData` was empty in release builds. Now its public functions and mocks always exist, so the previews compile in every configuration and the flags are only needed inside the package.
+
+Previews get their data the same way as before:
+
+- **`#Preview(traits: .sampleData)`:** `SampleDataModifier` in the app creates an in-memory store and fills it with `SampleDataFactoryV2.seedContext`. The preview reads from it with `@Query`.
+- **A single mock such as `.Mock.espresso`:** the view imports `CoffeeSampleData` without a flag. No store is needed.
+
+Only the content of the functions depends on the configuration:
+
+```swift
+public static func seedContext(_ context: ModelContext) throws {
+#if DEBUG
+    // create the sample data and insert it
+#endif
+}
+```
+
+In release builds, `seedContext` and `seedIfRequested` do nothing. The sample data comes from the real store, so it must not be part of the released app.
+
+- [x] `SampleDataFactoryV2`: move the flags inside, around the functions that create the data and around the content of `seedContext`.
+- [x] `SampleDataSeeder`: move the flag inside `seedIfRequested`.
+- [x] Mocks and `DateHelper`: remove the flags around the files. Pass the equipment of `espressoEquipment` to the initializer instead of setting it afterwards.
+- [x] `SampleDataFactoryV2` and `Coffee+PreviewMocks`: import `CoffeeCore` normally, and with `@testable` only inside `#if DEBUG`, because release builds don't support it. In `previewCoffee`, setting `lastUsed` needs the flag too.
+- [x] App: remove the flags from the views, `PreviewUsecaseEnvironment.swift` and `coffee_journeyApp.swift`.
+- [x] Update "Tests, previews and sample data" and the description of `CoffeeSampleData` in the [architecture overview](../architecture.md).
+
+**Verify:** Debug and Release build, all tests pass, and the `coffee-journey Data seeded` scheme still fills an empty store. `grep -rn "#if DEBUG" coffee-journey` in `coffee-journey/` finds nothing. In the Release app, `strings -a coffee-journey.app/coffee-journey | grep Milchschokolade` finds nothing either. Search for a part of a long text: Swift can store texts of up to 15 bytes in the machine code, where `strings` doesn't find them.
+
+Six flags are left, all in the package. The Release app started in a simulator and stayed empty with `-seedSampleData`.
+
+**Judgement:** whether the previews still look right.
+
+**Outcome:** a view needs no flag for its previews, and a forgotten one can no longer break the release build. The small mocks can leave traces in the released app, such as the tasting notes of a made-up coffee. New sample data that is used outside `seedContext` would end up there too.
+
 ## If something goes wrong
 
 The stored format does not change, so going back is possible at any point: revert the commits and install the previous version. The rehearsal on macOS confirmed that the old code opens a store written by the new one. This no longer holds once a new schema version has been released.

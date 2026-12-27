@@ -107,8 +107,6 @@ struct CoffeeDetailsHeaderView: View {
 }
 
 
-#if DEBUG
-
 #Preview {
     CoffeeDetailsHeaderView(
         amount: "125",
@@ -137,5 +135,3 @@ struct CoffeeDetailsHeaderView: View {
         )
     }
 }
-
-#endif

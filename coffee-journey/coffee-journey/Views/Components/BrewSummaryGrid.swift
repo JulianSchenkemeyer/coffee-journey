@@ -92,8 +92,6 @@ private extension BrewSummary {
 }
 
 
-#if DEBUG
-
 #Preview {
     Form {
         Section("Summary") {
@@ -117,5 +115,3 @@ private extension BrewSummary {
         }
     }
 }
-
-#endif

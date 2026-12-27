@@ -147,8 +147,6 @@ private struct HighlightLabelStyle: LabelStyle {
 }
 
 
-#if DEBUG
-
 #Preview(traits: .sampleData) {
     @Previewable @Query var brews: [Brew]
     @Previewable @Query var refills: [Refill]
@@ -158,5 +156,3 @@ private struct HighlightLabelStyle: LabelStyle {
             .padding(24)
     }
 }
-
-#endif

@@ -8,9 +8,7 @@
 import CoffeeCore
 import Foundation
 import SwiftUI
-#if DEBUG
 import CoffeeSampleData
-#endif
 
 
 struct ConfirmEmptyingModalView: View {
@@ -63,8 +61,6 @@ struct ConfirmEmptyingModalView: View {
 }
 
 
-#if DEBUG
-
 #Preview {
     Text("test")
         .sheet(isPresented: .constant(true)) {
@@ -72,5 +68,3 @@ struct ConfirmEmptyingModalView: View {
                 .presentationDetents([.fraction(0.25)])
         }
 }
-
-#endif

@@ -76,8 +76,6 @@ struct CoffeeBagShape: InsettableShape {
     }
 }
 
-#if DEBUG
-
 #Preview {
     HStack(spacing: 16) {
         CoffeeBagIndicator(roast: .light, fill: .level(0.9))
@@ -87,5 +85,3 @@ struct CoffeeBagShape: InsettableShape {
     }
     .frame(height: 30)
 }
-
-#endif

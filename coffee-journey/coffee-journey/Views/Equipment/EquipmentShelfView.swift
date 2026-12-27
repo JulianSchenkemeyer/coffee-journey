@@ -96,10 +96,6 @@ struct EquipmentShelfView: View {
 }
 
 
-#if DEBUG
-
 #Preview(traits: .sampleData) {
     EquipmentShelfView()
 }
-
-#endif
