@@ -98,7 +98,7 @@ Each group is one branch. Work through them in order.
           let file = sources.appending(path: "CoffeeCore/Persistence/Schema/\(schema).swift")
           let properties = try String(contentsOf: file, encoding: .utf8)
               .split(separator: "\n")
-              .filter { $0.contains(/^\s*(@.*\s)?public\b.*\bvar\s/) && !$0.contains(/\bstatic\b/) }
+              .filter { $0.contains(/^[^\/]*\bpublic\b.*\bvar\s/) && !$0.contains(/\bstatic\b/) }
           try #require(!properties.isEmpty)
 
           for property in properties {
