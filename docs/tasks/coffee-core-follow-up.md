@@ -240,7 +240,7 @@ Each group is one branch. Work through them in order.
 
 **Problem:** `errorDescription` is written four times, always as `content.description`. `StoreOpeningError` has none, so its `localizedDescription` is a generic system text. The `title` helper on `PersistenceError` is unused.
 
-- [ ] Make the protocol `nonisolated` and add the property to an extension:
+- [x] Make the protocol `nonisolated` and add the property to an extension:
 
   ```swift
   public nonisolated protocol PresentableError: LocalizedError {
@@ -252,7 +252,7 @@ Each group is one branch. Work through them in order.
   }
   ```
 
-- [ ] Declare the error enums as `nonisolated enum`, and remove their own `errorDescription`, the `nonisolated` on their members and the `title` helper.
+- [x] Declare the error enums as `nonisolated enum`, and remove their own `errorDescription`, the `nonisolated` on their members and the `title` helper.
 
 **Done when:** `grep -rn "var errorDescription" CoffeeCore/Sources` finds one place, and a new test checks the `localizedDescription` of a `StoreOpeningError`.
 
