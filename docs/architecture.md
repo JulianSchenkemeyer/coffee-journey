@@ -6,7 +6,7 @@ This page describes how the app is built today. The reasons behind individual ch
 
 ## Modules and layers
 
-The UI is in the app target. The business logic is in the local Swift package `CoffeeCore` ([ADR NNNN](decisions/NNNN-move-the-business-logic-into-a-package.md)). The app uses the package, never the other way round, and the package doesn't import SwiftUI.
+The UI is in the app target. The business logic is in the local Swift package `CoffeeCore` ([ADR 0011](decisions/0011-move-the-business-logic-into-a-package.md)). The app uses the package, never the other way round, and the package doesn't import SwiftUI.
 
 ```mermaid
 flowchart TD
