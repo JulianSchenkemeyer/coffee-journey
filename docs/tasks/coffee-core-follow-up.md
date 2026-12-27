@@ -141,7 +141,7 @@ Each group is one branch. Work through them in order.
 
 **Problem:** The scheme lists only the app tests. ⌘U runs 12 tests and reports success, although 198 package tests are skipped.
 
-- [ ] Remove `shouldAutocreateTestPlan` and the `Testables` block from its `TestAction`, and reference the test plan as in `coffee-journey.xcscheme`:
+- [x] Remove `shouldAutocreateTestPlan` and the `Testables` block from its `TestAction`, and reference the test plan as in `coffee-journey.xcscheme`:
 
   ```xml
   <TestPlans>
