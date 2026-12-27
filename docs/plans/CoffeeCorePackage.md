@@ -184,10 +184,10 @@ The rehearsal made nearly everything public. Step 3 was more careful and already
 
 ## Step 7: Update the docs
 
-- [ ] `docs/architecture.md`: modules, folder table, the steps for a new schema version (now with access modifiers and `check.sh`), why `CoffeeCore` is a folder in the project and not a package dependency, and how to run the tests.
-- [ ] Links to moved files in `docs/tasks/`.
+- [x] `docs/architecture.md`: modules, folder table, the steps for a new schema version (now with access modifiers and `check.sh`), why `CoffeeCore` is a folder in the project and not a package dependency, and how to run the tests.
+- [x] Links to moved files in `docs/tasks/` and `docs/code-review.md`.
 - [x] ADR: set it to Accepted.
-- [ ] ADR: just before merging, replace `NNNN` with the next free number in the file name, the heading and the link in this plan, and add it to the table.
+- [ ] ADR: just before merging, replace `NNNN` with the next free number in the file name, the heading and the links in this plan and in `docs/architecture.md`, and add it to the table.
 
 **Verify:** `grep -rn NNNN docs` finds only `docs/decisions/README.md`, the template and this step. Every relative link in `docs/` points to an existing file.
 

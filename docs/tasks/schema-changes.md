@@ -16,7 +16,7 @@ Both changes store the equipment on a record, so that the record still makes sen
 
 **High, now less urgent · Effort L** · Review: [A2](../code-review.md#a2-changing-a-recipes-equipment-rewrites-its-brew-history)
 
-**Where:** [`SchemaV6.swift:41`](../../coffee-journey/coffee-journey/Persistence/Schema/SchemaV6.swift#L41), [`BrewHistoryView.swift:86`](../../coffee-journey/coffee-journey/Views/Coffee/Details/BrewHistoryView.swift#L86), [`BrewModel.swift:72`](../../coffee-journey/coffee-journey/Models/BrewModel.swift#L72), [`BrewStatistics.swift:413`](../../coffee-journey/coffee-journey/Models/Projections/BrewStatistics.swift#L413), [`DeleteBrew.swift:27`](../../coffee-journey/coffee-journey/UseCases/Brew/DeleteBrew.swift#L27)
+**Where:** [`SchemaV6.swift:46`](../../coffee-journey/CoffeeCore/Sources/CoffeeCore/Persistence/Schema/SchemaV6.swift#L46), [`BrewHistoryView.swift:87`](../../coffee-journey/coffee-journey/Views/Coffee/Details/BrewHistoryView.swift#L87), [`BrewModel.swift:72`](../../coffee-journey/CoffeeCore/Sources/CoffeeCore/Models/BrewModel.swift#L72), [`BrewStatistics.swift:413`](../../coffee-journey/CoffeeCore/Sources/CoffeeCore/Models/Projections/BrewStatistics.swift#L413), [`DeleteBrew.swift:27`](../../coffee-journey/CoffeeCore/Sources/CoffeeCore/UseCases/Brew/DeleteBrew.swift#L27)
 
 **Problem:** A brew does not store which equipment was used. It looks it up through its recipe. Since ADR 0009, a recipe can no longer change its equipment, so the history is safe from edits. Deleting still loses information:
 
@@ -34,7 +34,7 @@ Both changes store the equipment on a record, so that the record still makes sen
 
 **Low · Effort M** · Review: [A9](../code-review.md#a9-maintenance-history-does-not-say-which-equipment-it-belongs-to)
 
-**Where:** [`SchemaV6.swift:248-264`](../../coffee-journey/coffee-journey/Persistence/Schema/SchemaV6.swift#L248-L264), [`PerformMaintenance.swift:20-30`](../../coffee-journey/coffee-journey/UseCases/Equipment/PerformMaintenance.swift#L20-L30)
+**Where:** [`SchemaV6.swift:253-269`](../../coffee-journey/CoffeeCore/Sources/CoffeeCore/Persistence/Schema/SchemaV6.swift#L253-L269), [`PerformMaintenance.swift:20-30`](../../coffee-journey/CoffeeCore/Sources/CoffeeCore/UseCases/Equipment/PerformMaintenance.swift#L20-L30)
 
 **Problem:** A completed maintenance links only to its checklist. It is deliberately kept when the equipment is deleted, but then nothing says what it belonged to. No screen shows this history yet, so users don't notice.
 
@@ -47,7 +47,7 @@ Both changes store the equipment on a record, so that the record still makes sen
 
 **Low · Effort S** · Review: [P8](../code-review.md#p8-migrations-block-the-launch)
 
-**Where:** [`coffee_journeyApp.swift:15-17`](../../coffee-journey/coffee-journey/coffee_journeyApp.swift#L15-L17), [`coffee_journeyApp.swift:45-47`](../../coffee-journey/coffee-journey/coffee_journeyApp.swift#L45-L47)
+**Where:** [`coffee_journeyApp.swift:19-21`](../../coffee-journey/coffee-journey/coffee_journeyApp.swift#L19-L21), [`coffee_journeyApp.swift:49-51`](../../coffee-journey/coffee-journey/coffee_journeyApp.swift#L49-L51)
 
 **Problem:** The store is opened and migrated before the first screen can appear. The current migrations should be quick, but filling a value on every brew could take noticeably longer. The store is also copied before each migration ([ADR 0010](../decisions/0010-copy-the-store-before-migrating.md)).
 

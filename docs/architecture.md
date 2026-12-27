@@ -4,15 +4,21 @@ Coffee Journey is an iPhone app for logging coffee brews and dialing in recipes.
 
 This page describes how the app is built today. The reasons behind individual choices are in [decisions](decisions/README.md).
 
-## Layers
+## Modules and layers
+
+The UI is in the app target. The business logic is in the local Swift package `CoffeeCore` ([ADR NNNN](decisions/NNNN-move-the-business-logic-into-a-package.md)). The app uses the package, never the other way round, and the package doesn't import SwiftUI.
 
 ```mermaid
 flowchart TD
-    Views["Views<br/>SwiftUI screens and components"]
-    Presentation["Presentation<br/>routers, sheets, alerts"]
-    Projections["Models/Projections<br/>derived read-only values"]
-    UseCases["UseCases<br/>one struct per action"]
-    Repositories["Persistence<br/>repositories and transactions"]
+    subgraph App["App target"]
+        Views["Views<br/>SwiftUI screens and components"]
+        Presentation["Presentation<br/>routers, sheets, alerts"]
+    end
+    subgraph Core["CoffeeCore"]
+        Projections["Models/Projections<br/>derived read-only values"]
+        UseCases["UseCases<br/>one struct per action"]
+        Repositories["Persistence<br/>repositories and transactions"]
+    end
     Store[("SwiftData store")]
 
     Views -->|navigate, present| Presentation
@@ -28,17 +34,34 @@ Reads and writes take different paths ([ADR 0002](decisions/0002-read-with-query
 - **Reads:** views load models with `@Query` or follow relationships such as `coffee.brews`. They don't go through repositories.
 - **Writes:** views call a use case. The use case changes the models and saves through a repository. Views never save the store themselves.
 
-All of this runs on the main actor, which is the default isolation for the app and its tests.
+The compiler enforces part of this. The app can read the stored properties of a model but not change them, because they are `public package(set)`. Repositories and single use cases are internal to the package. Nothing stops a view from inserting or deleting a model through the `ModelContext`, so that part remains a convention.
+
+All of this runs on the main actor, which is the default isolation for the app, the package and their tests. The package doesn't inherit the build settings of the app, so its Swift settings are repeated in [`Package.swift`](../coffee-journey/CoffeeCore/Package.swift). Keep both the same.
+
+### App target
 
 | Folder in [`coffee-journey/coffee-journey`](../coffee-journey/coffee-journey) | Contents |
 | --- | --- |
 | `Views/` | Screens grouped by feature (`Coffee`, `Equipment`, `Search`, `Stats`, `Recovery`) and shared `Components` |
 | `Presentation/` | Navigation, sheet and alert state, zoom transitions, and the environment values for the use cases |
-| `UseCases/` | Actions grouped by `Brew`, `Coffee`, `Equipment` and `Recipe` |
-| `Models/` | Model extensions, `DTOs/` (inputs for use cases and the drafts of forms) and `Projections/` |
-| `Persistence/` | Repositories, transactions, schema versions and migrations |
-| `Constants/` | Input ranges, defaults, thresholds and SF Symbol names |
-| `PreviewContent/` | Sample data and preview setup |
+| `Constants/` | SF Symbol names |
+| `PreviewContent/` | Preview setup |
+
+### CoffeeCore package
+
+| Folder in [`coffee-journey/CoffeeCore`](../coffee-journey/CoffeeCore) | Contents |
+| --- | --- |
+| `Sources/CoffeeCore/Models/` | Model extensions, `PresentableError`, `DTOs/` (inputs for use cases and the drafts of forms) and `Projections/` |
+| `Sources/CoffeeCore/Persistence/` | Repositories, transactions, opening the store, schema versions and migrations |
+| `Sources/CoffeeCore/UseCases/` | Actions grouped by `Brew`, `Coffee`, `Equipment` and `Recipe` |
+| `Sources/CoffeeCore/Constants/` | Input ranges, defaults and thresholds |
+| `Sources/CoffeeCore/Extensions/` | Helpers for `Date` and `Double` |
+| `Sources/CoffeeSampleData/` | Sample data for previews and for seeding the store. A separate module that is empty in release builds |
+| `Tests/CoffeeCoreTests/` | Tests of the business logic |
+
+- **Making something available to the app:** mark it `public`. A public struct also needs a written `public init` if the app creates it. Leave everything else internal.
+- **In the Xcode project:** `CoffeeCore` is added as a folder and its libraries are linked to the app target. Don't add it as a package dependency, because Xcode then hides its tests from the schemes and test plans of the app.
+- **`check.sh`:** the compiler doesn't notice if the package imports SwiftUI or UIKit, or if a new schema version has public setters. [`check.sh`](../coffee-journey/CoffeeCore/check.sh) finds both. Nothing runs it automatically.
 
 ## Domain model
 
@@ -70,7 +93,7 @@ Deleting a model affects its relations as follows:
 
 ### Projections
 
-Values that can be calculated from stored data are not saved. Small structs in `Models/Projections/` derive them from the models, for example `BeanFreshness`, `SupplyForecast` and `DialingInProgress`. They contain no formatting, which belongs to the views.
+Values that can be calculated from stored data are not saved. Small types in `Models/Projections/` derive them from the models, for example `BeanFreshness`, `SupplyForecast` and `DialingInProgress`. They contain no formatting, which belongs to the views.
 
 `BrewStatistics` feeds the Stats tab. It takes brews and refills, a `StatsPeriod`, the current date and a calendar, and derives the rhythm, consumption, quality and favorites for that period. The view loads only the data of the selected period. `BrewStatistics` only sees data that still exists, so the brews of a deleted coffee drop out of the stats.
 
@@ -135,9 +158,10 @@ sequenceDiagram
 To change a stored property:
 
 1. Copy the latest schema to a new `SchemaV*` and make the change there. Leave released versions untouched.
-2. Add the schema and a migration stage to `CoffeeJourneyMigrationPlan`. A lightweight stage is enough for a new optional property. Use a custom stage if existing data has to be transformed.
-3. Point the typealiases in `Models/` and the schema in `ContainerFactory` at the new version.
-4. For a custom stage, add a test to `MigrationTests`. The tests there open older stores through `ContainerFactory`, so they always migrate to the current version.
+2. Declare new stored properties as `public package(set) var` and extend the public initializers. Then run `CoffeeCore/check.sh`.
+3. Add the schema and a migration stage to `CoffeeJourneyMigrationPlan`. A lightweight stage is enough for a new optional property. Use a custom stage if existing data has to be transformed.
+4. Point the typealiases in `Models/` and the schema in `ContainerFactory` at the new version.
+5. For a custom stage, add a test to `MigrationTests`. The tests there open older stores through `ContainerFactory`, so they always migrate to the current version.
 
 ## Navigation and presentation
 
@@ -160,8 +184,9 @@ To add a screen, add a case to `Router.Route` or `SheetCoordinator.ActiveSheet` 
 
 ## Tests, previews and sample data
 
-- **Tests** use Swift Testing and are grouped into `Models`, `Persistence`, `Presentation`, `Projections` and `UseCases`. They run against real repositories on an in-memory store instead of mocks ([ADR 0007](decisions/0007-test-with-an-in-memory-store.md)). Migration tests use a store on disk.
-- **Previews** use `#Preview(traits: .sampleData)`, which provides an in-memory store with sample data and all use cases. Sample data and preview helpers exist only in debug builds, so previews have to be wrapped in `#if DEBUG` as well.
+- **Tests** use Swift Testing. Those of the business logic are in `CoffeeCoreTests`, grouped into `Models`, `Persistence`, `Projections` and `UseCases`. Those of the presentation code are in the app's test target `coffee-journey-tests`. They run against real repositories on an in-memory store instead of mocks ([ADR 0007](decisions/0007-test-with-an-in-memory-store.md)). Migration tests use a store on disk.
+- **Running the tests:** the `coffee-journey` scheme runs both test targets on iOS, through `coffee-journey.xctestplan`. While working on the business logic, `swift test` in `coffee-journey/CoffeeCore/` is faster, because it runs on macOS without a simulator. It doesn't replace a run on iOS, because the two systems can behave differently.
+- **Previews** use `#Preview(traits: .sampleData)`, which provides an in-memory store with sample data and all use cases. The sample data is in `CoffeeSampleData`, because code in the app can't change models. Sample data and preview helpers exist only in debug builds, so previews have to be wrapped in `#if DEBUG` as well.
 - **Release build:** debug builds and tests don't notice a missing `#if DEBUG`. Before merging, run this in `coffee-journey/`:
 
   ```sh
