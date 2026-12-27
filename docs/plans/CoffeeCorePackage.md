@@ -76,7 +76,7 @@ Still inside the app target.
   ]
   ```
 
-- [x] Add the package to the project as a local package and link `CoffeeCore` to the app target.
+- [x] Add the `CoffeeCore` folder to the project and link the library to the app target. Don't add it as a package dependency: Xcode then hides its tests from the schemes and test plans of the app.
 
 **Verify:** the app builds with `import CoffeeCore` in one file. The placeholder test crashes if the main actor is not the default isolation.
 
@@ -118,18 +118,16 @@ This is the biggest step. The models, persistence and use cases depend on each o
 **Watch out:**
 
 - **Misleading errors:** a missing public initializer can show up as an unrelated SwiftUI error. In the rehearsal, the missing one of `BrewSummary` was reported as a wrong closure on `Form`.
-- **Tests that silently stop running:** the app scheme runs only the 11 tests that stay with the app. The other 198 are in the package. Adding them to the scheme file or to a test plan had no effect with `xcodebuild`. Run both groups, as shown below.
+- **Tests that silently stop running:** the moved tests run with the app scheme only if `coffee-journey.xctestplan` contains `CoffeeCoreTests`. Check the number of tests after every change to the project or the test plan.
 
-**Verify:** the two runs together give the number from step 0:
+**Verify:** the app scheme runs all tests, and their number is the one from step 0:
 
 ```sh
-# in coffee-journey/CoffeeCore, on macOS
-swift test
-# the same tests on iOS; the scheme is called CoffeeCore-Package once step 4 has added a second library
-xcodebuild test -scheme CoffeeCore -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
 # in coffee-journey/
 xcodebuild test -scheme coffee-journey -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
 ```
+
+While working on the business logic, `swift test` in `coffee-journey/CoffeeCore` runs only its tests, without a simulator.
 
 Also:
 
@@ -186,7 +184,7 @@ The rehearsal made nearly everything public. Step 3 was more careful and already
 
 ## Step 7: Update the docs
 
-- [ ] `docs/architecture.md`: modules, folder table, the steps for a new schema version (now with access modifiers and `check.sh`), and how to run both groups of tests.
+- [ ] `docs/architecture.md`: modules, folder table, the steps for a new schema version (now with access modifiers and `check.sh`), and how to run the tests.
 - [ ] Links to moved files in `docs/tasks/`.
 - [ ] ADR: set it to Accepted. Just before merging, replace `NNNN` with the next free number in the file name, the heading and the link in this plan, and add it to the table.
 
