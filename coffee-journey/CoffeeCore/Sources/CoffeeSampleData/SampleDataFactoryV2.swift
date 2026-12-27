@@ -14,8 +14,8 @@ import SwiftData
 #endif
 
 /// Sample data factory built from the real rows in `default.store`.
-/// Dates are reproduced exactly via the Core Data reference epoch so previews
-/// and tests are reproducible.
+/// All dates are moved by the same number of days, so that the newest brew is less than a day old.
+/// The days between them and their times stay the same.
 ///
 /// The data comes from a real store, so it exists only in debug builds.
 public enum SampleDataFactoryV2 {
@@ -23,10 +23,16 @@ public enum SampleDataFactoryV2 {
 #if DEBUG
     // MARK: - Date helper
 
-    /// Core Data reference epoch = 2001-01-01 00:00:00 UTC.
+    /// Takes seconds since the Core Data reference epoch, 2001-01-01 00:00:00 UTC.
+    /// Moves whole days, so that a brew keeps its time of day.
     private static func d(_ ref: Double) -> Date {
-        Date(timeIntervalSinceReferenceDate: ref)
+        Calendar.current.date(byAdding: .day, value: dayOffset, to: Date(timeIntervalSinceReferenceDate: ref))!
     }
+
+    /// The days since the newest sample brew.
+    private static let dayOffset = Calendar.current.dateComponents(
+        [.day], from: Date(timeIntervalSinceReferenceDate: 816436199.904561), to: .now
+    ).day ?? 0
 
     // MARK: - Equipment
 

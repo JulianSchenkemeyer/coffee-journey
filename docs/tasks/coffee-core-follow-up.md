@@ -291,7 +291,7 @@ Each group is one branch. Work through them in order.
 
 **Problem:** The newest sample brew is from 15 November 2026. Stats opens with the last month, so the seeded app already shows no brews. From late February 2027, coffees also start to disappear from the shelf.
 
-- [ ] Shift every date by whole days, inside the existing `#if DEBUG`:
+- [x] Shift every date by whole days, inside the existing `#if DEBUG`:
 
   ```swift
   private static func d(_ ref: Double) -> Date {
@@ -304,8 +304,8 @@ Each group is one branch. Work through them in order.
   ).day ?? 0
   ```
 
-- [ ] Correct the comments that say the dates are reproduced exactly or lie further back than a month.
-- [ ] Give the "Empty" preview of `StatsView` a store without sample data. It is only empty because the data is old.
+- [x] Correct the comments that say the dates are reproduced exactly or lie further back than a month.
+- [x] Give the "Empty" preview of `StatsView` a store without sample data. It is only empty because the data is old.
 
 **Done when:** in a newly seeded app, Stats shows brews for week, month and year, no brew lies in the future, and the "Empty" preview is still empty. The seeded store still has 15 coffees, 358 brews and 24 recipes.
 
