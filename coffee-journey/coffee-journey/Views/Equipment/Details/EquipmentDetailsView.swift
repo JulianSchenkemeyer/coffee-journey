@@ -96,6 +96,11 @@ private struct EquipmentSummary: View {
             if !statistics.grindSettings.isEmpty {
                 GrindSettingsSection(settings: statistics.grindSettings, fractionDigits: equipment.grindFractionDigits)
             }
+
+            if let brews = statistics.brews {
+                EquipmentUsageSection(brews: brews, monthlyUses: statistics.monthlyUses,
+                                      maintenanceDates: statistics.maintenance.entries.map(\.date))
+            }
         }
     }
 }
