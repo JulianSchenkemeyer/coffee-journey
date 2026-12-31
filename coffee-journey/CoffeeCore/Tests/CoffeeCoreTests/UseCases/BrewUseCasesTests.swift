@@ -259,7 +259,8 @@ struct BrewDrinkTests {
 
         try await useCase(request: request)
 
-        #expect(coffee.brewsSinceRefill == 1)
+        #expect(grinder.usesSinceLastMaintenance == 1)
+        #expect(brewer.usesSinceLastMaintenance == 1)
     }
 
     @Test func brewDeductsAmountFromCoffee() async throws {
