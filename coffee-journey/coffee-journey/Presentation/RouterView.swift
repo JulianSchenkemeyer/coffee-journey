@@ -70,6 +70,8 @@ struct RouterView: View {
             RecipeDetailsView(coffee: coffee, recipe: recipe)
         case .equipmentDetails(let equipment):
             EquipmentDetailsView(equipment: equipment)
+        case .maintenanceHistory(let equipment):
+            MaintenanceHistoryView(equipment: equipment)
         }
     }
 }

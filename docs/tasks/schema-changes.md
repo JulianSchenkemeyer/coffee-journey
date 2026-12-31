@@ -36,12 +36,12 @@ Both changes store the equipment on a record, so that the record still makes sen
 
 **Where:** [`SchemaV6.swift:253-269`](../../coffee-journey/CoffeeCore/Sources/CoffeeCore/Persistence/Schema/SchemaV6.swift#L253-L269), [`PerformMaintenance.swift:20-30`](../../coffee-journey/CoffeeCore/Sources/CoffeeCore/UseCases/Equipment/PerformMaintenance.swift#L20-L30)
 
-**Problem:** A completed maintenance links only to its checklist. It is deliberately kept when the equipment is deleted, but then nothing says what it belonged to. No screen shows this history yet, so users don't notice.
+**Problem:** A completed maintenance links only to its checklist. It is deliberately kept when the equipment is deleted, but then nothing says what it belonged to. The equipment page shows this history through the checklist, so entries disappear from the app once their equipment is deleted.
 
 - [ ] Store the equipment and its name on each entry.
 - [ ] Fill them for existing entries through their checklist. Entries whose checklist is already gone stay without.
 - [ ] Add a migration test.
-- [ ] Do this before building a screen for the maintenance history.
+- [ ] Do this before building a screen for the maintenance history of all equipment. The history on the equipment page doesn't need it, because the page is gone once the equipment is deleted.
 
 ### P8: Measure how long the migration blocks the launch
 

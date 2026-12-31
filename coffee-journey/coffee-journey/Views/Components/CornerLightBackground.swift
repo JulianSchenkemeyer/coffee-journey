@@ -47,7 +47,7 @@ extension Router.Route {
              .recipes(let coffee),
              .recipeDetails(let coffee, _):
             coffee.roast.color
-        case .equipmentDetails:
+        case .equipmentDetails, .maintenanceHistory:
             .roastMedium
         }
     }

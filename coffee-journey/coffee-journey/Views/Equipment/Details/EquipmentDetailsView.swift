@@ -101,6 +101,8 @@ private struct EquipmentSummary: View {
                 EquipmentUsageSection(brews: brews, monthlyUses: statistics.monthlyUses,
                                       maintenanceDates: statistics.maintenance.entries.map(\.date))
             }
+
+            MaintenanceHistorySection(equipment: equipment, entries: statistics.maintenance.entries)
         }
     }
 }
