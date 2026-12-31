@@ -17,3 +17,4 @@ iPhone app for logging coffee brews and dialing in recipes, built with SwiftUI a
 - Prove that a new test can fail: for each new rule or default, break the code once and check that a test notices. Then undo the break.
 - Render every preview you touch and look at it once. Give it sample data and the surroundings it needs, such as a `NavigationStack`.
 - Clean up entered values in the use case, not in the form. Trim text and round numbers there, for every stored value that is typed or set with a stepper.
+- Name new tests with a raw identifier that says what is expected, such as ``@Test func `a blank name is rejected`()``. Don't add a display name to `@Test`, because that doesn't compile. Leave the names of existing tests as they are, unless you are asked to change them.
