@@ -99,6 +99,8 @@ Values that can be calculated from stored data are not saved. Small types in `Mo
 
 `BrewStatistics` feeds the Stats tab. It takes brews and refills, a `StatsPeriod`, the current date and a calendar, and derives the rhythm, consumption, quality and favorites for that period. The view loads only the data of the selected period. `BrewStatistics` only sees data that still exists, so the brews of a deleted coffee drop out of the stats.
 
+`EquipmentStatistics` feeds the equipment page. It takes one piece of equipment and derives its brew figures, uses per month, maintenance history with the usual interval, and, for grinders, the grind settings of the five coffees brewed most in the last six months. It finds brews through the recipes of the equipment, so they can differ from the stored `totalUses`: brews of a deleted coffee or recipe drop out, while the counter keeps them.
+
 ## Use cases
 
 Each action is a small struct with a `callAsFunction` method, such as `CreateRecipe` or `RefillBeans`. It receives its repositories through its initializer. Rules that must always hold are enforced here, even if a form already checks them. A broken rule throws an error such as `CoffeeError`, `EquipmentError` or `RecipeError`, before anything is changed.
