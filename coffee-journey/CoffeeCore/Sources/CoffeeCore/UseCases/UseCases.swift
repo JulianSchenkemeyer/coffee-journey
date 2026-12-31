@@ -22,31 +22,38 @@ extension UseCases {
     /// noticed immediately.
     public static let notInjected = UseCases(
         coffee: CoffeeUseCases(
-            create: { _ in fatalError("CoffeeUseCases not injected") },
-            update: { _, _ in fatalError("CoffeeUseCases not injected") },
-            delete: { _ in fatalError("CoffeeUseCases not injected") },
-            checkExists: { _, _, _ in fatalError("CoffeeUseCases not injected") },
-            refill: { _, _ in fatalError("CoffeeUseCases not injected") },
-            empty: { _ in fatalError("CoffeeUseCases not injected") }
+            create: notInjected("CoffeeUseCases"),
+            update: notInjected("CoffeeUseCases"),
+            delete: notInjected("CoffeeUseCases"),
+            checkExists: notInjected("CoffeeUseCases"),
+            refill: notInjected("CoffeeUseCases"),
+            empty: notInjected("CoffeeUseCases")
         ),
         recipe: RecipeUseCases(
-            create: { _ in fatalError("RecipeUseCases not injected") },
-            update: { _, _ in fatalError("RecipeUseCases not injected") },
-            delete: { _ in fatalError("RecipeUseCases not injected") },
-            calibrate: { _ in fatalError("RecipeUseCases not injected") }
+            create: notInjected("RecipeUseCases"),
+            update: notInjected("RecipeUseCases"),
+            delete: notInjected("RecipeUseCases"),
+            calibrate: notInjected("RecipeUseCases")
         ),
         equipment: EquipmentUseCases(
-            create: { _ in fatalError("EquipmentUseCases not injected") },
-            update: { _, _ in fatalError("EquipmentUseCases not injected") },
-            delete: { _ in fatalError("EquipmentUseCases not injected") },
-            performMaintenance: { _, _, _ in fatalError("EquipmentUseCases not injected") },
-            updateMaintenanceTemplate: { _, _ in fatalError("EquipmentUseCases not injected") }
+            create: notInjected("EquipmentUseCases"),
+            update: notInjected("EquipmentUseCases"),
+            delete: notInjected("EquipmentUseCases"),
+            performMaintenance: notInjected("EquipmentUseCases"),
+            updateMaintenanceTemplate: notInjected("EquipmentUseCases")
         ),
         brew: BrewUseCases(
-            delete: { _ in fatalError("BrewUseCases not injected") },
-            brew: { _ in fatalError("BrewUseCases not injected") }
+            delete: notInjected("BrewUseCases"),
+            brew: notInjected("BrewUseCases")
         )
     )
+
+    /// An action that crashes when it is called, for any number of parameters.
+    private static func notInjected<each Input, Output>(
+        _ name: String, file: StaticString = #fileID, line: UInt = #line
+    ) -> @MainActor (repeat each Input) -> Output {
+        { (_: repeat each Input) in fatalError("\(name) not injected", file: file, line: line) }
+    }
 }
 
 /// Factory for creating all domain-specific use case containers
