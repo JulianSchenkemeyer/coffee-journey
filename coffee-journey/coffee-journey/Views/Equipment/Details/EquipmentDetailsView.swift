@@ -7,6 +7,7 @@
 import CoffeeCore
 import SwiftUI
 import SwiftData
+import CoffeeSampleData
 
 
 struct EquipmentDetailsView: View {
@@ -22,9 +23,8 @@ struct EquipmentDetailsView: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 24) {
-                EquipmentHeaderView(equipment: equipment)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 24)
+                // Its own view, so that opening the alert doesn't go through all brews again.
+                EquipmentSummary(equipment: equipment)
 
                 if !equipment.notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
@@ -39,6 +39,7 @@ struct EquipmentDetailsView: View {
                 }
             }
             .padding(.horizontal, 24)
+            .padding(.bottom, 24)
         }
         .navigationTitle(equipment.name)
         .navigationSubtitle(equipment.brand)
@@ -81,9 +82,41 @@ struct EquipmentDetailsView: View {
 }
 
 
-#Preview(traits: .sampleData) {
-    @Previewable @Query var equipment: [Equipment]
-    return NavigationStack {
-        EquipmentDetailsView(equipment: equipment.first!)
+private struct EquipmentSummary: View {
+    let equipment: Equipment
+
+    var body: some View {
+        let statistics = EquipmentStatistics(equipment: equipment)
+
+        VStack(alignment: .leading, spacing: 24) {
+            EquipmentHeaderView(equipment: equipment, maintenance: statistics.maintenance)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 24)
+        }
+    }
+}
+
+
+// `@Previewable` doesn't work in a preview with arguments, so the query needs its own view.
+private struct NamedEquipmentPreview: View {
+    let name: String
+    @Query private var equipment: [Equipment]
+
+    var body: some View {
+        NavigationStack {
+            if let match = equipment.first(where: { $0.name == name }) {
+                EquipmentDetailsView(equipment: match)
+            }
+        }
+    }
+}
+
+#Preview("Sample Equipment", traits: .sampleData, arguments: ["Robot", "LAGOM Casa", "C40 + Red Cilx", "Picopresso"]) { name in
+    NamedEquipmentPreview(name: name)
+}
+
+#Preview("Without Brews", traits: .sampleData) {
+    NavigationStack {
+        EquipmentDetailsView(equipment: .Mock.kettle)
     }
 }
