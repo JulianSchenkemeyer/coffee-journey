@@ -92,6 +92,10 @@ private struct EquipmentSummary: View {
             EquipmentHeaderView(equipment: equipment, maintenance: statistics.maintenance)
                 .frame(maxWidth: .infinity)
                 .padding(.top, 24)
+
+            if !statistics.grindSettings.isEmpty {
+                GrindSettingsSection(settings: statistics.grindSettings, fractionDigits: equipment.grindFractionDigits)
+            }
         }
     }
 }

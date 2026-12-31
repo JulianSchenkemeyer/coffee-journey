@@ -111,7 +111,7 @@ struct RangeBar<F: FormatStyle>: View where F.FormatInput == Double, F.FormatOut
 
 
 // Track, min…max band and target marker. Positions are fractions of the track width.
-private struct RangeBarTrack: View {
+struct RangeBarTrack: View {
     let min: Double
     let max: Double
     let target: Double
