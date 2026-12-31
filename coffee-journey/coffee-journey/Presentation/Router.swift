@@ -21,6 +21,7 @@ class Router {
         case recipes(Coffee)
         case recipeDetails(Coffee, Recipe)
         case equipmentDetails(Equipment)
+        case maintenanceHistory(Equipment)
 
         /// How this route's destination animates in. Changing a case here is enough to switch a
         /// route's style: `RouterView` reads it to pick the transition, and `zoomSource(_:)` goes
@@ -29,6 +30,7 @@ class Router {
             switch self {
             case .coffeeDetails: .standard
             case .equipmentDetails: .standard
+            case .maintenanceHistory: .standard
             // Both are reached from menus rather than a tap on the zoomed view, so the morph
             // reads as arbitrary. Flip to `.zoom` and re-add a `zoomSource(_:)` anchor to revisit.
             case .editCoffee: .standard
