@@ -10,3 +10,10 @@ iPhone app for logging coffee brews and dialing in recipes, built with SwiftUI a
 - If a change is hard to reverse, affects several parts of the app or would make a future reader ask "why?", propose a new ADR on the same branch. Follow the steps in `docs/decisions/README.md`.
 - Don't invent reasons or alternatives in an ADR. Ask for them, or write that they were not recorded.
 - If a change alters how the app is built, update `docs/architecture.md`.
+
+## Working rules
+
+- After renaming, moving or deleting something, or changing its access level, search `docs/` for its name and correct what no longer holds. Leave finished plans and reviews as they are.
+- Prove that a new test can fail: for each new rule or default, break the code once and check that a test notices. Then undo the break.
+- Render every preview you touch and look at it once. Give it sample data and the surroundings it needs, such as a `NavigationStack`.
+- Clean up entered values in the use case, not in the form. Trim text and round numbers there, for every stored value that is typed or set with a stepper.
