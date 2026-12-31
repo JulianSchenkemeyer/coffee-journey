@@ -31,7 +31,7 @@ struct BeanFreshnessTests {
         #expect(freshness.phase == expected)
     }
 
-    @Test func countsCalendarDaysWhenBrewedEarlierInTheDayThanRoasted() throws {
+    @Test func `counts calendar days when brewed earlier in the day than roasted`() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try #require(TimeZone(identifier: "Europe/Berlin"))
         let roastDate = try #require(calendar.date(from: DateComponents(year: 2026, month: 4, day: 20, hour: 9, minute: 17)))
