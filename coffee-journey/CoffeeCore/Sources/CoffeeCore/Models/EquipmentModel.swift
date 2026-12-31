@@ -48,6 +48,9 @@ extension Equipment {
         return EquipmentType.allCases.filter { $0 == type || $0 == neededType }
     }
 
+    /// Uses are counted by brews, and only machines and grinders are part of a brew.
+    public var countsUses: Bool { type == .machine || type == .grinder }
+
     public var isStepless: Bool { grinderOptions?.isStepless ?? false }
     public var grindStep: Double { isStepless ? RecipeConstants.GrindSetting.steplessStep : RecipeConstants.GrindSetting.steppedStep }
     public var grindFractionDigits: Int { isStepless ? 1 : 0 }
