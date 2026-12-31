@@ -1,5 +1,5 @@
 //
-//  CoffeeRepo.swift
+//  CoffeeRepository.swift
 //  coffee-journey
 //
 //  Created by Julian Schenkemeyer on 24.10.25.
@@ -14,7 +14,6 @@ protocol CoffeeRepository {
     func exists(name: String, roaster: String, excluding: Coffee?) throws -> Bool
 }
 
-@MainActor
 final class SwiftDataCoffeeRepository: SwiftDataRepositoryBase<Coffee>, CoffeeRepository {
     func exists(name: String, roaster: String, excluding: Coffee?) throws -> Bool {
         do {

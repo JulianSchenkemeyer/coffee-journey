@@ -15,5 +15,4 @@ protocol RecipeRepository {
 }
 
 
-@MainActor
 final class SwiftDataRecipeRepository: SwiftDataRepositoryBase<Recipe>, RecipeRepository {}

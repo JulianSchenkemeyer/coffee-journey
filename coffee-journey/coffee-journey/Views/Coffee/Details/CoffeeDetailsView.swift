@@ -1,5 +1,5 @@
 //
-//  CoffeeDetails.swift
+//  CoffeeDetailsView.swift
 //  coffee-journey
 //
 //  Created by Julian Schenkemeyer on 24.11.25.
@@ -7,10 +7,7 @@
 
 import CoffeeCore
 import SwiftUI
-import SwiftData
-#if DEBUG
 import CoffeeSampleData
-#endif
 
 
 struct CoffeeDetailsView: View {
@@ -188,36 +185,14 @@ private struct BeanAgeSection: View {
 }
 
 
-#if DEBUG
-
 #Preview(traits: .sampleData) {
     NavigationStack {
         CoffeeDetailsView(coffee: .Mock.espresso)
     }
 }
 
-#Preview("0 Recipes", traits: .sampleData) {
+#Preview("Recipes", traits: .sampleData, arguments: [0, 1, 3, 5]) { recipeCount in
     NavigationStack {
-        CoffeeDetailsView(coffee: .previewCoffee(recipeCount: 0))
+        CoffeeDetailsView(coffee: .previewCoffee(recipeCount: recipeCount))
     }
 }
-
-#Preview("1 Recipe", traits: .sampleData) {
-    NavigationStack {
-        CoffeeDetailsView(coffee: .previewCoffee(recipeCount: 1))
-    }
-}
-
-#Preview("3 Recipes", traits: .sampleData) {
-    NavigationStack {
-        CoffeeDetailsView(coffee: .previewCoffee(recipeCount: 3))
-    }
-}
-
-#Preview("5 Recipes", traits: .sampleData) {
-    NavigationStack {
-        CoffeeDetailsView(coffee: .previewCoffee(recipeCount: 5))
-    }
-}
-
-#endif

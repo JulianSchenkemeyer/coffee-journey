@@ -1,16 +1,13 @@
 //
-//  ConfirmEmptyingBeansModalView.swift
+//  ConfirmEmptyingModalView.swift
 //  coffee-journey
 //
 //  Created by Julian Schenkemeyer on 14.03.26.
 //
 
 import CoffeeCore
-import Foundation
 import SwiftUI
-#if DEBUG
-import CoffeeSampleData
-#endif
+import SwiftData
 
 
 struct ConfirmEmptyingModalView: View {
@@ -63,14 +60,15 @@ struct ConfirmEmptyingModalView: View {
 }
 
 
-#if DEBUG
+#Preview(traits: .sampleData) {
+    // Found by name, so that it stays the same coffee when its amount changes.
+    @Previewable @Query(filter: #Predicate<Coffee> { $0.name == "Apas" }) var coffees: [Coffee]
 
-#Preview {
     Text("test")
         .sheet(isPresented: .constant(true)) {
-            ConfirmEmptyingModalView(coffee: .Mock.espresso)
-                .presentationDetents([.fraction(0.25)])
+            if let coffee = coffees.first {
+                ConfirmEmptyingModalView(coffee: coffee)
+                    .presentationDetents([.fraction(0.25)])
+            }
         }
 }
-
-#endif

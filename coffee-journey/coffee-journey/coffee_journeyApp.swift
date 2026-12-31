@@ -8,13 +8,11 @@
 import CoffeeCore
 import SwiftUI
 import SwiftData
-#if DEBUG
 import CoffeeSampleData
-#endif
 
 @main
 struct coffee_journeyApp: App {
-    @State private var store: Result<OpenStore, any Error>
+    @State private var store: Result<OpenStore, StoreOpeningError>
     
     init() {
         store = Self.openStore()
@@ -26,16 +24,13 @@ struct coffee_journeyApp: App {
             case .success(let store):
                 ContentView()
                     .environment(\.modelContext, store.context)
-                    .environment(\.coffeeUseCases, store.useCases.coffee)
-                    .environment(\.recipeUseCases, store.useCases.recipe)
-                    .environment(\.equipmentUseCases, store.useCases.equipment)
-                    .environment(\.brewUseCases, store.useCases.brew)
+                    .useCases(store.useCases)
                     .environment(\.sheetCoordinator, store.sheetCoordinator)
                     .environment(\.sweetSpotTracker, store.sweetSpotTracker)
             case .failure(let error):
                 StoreRecoveryView(
                     error: error,
-                    files: StoreBackup(storeURL: ContainerFactory.defaultConfiguration.url).existingFiles,
+                    files: ContainerFactory.storeFiles,
                     retry: {
                         store = Self.openStore()
                         if case .success = store { return true }
@@ -46,8 +41,10 @@ struct coffee_journeyApp: App {
         }
     }
     
-    private static func openStore() -> Result<OpenStore, any Error> {
-        Result { OpenStore(container: try ContainerFactory.openDefault()) }
+    private static func openStore() -> Result<OpenStore, StoreOpeningError> {
+        Result { () throws(StoreOpeningError) in
+            OpenStore(container: try ContainerFactory.openDefault())
+        }
     }
 }
 
@@ -56,16 +53,14 @@ struct coffee_journeyApp: App {
 @MainActor
 private struct OpenStore {
     let context: ModelContext
-    let useCases: (coffee: CoffeeUseCases, recipe: RecipeUseCases, equipment: EquipmentUseCases, brew: BrewUseCases)
+    let useCases: UseCases
     let sheetCoordinator = SheetCoordinator()
     let sweetSpotTracker = SweetSpotTracker()
     
     init(container: ModelContainer) {
         context = ModelContext(container)
 
-#if DEBUG
         SampleDataSeeder.seedIfRequested(context)
-#endif
 
         useCases = UseCaseFactory.makeAll(context: context)
     }

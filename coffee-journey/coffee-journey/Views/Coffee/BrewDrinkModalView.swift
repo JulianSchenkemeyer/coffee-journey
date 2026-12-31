@@ -7,9 +7,7 @@
 
 import CoffeeCore
 import SwiftUI
-#if DEBUG
-import CoffeeSampleData
-#endif
+import SwiftData
 
 
 struct BrewDrinkModalView: View {
@@ -36,14 +34,7 @@ struct BrewDrinkModalView: View {
 
     @State private var stage: Stage = .parameters
 
-    @State private var selectedRecipe: Recipe?
-    @State private var usedCoffee = RecipeConstants.Beans.defaultValue
-    @State private var grindSetting = RecipeConstants.GrindSetting.defaultValue
-    @State private var temperature = RecipeConstants.Temperature.defaultValue
-    @State private var extractionTime = RecipeConstants.ExtractionTime.defaultValue
-    @State private var output = RecipeConstants.Output.defaultValue
-    @State private var taste = RecipeConstants.Taste.defaultValue
-    @State private var clarity = RecipeConstants.Clarity.defaultValue
+    @State private var draft: BrewDraft
 
     // Blocks a second tap until the sheet has closed, so a brew is stored only once.
     @State private var isSaving = false
@@ -52,15 +43,7 @@ struct BrewDrinkModalView: View {
     // Starts from `recipe`, or the coffee's last used recipe when none is given.
     init(coffee: Coffee, recipe: Recipe? = nil) {
         self.coffee = coffee
-        let last = recipe ?? coffee.lastUsedRecipe
-        _selectedRecipe = State(initialValue: last)
-        if let last {
-            _usedCoffee = State(initialValue: last.amountBeans)
-            _grindSetting = State(initialValue: last.grindSetting)
-            _temperature = State(initialValue: last.temperature)
-            _extractionTime = State(initialValue: last.extractionTime)
-            _output = State(initialValue: last.output)
-        }
+        _draft = State(initialValue: BrewDraft(recipe: recipe ?? coffee.lastUsedRecipe))
     }
     
 
@@ -69,33 +52,14 @@ struct BrewDrinkModalView: View {
             VStack {
                 switch stage {
                 case .parameters:
-                    BrewParameterFormView(
-                        coffee: coffee,
-                        selectedRecipe: $selectedRecipe,
-                        usedCoffee: $usedCoffee,
-                        grindSetting: $grindSetting,
-                        temperature: $temperature,
-                        extractionTime: $extractionTime,
-                        output: $output
-                    )
-                    .navigationSubtitle("Fine-tune your brew")
-                    .transition(stage.contentTransition)
+                    BrewParameterFormView(coffee: coffee, draft: $draft)
+                        .navigationSubtitle("Fine-tune your brew")
+                        .transition(stage.contentTransition)
                     
                 case .rating:
-                    if let selectedRecipe {
-                        BrewRatingFormView(
-                            recipe: selectedRecipe,
-                            usedCoffee: usedCoffee,
-                            grindSetting: grindSetting,
-                            temperature: temperature,
-                            extractionTime: extractionTime,
-                            output: output,
-                            taste: $taste,
-                            clarity: $clarity
-                        )
+                    BrewRatingFormView(draft: $draft)
                         .navigationSubtitle("How was it?")
                         .transition(stage.contentTransition)
-                    }
                 }
             }
             .safeAreaInset(edge: .bottom) {
@@ -129,17 +93,9 @@ struct BrewDrinkModalView: View {
     @ViewBuilder private var bottomBar: some View {
         switch stage {
         case .parameters:
-            Button {
+            NextButton(draft: $draft) {
                 withAnimation { stage = .rating }
-            } label: {
-                Text("Next")
-                    .fontWeight(.semibold)
-                    .padding(.horizontal, 14)
             }
-            .controlSize(.large)
-            .buttonStyle(.glassProminent)
-            .disabled(selectedRecipe == nil)
-            .padding(.horizontal, 20)
 
         case .rating:
             HStack {
@@ -173,26 +129,13 @@ struct BrewDrinkModalView: View {
     }
 
     private func saveBrew(with rating: BrewRating) {
-        guard !isSaving, let selectedRecipe else { return }
+        guard !isSaving, let recipe = draft.recipe, let request = draft.request(for: coffee, rating: rating) else { return }
         isSaving = true
-
-        let brew = Brew(
-            date: .now,
-            beanAge: coffee.beanAge,
-            amountCoffee: usedCoffee,
-            grindSetting: grindSetting,
-            temperature: temperature,
-            extractionTime: extractionTime,
-            taste: Int(taste),
-            output: output,
-            rating: rating,
-            clarity: Int(clarity)
-        )
 
         Task {
             do {
-                let expansion = try await brewUseCases.brew(coffee, brew, selectedRecipe)
-                sweetSpotTracker.record(expansion, for: selectedRecipe)
+                let expansion = try await brewUseCases.brew(request)
+                sweetSpotTracker.record(expansion, for: recipe)
                 didSave = true
                 sheetCoordinator.dismiss()
             } catch {
@@ -205,10 +148,30 @@ struct BrewDrinkModalView: View {
 }
 
 
-#if DEBUG
+// A separate view, so that the sheet itself doesn't update with every change of a parameter.
+private struct NextButton: View {
+    @Binding var draft: BrewDraft
+    let action: () -> Void
 
-#Preview {
-    BrewDrinkModalView(coffee: Coffee.Mock.espresso)
+    var body: some View {
+        Button(action: action) {
+            Text("Next")
+                .fontWeight(.semibold)
+                .padding(.horizontal, 14)
+        }
+        .controlSize(.large)
+        .buttonStyle(.glassProminent)
+        .disabled(!draft.isComplete)
+        .padding(.horizontal, 20)
+    }
 }
 
-#endif
+
+#Preview(traits: .sampleData) {
+    // Found by name, so that it stays the same coffee when its amount changes.
+    @Previewable @Query(filter: #Predicate<Coffee> { $0.name == "Apas" }) var coffees: [Coffee]
+
+    if let coffee = coffees.first {
+        BrewDrinkModalView(coffee: coffee)
+    }
+}

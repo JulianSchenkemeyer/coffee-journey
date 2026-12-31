@@ -5,7 +5,6 @@
 //  Created by Julian Schenkemeyer on 19.02.26.
 //
 import CoffeeCore
-import Foundation
 import SwiftUI
 import SwiftData
 
@@ -82,13 +81,9 @@ struct EquipmentDetailsView: View {
 }
 
 
-#if DEBUG
-
 #Preview(traits: .sampleData) {
     @Previewable @Query var equipment: [Equipment]
     return NavigationStack {
         EquipmentDetailsView(equipment: equipment.first!)
     }
 }
-
-#endif

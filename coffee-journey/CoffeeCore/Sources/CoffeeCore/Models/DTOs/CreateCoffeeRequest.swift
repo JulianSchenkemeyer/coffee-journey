@@ -8,10 +8,6 @@
 import Foundation
 
 
-public enum RoastCategory: String, Codable, CaseIterable {
-    case light, medium, dark
-}
-
 public struct CreateCoffeeRequest {
     let name: String
     let roaster: String

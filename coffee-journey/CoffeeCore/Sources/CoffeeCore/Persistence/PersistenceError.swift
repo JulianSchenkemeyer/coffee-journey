@@ -7,14 +7,14 @@
 import Foundation
 
 
-enum PersistenceError: PresentableError {
+nonisolated enum PersistenceError: PresentableError {
     
     case insertFailed
     case updateFailed
     case deleteFailed
     case fetchFailed
     
-    nonisolated var content: (title: String, description: String) {
+    var content: (title: String, description: String) {
         switch self {
         case .insertFailed:
             return (title: "Insert failed", description: "Could not insert the object.")

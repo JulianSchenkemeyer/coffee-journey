@@ -6,7 +6,7 @@
 //
 import Foundation
 
-@MainActor struct BrewDrink {
+struct BrewDrink {
     let recordBrew: RecordBrew
     let updateRecipeFromBrew: UpdateRecipeFromBrew
     let incrementEquipmentUses: IncrementEquipmentUses
@@ -14,13 +14,23 @@ import Foundation
 
     // Records the brew and returns the recipe ranges it widened, if any.
     @discardableResult
-    func callAsFunction(coffee: Coffee, brew: Brew, recipe: Recipe) async throws -> RecipeRangeExpansion {
+    func callAsFunction(request: BrewRequest) async throws -> RecipeRangeExpansion {
         try await transaction.perform {
             // Steppers add up rounding errors, so 18.5 can arrive as 18.500000000000007.
-            brew.amountCoffee = brew.amountCoffee.roundTo(places: 1)
-            brew.grindSetting = brew.grindSetting.roundTo(places: 1)
-            brew.output = brew.output.roundTo(places: 1)
+            let brew = Brew(
+                date: .now,
+                beanAge: request.coffee.beanAge,
+                amountCoffee: request.amountCoffee.roundTo(places: 1),
+                grindSetting: request.grindSetting.roundTo(places: 1),
+                temperature: request.temperature,
+                extractionTime: request.extractionTime,
+                taste: request.taste,
+                output: request.output.roundTo(places: 1),
+                rating: request.rating,
+                clarity: request.clarity
+            )
 
+            let recipe = request.recipe
             let expansion = try updateRecipeFromBrew(recipe: recipe, brew: brew)
             brew.recipe = recipe
 
@@ -29,7 +39,7 @@ import Foundation
                 try incrementEquipmentUses(equipment: brewer)
             }
 
-            try recordBrew(brew: brew, coffee: coffee)
+            try recordBrew(brew: brew, coffee: request.coffee)
             return expansion
         }
     }

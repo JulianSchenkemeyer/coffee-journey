@@ -7,17 +7,19 @@
 
 import Foundation
 
-@MainActor struct CreateEquipment {
+struct CreateEquipment {
     let repository: EquipmentRepository
     
     @discardableResult
-    func callAsFunction(request: CreateEquipmentRequest) throws -> Equipment {
+    func callAsFunction(request: EquipmentRequest) throws -> Equipment {
+        let identity = try EquipmentRules.validIdentity(name: request.name, brand: request.brand)
+
         let newEquipment = Equipment(
-            name: request.name,
-            brand: request.brand,
+            name: identity.name,
+            brand: identity.brand,
             type: request.type.rawValue,
-            notes: request.notes,
-            grinderOptions: request.grinderOptions
+            notes: request.notes.trimmingCharacters(in: .whitespacesAndNewlines),
+            grinderOptions: EquipmentRules.grinderOptions(request.grinderOptions, for: request.type)
         )
         return try repository.create(newEquipment)
     }

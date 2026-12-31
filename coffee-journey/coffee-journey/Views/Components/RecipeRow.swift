@@ -5,9 +5,7 @@
 
 import CoffeeCore
 import SwiftUI
-#if DEBUG
 import CoffeeSampleData
-#endif
 
 
 struct RecipeRow: View {
@@ -57,8 +55,6 @@ struct RecipeRow: View {
 }
 
 
-#if DEBUG
-
 #Preview(traits: .sampleData) {
     List {
         RecipeRow(recipe: .Mock.espressoUsed)
@@ -77,5 +73,3 @@ struct RecipeRow: View {
     }
     .environment(\.sweetSpotTracker, tracker)
 }
-
-#endif

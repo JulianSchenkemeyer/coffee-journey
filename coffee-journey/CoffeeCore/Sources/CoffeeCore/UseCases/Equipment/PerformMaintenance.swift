@@ -7,7 +7,7 @@
 import Foundation
 
 
-@MainActor struct PerformMaintenance {
+struct PerformMaintenance {
     let repository: EquipmentRepository
     let transaction: any PersistenceTransaction
 

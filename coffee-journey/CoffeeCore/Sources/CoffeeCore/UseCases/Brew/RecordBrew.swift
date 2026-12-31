@@ -7,7 +7,7 @@
 
 import Foundation
 
-@MainActor struct RecordBrew {
+struct RecordBrew {
     let coffeeRepository: CoffeeRepository
 
     @discardableResult

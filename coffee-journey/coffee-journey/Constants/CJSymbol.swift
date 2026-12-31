@@ -1,5 +1,5 @@
 //
-//  SymbolConstants.swift
+//  CJSymbol.swift
 //  coffee-journey
 //
 //  Created by Julian Schenkemeyer on 15.03.26.

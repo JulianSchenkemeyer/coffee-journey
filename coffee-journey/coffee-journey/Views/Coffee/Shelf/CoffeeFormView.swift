@@ -77,8 +77,6 @@ struct CoffeeFormView: View {
 }
 
 
-#if DEBUG
-
 #Preview(traits: .sampleData) {
     @Previewable @State var draft = CoffeeDraft(name: "Ethiopia Yirgacheffe", roaster: "Local Roaster")
     @Previewable @State var isDuplicate = false
@@ -87,5 +85,3 @@ struct CoffeeFormView: View {
         CoffeeFormView(draft: $draft, isDuplicate: $isDuplicate)
     }
 }
-
-#endif

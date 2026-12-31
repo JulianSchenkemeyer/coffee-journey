@@ -156,11 +156,8 @@ private extension StatsPeriod {
 }
 
 
-#if DEBUG
-
 #Preview(traits: .sampleData) {
-    // The sample brews lie further back than a month.
-    StatsView(period: .all)
+    StatsView()
 }
 
 #Preview("Wide", traits: .sampleData) {
@@ -168,8 +165,7 @@ private extension StatsPeriod {
         .frame(width: 1000, height: 1400)
 }
 
-#Preview("Empty", traits: .sampleData) {
+#Preview("Empty") {
     StatsView()
+        .modelContainer(ContainerFactory.createInMemory())
 }
-
-#endif

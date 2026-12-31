@@ -14,14 +14,15 @@ let swiftSettings: [SwiftSetting] = [
 let package = Package(
     name: "CoffeeCore",
     // macOS is only supported so that the tests can run without a simulator.
-    platforms: [.iOS("27.3"), .macOS("27.0")],
+    // Raise it together with iOS, so that `swift test` can use the same new APIs as the app.
+    platforms: [.iOS("27.3"), .macOS("27.3")],
     products: [
         .library(name: "CoffeeCore", targets: ["CoffeeCore"]),
         .library(name: "CoffeeSampleData", targets: ["CoffeeSampleData"]),
     ],
     targets: [
         .target(name: "CoffeeCore", swiftSettings: swiftSettings),
-        // For previews and for seeding the store. Empty in release builds.
+        // For previews and for seeding the store. Release builds contain only the small mocks.
         .target(name: "CoffeeSampleData", dependencies: ["CoffeeCore"], swiftSettings: swiftSettings),
         .testTarget(name: "CoffeeCoreTests", dependencies: ["CoffeeCore"], swiftSettings: swiftSettings),
     ]

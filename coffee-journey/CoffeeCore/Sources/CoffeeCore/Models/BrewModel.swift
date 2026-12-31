@@ -1,5 +1,5 @@
 //
-//  RecipeModel.swift
+//  BrewModel.swift
 //  coffee-journey
 //
 //  Created by Julian Schenkemeyer on 23.11.25.

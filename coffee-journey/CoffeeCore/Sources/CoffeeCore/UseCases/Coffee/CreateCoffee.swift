@@ -6,7 +6,7 @@
 //
 import Foundation
 
-@MainActor struct CreateCoffee {
+struct CreateCoffee {
     let repository: CoffeeRepository
     
     @discardableResult

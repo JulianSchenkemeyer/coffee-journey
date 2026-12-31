@@ -6,7 +6,6 @@
 //
 
 import CoffeeCore
-import Foundation
 import SwiftUI
 
 struct AddCoffeeModalView: View {
@@ -80,10 +79,6 @@ struct AddCoffeeModalView: View {
     }
 }
 
-#if DEBUG
-
 #Preview(traits: .sampleData) {
     AddCoffeeModalView()
 }
-
-#endif

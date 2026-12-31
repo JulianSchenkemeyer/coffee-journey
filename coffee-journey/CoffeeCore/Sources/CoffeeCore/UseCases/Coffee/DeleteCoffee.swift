@@ -5,7 +5,7 @@
 //  Created by Julian Schenkemeyer on 17.02.26.
 //
 
-@MainActor struct DeleteCoffee {
+struct DeleteCoffee {
     let repository: CoffeeRepository
     
     

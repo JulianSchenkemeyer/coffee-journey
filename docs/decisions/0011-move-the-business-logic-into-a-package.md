@@ -45,12 +45,12 @@ The business logic moves into one local Swift package, `CoffeeCore`. The UI stay
 ## Consequences
 
 - The compiler stops views from changing the properties of a model, and the business logic from using the app's views and presentation code.
-- The compiler does not stop the package from importing SwiftUI, or a new schema version from having public or `package(set)` setters. A script in the package checks both, but it has to be run.
-- A test in the app compares the key paths of the queried properties with those of the models. New ones have to be added to it by hand.
-- Views can still insert or delete models through the `ModelContext`. That part of ADR 0002 remains a convention.
+- The compiler does not stop the package from importing SwiftUI, or a new schema version from having public or `package(set)` setters. A test in the package reads the source files and checks both. It is skipped on a device, which can't read them.
+- A test in the app compares the key paths of some queried properties with those of the models. It shows that `internal(set)` still works with a new compiler. Its list doesn't have to be complete, because the test in the package checks the setters of every property.
+- Views can't create a `Coffee`, `Equipment`, `Brew`, `Refill`, `MaintenanceTemplate` or `MaintenanceInstance`, because their initializers are `package`. They can still create and insert the other models, whose initializers are public, and delete any model through the `ModelContext`. That part of ADR 0002 remains a convention.
 - The tests of the business logic can run on macOS without a simulator. They don't replace a check on iOS, because the two systems can behave differently.
 - A widget or another app could reuse the logic. It would also need access to the store, which this decision does not cover.
-- Everything the app uses has to be `public`, and public structs need a written initializer. This also applies to future schema versions.
+- Everything the app uses has to be `public`, and a public struct needs a written initializer if the app creates it. This also applies to future schema versions.
 - The package does not inherit the build settings of the app. The Swift settings, such as the main actor as default isolation, have to be kept the same in both places.
 - Preview code in the app cannot change models anymore. Such sample data has to move to `CoffeeSampleData`.
 - The module name of the model classes changes. In a trial on macOS, stores written before and after the move opened in both directions without a migration, and a `SchemaV5` store still migrated. In an iOS simulator, the split app kept all sample data when installed over the current one. Before the release, this has to be repeated with a copy of the real store.

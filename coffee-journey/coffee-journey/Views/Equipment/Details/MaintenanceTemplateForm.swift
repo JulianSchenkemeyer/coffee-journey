@@ -6,12 +6,9 @@
 //
 
 import CoffeeCore
-import Foundation
 import SwiftUI
 import SwiftData
-#if DEBUG
 import CoffeeSampleData
-#endif
 
 
 struct MaintenanceTemplateForm: View {
@@ -162,8 +159,6 @@ struct StepItem: Identifiable {
 }
 
 
-#if DEBUG
-
 #Preview(traits: .sampleData) {
     NavigationStack {
         MaintenanceTemplateForm(equipment: .Mock.leverMachine)
@@ -177,5 +172,3 @@ struct StepItem: Identifiable {
         MaintenanceTemplateForm(equipment: equipment.first!)
     }
 }
-
-#endif

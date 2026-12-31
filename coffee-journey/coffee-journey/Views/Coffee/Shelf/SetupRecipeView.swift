@@ -5,7 +5,6 @@
 //  Created by Julian Schenkemeyer on 25.02.26.
 //
 import CoffeeCore
-import Foundation
 import SwiftUI
 import SwiftData
 
@@ -51,8 +50,6 @@ struct SetupRecipeView: View {
 }
 
 
-#if DEBUG
-
 #Preview(traits: .sampleData) {
     @Previewable @Query var coffees: [Coffee]
     @Previewable @State var isPresented = true
@@ -62,5 +59,3 @@ struct SetupRecipeView: View {
         }
     }
 }
-
-#endif

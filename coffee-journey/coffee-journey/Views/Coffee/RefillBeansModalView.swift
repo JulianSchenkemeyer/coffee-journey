@@ -7,9 +7,7 @@
 
 import CoffeeCore
 import SwiftUI
-#if DEBUG
-import CoffeeSampleData
-#endif
+import SwiftData
 
 
 struct RefillBeansModalView: View {
@@ -73,7 +71,8 @@ struct RefillBeansModalView: View {
         guard !didRefill else { return }
 
         do {
-            _ = try coffeeUseCases.refill(coffee, Refill(amount: newBeans, roastDate: roastDate, date: .now), !keepOld)
+            let request = RefillRequest(amount: newBeans, roastDate: roastDate, keepsOldBeans: keepOld)
+            _ = try coffeeUseCases.refill(coffee, request)
             didRefill = true
             sheetCoordinator.dismiss()
         } catch {
@@ -83,10 +82,11 @@ struct RefillBeansModalView: View {
 }
 
 
-#if DEBUG
+#Preview(traits: .sampleData) {
+    // Found by name, so that it stays the same coffee when its amount changes.
+    @Previewable @Query(filter: #Predicate<Coffee> { $0.name == "Apas" }) var coffees: [Coffee]
 
-#Preview {
-    RefillBeansModalView(coffee: Coffee.Mock.espresso)
+    if let coffee = coffees.first {
+        RefillBeansModalView(coffee: coffee)
+    }
 }
-
-#endif

@@ -1,11 +1,10 @@
 //
-//  SearchResults.swift
+//  SearchResultsView.swift
 //  coffee-journey
 //
 //  Created by Julian Schenkemeyer on 28.01.26.
 //
 import CoffeeCore
-import Foundation
 import SwiftUI
 import SwiftData
 
@@ -43,10 +42,8 @@ struct SearchResultsView<T: SearchableModel, R: ResultRowRenderer>: View where R
 }
 
 
-#if DEBUG
-
-#Preview {
-    SearchResultsView(searchTerm: "Test", renderer: CoffeeRowRenderer(), selection: .constant(nil))
+#Preview(traits: .sampleData) {
+    NavigationStack {
+        SearchResultsView(searchTerm: "Apas", renderer: CoffeeRowRenderer(), selection: .constant(nil))
+    }
 }
-
-#endif

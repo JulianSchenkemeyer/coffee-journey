@@ -11,8 +11,7 @@ import SwiftData
 
 // Shared persistence context used by all SwiftData repositories.
 // Stateless wrapper around ModelContext; the in-transaction signal lives in
-// TransactionScope (see SwiftDataPersistenceTransaction.swift) as a task-local.
-@MainActor
+// TransactionScope (see PersistenceTransaction.swift) as a task-local.
 final class SwiftDataPersistenceContext {
     let modelContext: ModelContext
 

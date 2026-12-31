@@ -34,9 +34,9 @@ Reads and writes take different paths ([ADR 0002](decisions/0002-read-with-query
 - **Reads:** views load models with `@Query` or follow relationships such as `coffee.brews`. They don't go through repositories.
 - **Writes:** views call a use case. The use case changes the models and saves through a repository. Views never save the store themselves.
 
-The compiler enforces part of this. The app can read the stored properties of a model but not change them, because they are `public internal(set)`. Repositories and single use cases are internal to the package. Nothing stops a view from inserting or deleting a model through the `ModelContext`, so that part remains a convention.
+The compiler enforces part of this. The app can read the stored properties of a model but not change them, because they are `public internal(set)`. Repositories and single use cases are internal to the package. Views also can't create a `Coffee`, `Equipment`, `Brew`, `Refill`, `MaintenanceTemplate` or `MaintenanceInstance`, because their initializers are `package`. Nothing stops a view from inserting one of the other models or deleting any model through the `ModelContext`, so that part remains a convention.
 
-Don't use `package(set)` for the models. SwiftData finds the property of a query by comparing key paths, and a bug in the Swift compiler makes those of the app and the package differ. Debug builds still work, but the release build crashes at launch. `QueryKeyPathTests` in the app's test target checks this. Add a property there when a view starts to filter or sort by it.
+Don't use `package(set)` for the models. SwiftData finds the property of a query by comparing key paths, and a bug in the Swift compiler makes those of the app and the package differ. Debug builds still work, but the release build crashes at launch. `SourceRulesTests` in the package checks the setters of every property. `QueryKeyPathTests` in the app's test target compares the key paths of some queried properties, to show that `internal(set)` still works with a new compiler.
 
 All of this runs on the main actor, which is the default isolation for the app, the package and their tests. The package doesn't inherit the build settings of the app, so its Swift settings are repeated in [`Package.swift`](../coffee-journey/CoffeeCore/Package.swift). Keep both the same.
 
@@ -57,13 +57,13 @@ All of this runs on the main actor, which is the default isolation for the app, 
 | `Sources/CoffeeCore/Persistence/` | Repositories, transactions, opening the store, schema versions and migrations |
 | `Sources/CoffeeCore/UseCases/` | Actions grouped by `Brew`, `Coffee`, `Equipment` and `Recipe` |
 | `Sources/CoffeeCore/Constants/` | Input ranges, defaults and thresholds |
-| `Sources/CoffeeCore/Extensions/` | Helpers for `Date` and `Double` |
-| `Sources/CoffeeSampleData/` | Sample data for previews and for seeding the store. A separate module that is empty in release builds |
+| `Sources/CoffeeCore/Extensions/` | A helper for `Double` |
+| `Sources/CoffeeSampleData/` | Sample data for previews and for seeding the store. A separate module, of which release builds contain only the small mocks |
 | `Tests/CoffeeCoreTests/` | Tests of the business logic |
 
-- **Making something available to the app:** mark it `public`. A public struct also needs a written `public init` if the app creates it. Leave everything else internal.
+- **Making something available to the app:** mark it `public`. A public struct also needs a written `public init` if the app creates it. Use `package` for what only `CoffeeSampleData` needs, and leave everything else internal.
 - **In the Xcode project:** `CoffeeCore` is added as a folder and its libraries are linked to the app target. Don't add it as a package dependency, because Xcode then hides its tests from the schemes and test plans of the app.
-- **`check.sh`:** the compiler doesn't notice if the package imports SwiftUI or UIKit, or if a new schema version has public setters. [`check.sh`](../coffee-journey/CoffeeCore/check.sh) finds both. Nothing runs it automatically.
+- **Rules the compiler doesn't check:** it doesn't notice if the package imports a UI framework, or if a new schema version has public or `package(set)` setters. [`SourceRulesTests`](../coffee-journey/CoffeeCore/Tests/CoffeeCoreTests/SourceRulesTests.swift) reads the source files and finds both. If the package needs another framework that has nothing to do with the UI, add it to the list there. The tests are skipped on a device, because it can't read the files.
 
 ## Domain model
 
@@ -101,9 +101,9 @@ Values that can be calculated from stored data are not saved. Small types in `Mo
 
 ## Use cases
 
-Each action is a small struct with a `callAsFunction` method, such as `CreateRecipe` or `RefillBeans`. It receives its repositories through its initializer. Rules that must always hold are enforced here, even if a form already checks them. A broken rule throws an error such as `CoffeeError` or `RecipeError`, before anything is changed.
+Each action is a small struct with a `callAsFunction` method, such as `CreateRecipe` or `RefillBeans`. It receives its repositories through its initializer. Rules that must always hold are enforced here, even if a form already checks them. A broken rule throws an error such as `CoffeeError`, `EquipmentError` or `RecipeError`, before anything is changed.
 
-Forms that share their fields keep them in a draft, `RecipeDraft` or `CoffeeDraft`. It starts with defaults or an existing model, knows whether the form is complete and creates the request for the use case.
+The forms for coffees, recipes, equipment and brews keep their fields in a draft, such as `CoffeeDraft`. It starts with defaults or an existing model, knows whether the form is complete and creates the request for the use case.
 
 The actions of one area are bundled into a struct of closures, such as `RecipeUseCases`. Views read it from the SwiftUI environment ([ADR 0003](decisions/0003-inject-use-cases-as-closures.md)):
 
@@ -111,7 +111,9 @@ The actions of one area are bundled into a struct of closures, such as `RecipeUs
 @Environment(\.recipeUseCases) private var recipeUseCases
 ```
 
-`UseCaseFactory.makeAll(context:)` wires repositories and use cases together. The app calls it in `coffee_journeyApp` once the store is open, and previews call it with an in-memory store. The environment defaults call `fatalError`, so using a bundle that was not injected crashes immediately.
+`UseCaseFactory.makeAll(context:)` wires repositories and use cases together and returns the bundles of all areas in one `UseCases` struct. The app calls it in `coffee_journeyApp` once the store is open, and previews call it with an in-memory store. Both inject all bundles at once with the `useCases(_:)` modifier from `UseCaseEnvironment.swift`. The environment defaults come from `UseCases.notInjected` and call `fatalError`, so using a bundle that was not injected crashes immediately.
+
+To add an action, extend the bundle, its factory and `UseCases.notInjected`. Only the package can create a bundle, but its closures can be replaced from outside.
 
 ### Example: saving a brew
 
@@ -124,7 +126,7 @@ sequenceDiagram
     participant Tx as PersistenceTransaction
     participant Steps as Smaller use cases
 
-    View->>Brew: brew(coffee, brew, recipe)
+    View->>Brew: brew(request)
     Brew->>Tx: perform
     Tx->>Steps: UpdateRecipeFromBrew
     Tx->>Steps: IncrementEquipmentUses (grinder and brewer)
@@ -134,8 +136,9 @@ sequenceDiagram
 ```
 
 - A thumbs-up brew widens the recipe's ranges to include its values. A thumbs-down brew leaves the ranges unchanged. Both mark the recipe as last used, so the next brew starts with it.
-- Doses, grind settings and outputs are rounded to one decimal before they are stored, because steppers add up rounding errors. The recipe use cases do the same.
+- Doses, grind settings and outputs are rounded to one decimal before they are stored, because steppers add up rounding errors. The recipe use cases do the same, and the equipment use cases do it for the starting point of a grinder.
 - Equipment uses are counted only if the recipe has both a brewer and a grinder.
+- The view passes a `BrewRequest`. `BrewDrink` creates the `Brew` from it, with the current date and the age of the beans.
 - `RecordBrew` adds the brew to the coffee and subtracts the dose from the remaining amount.
 - The returned `RecipeRangeExpansion` says which ranges grew. `SweetSpotTracker` keeps this in memory so the recipe can highlight a new sweet spot.
 
@@ -160,7 +163,7 @@ sequenceDiagram
 To change a stored property:
 
 1. Copy the latest schema to a new `SchemaV*` and make the change there. Leave released versions untouched.
-2. Declare new stored properties as `public internal(set) var`, not `package(set)`, and extend the public initializers. Then run `CoffeeCore/check.sh`.
+2. Declare new stored properties as `public internal(set) var`, not `package(set)`, and extend the initializers. Keep an initializer `package` unless the app or its tests use it. `SourceRulesTests` fails if a property has another setter.
 3. Add the schema and a migration stage to `CoffeeJourneyMigrationPlan`. A lightweight stage is enough for a new optional property. Use a custom stage if existing data has to be transformed.
 4. Point the typealiases in `Models/` and the schema in `ContainerFactory` at the new version.
 5. For a custom stage, add a test to `MigrationTests`. The tests there open older stores through `ContainerFactory`, so they always migrate to the current version.
@@ -186,13 +189,20 @@ To add a screen, add a case to `Router.Route` or `SheetCoordinator.ActiveSheet` 
 
 ## Tests, previews and sample data
 
-- **Tests** use Swift Testing. Those of the business logic are in `CoffeeCoreTests`, grouped into `Models`, `Persistence`, `Projections` and `UseCases`. Those of the presentation code, and of how the app queries the models, are in the app's test target `coffee-journey-tests`. They run against real repositories on an in-memory store instead of mocks ([ADR 0007](decisions/0007-test-with-an-in-memory-store.md)). Migration tests use a store on disk.
-- **Running the tests:** the `coffee-journey` scheme runs both test targets on iOS, through `coffee-journey.xctestplan`. While working on the business logic, `swift test` in `coffee-journey/CoffeeCore/` is faster, because it runs on macOS without a simulator. It doesn't replace a run on iOS, because the two systems can behave differently.
-- **Previews** use `#Preview(traits: .sampleData)`, which provides an in-memory store with sample data and all use cases. The sample data is in `CoffeeSampleData`, because code in the app can't change models. Files that set properties directly use `@testable import CoffeeCore` inside `#if DEBUG`. Sample data and preview helpers exist only in debug builds, so previews have to be wrapped in `#if DEBUG` as well.
-- **Release build:** debug builds and tests don't notice a missing `#if DEBUG`, and some crashes only happen in a release build. Before merging, run this in `coffee-journey/`, then install the app in a simulator and start it:
+- **Tests** use Swift Testing. Those of the business logic are in `CoffeeCoreTests`, grouped into `Models`, `Persistence`, `Projections` and `UseCases`, with `SourceRulesTests` next to them. Those of the presentation code, and of how the app queries the models, are in the app's test target `coffee-journey-tests`. They run against real repositories on an in-memory store instead of mocks ([ADR 0007](decisions/0007-test-with-an-in-memory-store.md)). Migration tests use a store on disk.
+- **Running the tests:** the `coffee-journey` and `coffee-journey Data seeded` schemes run both test targets on iOS, through `coffee-journey.xctestplan`. While working on the business logic, `swift test` in `coffee-journey/CoffeeCore/` is faster, because it runs on macOS without a simulator. It doesn't replace a run on iOS, because the two systems can behave differently.
+- **Previews** use `#Preview(traits: .sampleData)`, which provides an in-memory store with sample data and all use cases. The sample data is in `CoffeeSampleData`, because code in the app can't change models. Its public functions and mocks exist in every configuration, so previews and the app need no `#if DEBUG`.
+- **Debug flags in `CoffeeSampleData`:** the data of `SampleDataFactoryV2` comes from a real store and must not be part of the released app. It is inside `#if DEBUG`, and `seedContext` and `seedIfRequested` do nothing in release builds. Code that sets properties of a model needs the flag too, because it depends on `@testable import CoffeeCore`, which release builds don't support. A mock avoids this by passing the value to a `package` initializer, as `previewCoffee` does with `lastUsed`. Mocks outside the flag are part of the released app, so use only made-up data there. No code in the released app uses them, but the Swift compiler marks every `public` symbol of a module so that the linker keeps it. The same is true for unused `public` code in `CoffeeCore`.
+- **Release build:** debug builds and tests don't notice a missing `#if DEBUG` in `CoffeeSampleData`, and some crashes only happen in a release build. Before merging, run both commands in `coffee-journey/`:
 
   ```sh
+  # Builds the app the way it is released.
   xcodebuild build -scheme coffee-journey -configuration Release \
     -destination 'generic/platform=iOS Simulator'
+  # Runs all tests in a release build. The tests of the app also start it.
+  xcodebuild test -scheme coffee-journey -configuration Release ENABLE_TESTABILITY=YES \
+    -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
   ```
+
+  The second command doesn't replace the first, because `ENABLE_TESTABILITY` could hide a `@testable import` without its `#if DEBUG`. It also only covers the first screen, with the data that is in that simulator. If a change affects other screens, open them in the release app by hand.
 - **Sample data in the app:** run the `coffee-journey Data seeded` scheme. It passes `-seedSampleData`, which fills the store in debug builds if it has no coffees.

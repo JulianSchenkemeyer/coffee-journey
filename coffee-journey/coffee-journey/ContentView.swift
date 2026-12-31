@@ -35,10 +35,6 @@ struct ContentView: View {
     }
 }
 
-#if DEBUG
-
 #Preview(traits: .sampleData) {
     ContentView()
 }
-
-#endif

@@ -5,7 +5,7 @@
 //  Created by Julian Schenkemeyer on 07.02.26.
 //
 import CoffeeCore
-import Foundation
+import CoffeeSampleData
 import SwiftUI
 import SwiftData
 
@@ -107,14 +107,12 @@ struct CoffeeDetailsHeaderView: View {
 }
 
 
-#if DEBUG
-
 #Preview {
     CoffeeDetailsHeaderView(
         amount: "125",
         amountLeft: "250",
-        roastDate: .twoWeeksAgo,
-        lastRefill: .oneWeekAgo,
+        roastDate: DateHelper.daysAgo(14, hour: 8, minute: 0),
+        lastRefill: DateHelper.daysAgo(7, hour: 8, minute: 0),
         totalBrews: 7,
         rating: 4,
         notes: "chocolate, red fruits"
@@ -129,13 +127,11 @@ struct CoffeeDetailsHeaderView: View {
         CoffeeDetailsHeaderView(
             amount: "250",
             amountLeft: "120",
-            roastDate: .twoWeeksAgo,
-            lastRefill: .oneWeekAgo,
+            roastDate: DateHelper.daysAgo(14, hour: 8, minute: 0),
+            lastRefill: DateHelper.daysAgo(7, hour: 8, minute: 0),
             totalBrews: coffee.brews.count,
             rating: 4,
             forecast: SupplyForecast(brews: coffee.brews, amountLeft: 120)
         )
     }
 }
-
-#endif

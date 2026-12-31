@@ -6,9 +6,7 @@
 import CoffeeCore
 import SwiftUI
 import Charts
-#if DEBUG
 import CoffeeSampleData
-#endif
 
 
 // How a recipe's brews moved toward balanced and clean, one point per brew.
@@ -331,31 +329,10 @@ private struct LegendLabelStyle<S: ShapeStyle>: LabelStyle {
 }
 
 
-#if DEBUG
-
-// Brews one day apart, oldest first. A refill is placed the evening before `refillBefore`.
-private func previewProgress(tastes: [Int], clarities: [Int?]? = nil, refillBefore: Int? = nil) -> DialingInProgress {
-    let count = tastes.count
-    let brews = tastes.enumerated().map { index, taste in
-        // Clean when no clarities are given; nil entries stay nil.
-        let clarity: Int? = clarities.map { $0[index] } ?? 3
-        let isGood = (2...4).contains(taste) && (clarity.map { (2...4).contains($0) } ?? true)
-        return Brew(date: DateHelper.daysAgo(count - index - 1, hour: 8, minute: 0), beanAge: nil,
-                    amountCoffee: 18, grindSetting: 10, temperature: 94, extractionTime: 30,
-                    taste: taste, output: 36, rating: isGood ? .thumbsUp : .thumbsDown,
-                    clarity: clarity)
-    }
-    let refills = refillBefore.map { number in
-        [Refill(amount: 250, roastDate: .now, date: DateHelper.daysAgo(count - number + 1, hour: 20, minute: 0))]
-    } ?? []
-    return DialingInProgress(brews: brews, refills: refills)
-}
-
-
 #Preview("Converging") {
     List {
         Section("Dialing In") {
-            DialingInChartView(progress: previewProgress(
+            DialingInChartView(progress: .previewProgress(
                 tastes: [1, 1, 2, 5, 2, 4, 2, 3, 4, 3, 3, 2, 3, 3, 4, 3, 3, 3, 3, 3],
                 clarities: [1, 2, 2, 5, 2, 4, 3, 3, 4, 3, 3, 2, 3, 3, 3, 3, 3, 3, 4, 3]
             ))
@@ -366,7 +343,7 @@ private func previewProgress(tastes: [Int], clarities: [Int?]? = nil, refillBefo
 #Preview("Refill") {
     List {
         Section("Dialing In") {
-            DialingInChartView(progress: previewProgress(
+            DialingInChartView(progress: .previewProgress(
                 tastes: [2, 3, 3, 3, 3, 1, 2, 4, 3, 3],
                 clarities: [2, 3, 3, 3, 3, 1, 2, 4, 3, 3],
                 refillBefore: 6
@@ -378,7 +355,7 @@ private func previewProgress(tastes: [Int], clarities: [Int?]? = nil, refillBefo
 #Preview("Missing Clarity") {
     List {
         Section("Dialing In") {
-            DialingInChartView(progress: previewProgress(
+            DialingInChartView(progress: .previewProgress(
                 tastes: [1, 2, 4, 3, 3, 2, 3],
                 clarities: [nil, nil, 4, 3, nil, 2, 3]
             ))
@@ -389,9 +366,7 @@ private func previewProgress(tastes: [Int], clarities: [Int?]? = nil, refillBefo
 #Preview("Too Few Brews") {
     List {
         Section("Dialing In") {
-            DialingInChartView(progress: previewProgress(tastes: [2, 3]))
+            DialingInChartView(progress: .previewProgress(tastes: [2, 3]))
         }
     }
 }
-
-#endif

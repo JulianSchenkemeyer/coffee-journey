@@ -14,24 +14,8 @@ public struct CoffeeUseCases {
     public var update: @MainActor (Coffee, UpdateCoffeeRequest) throws -> Coffee
     public var delete: @MainActor (Coffee) throws -> Void
     public var checkExists: @MainActor (String, String, Coffee?) throws -> Bool
-    public var refill: @MainActor (Coffee, Refill, Bool) throws -> Coffee
+    public var refill: @MainActor (Coffee, RefillRequest) throws -> Coffee
     public var empty: @MainActor (Coffee) throws -> Coffee
-
-    public init(
-        create: @escaping @MainActor (CreateCoffeeRequest) throws -> Coffee,
-        update: @escaping @MainActor (Coffee, UpdateCoffeeRequest) throws -> Coffee,
-        delete: @escaping @MainActor (Coffee) throws -> Void,
-        checkExists: @escaping @MainActor (String, String, Coffee?) throws -> Bool,
-        refill: @escaping @MainActor (Coffee, Refill, Bool) throws -> Coffee,
-        empty: @escaping @MainActor (Coffee) throws -> Coffee
-    ) {
-        self.create = create
-        self.update = update
-        self.delete = delete
-        self.checkExists = checkExists
-        self.refill = refill
-        self.empty = empty
-    }
 }
 
 enum CoffeeUseCaseFactory {

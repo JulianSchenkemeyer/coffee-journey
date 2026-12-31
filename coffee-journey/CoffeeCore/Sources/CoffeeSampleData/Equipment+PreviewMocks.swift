@@ -8,9 +8,7 @@
 import CoffeeCore
 
 
-#if DEBUG
 extension Equipment {
-    @MainActor
     public struct Mock {
         public static let leverMachine = Equipment(name: "Lever Machine", brand: "Generic", type: EquipmentType.machine.rawValue, notes: "")
         public static let kettle = Equipment(name: "Electric Kettle", brand: "Generic", type: EquipmentType.kettle.rawValue, notes: "")
@@ -19,4 +17,3 @@ extension Equipment {
     }
     
 }
-#endif

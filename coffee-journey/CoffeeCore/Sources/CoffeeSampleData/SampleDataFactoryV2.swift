@@ -5,24 +5,34 @@
 //  Generated from default.store (2026-11-15 export) — SchemaV6-native sample data.
 //
 
+import CoffeeCore
 import Foundation
 import SwiftData
-
 #if DEBUG
-// The sample data sets properties that only `CoffeeCore` can change.
+// The sample data sets properties that only `CoffeeCore` can change. Release builds don't support this import.
 @testable import CoffeeCore
+#endif
 
 /// Sample data factory built from the real rows in `default.store`.
-/// Dates are reproduced exactly via the Core Data reference epoch so previews
-/// and tests are reproducible.
+/// All dates are moved by the same number of days, so that the newest brew is less than a day old.
+/// The days between them and their times stay the same.
+///
+/// The data comes from a real store, so it exists only in debug builds.
 public enum SampleDataFactoryV2 {
 
+#if DEBUG
     // MARK: - Date helper
 
-    /// Core Data reference epoch = 2001-01-01 00:00:00 UTC.
+    /// Takes seconds since the Core Data reference epoch, 2001-01-01 00:00:00 UTC.
+    /// Moves whole days, so that a brew keeps its time of day.
     private static func d(_ ref: Double) -> Date {
-        Date(timeIntervalSinceReferenceDate: ref)
+        Calendar.current.date(byAdding: .day, value: dayOffset, to: Date(timeIntervalSinceReferenceDate: ref))!
     }
+
+    /// The days since the newest sample brew.
+    private static let dayOffset = Calendar.current.dateComponents(
+        [.day], from: Date(timeIntervalSinceReferenceDate: 816436199.904561), to: .now
+    ).day ?? 0
 
     // MARK: - Equipment
 
@@ -1118,13 +1128,15 @@ public enum SampleDataFactoryV2 {
             mk(816436199.904561, c.apas, r.apasRobotLagom, 26, 19.4, 9.8, 95, 30, 3, 3, 39.3, .thumbsUp)
         ]
     }
+#endif
 
     // MARK: - Complete Sample Data
 
     /// Seeds a `ModelContext` with the full sample set built from `default.store`
     /// (15 coffees, 5 equipment, 24 recipes, 26 refills, 358 brews,
-    /// 3 maintenance templates with 5 completed instances).
+    /// 3 maintenance templates with 5 completed instances). Does nothing in release builds.
     public static func seedContext(_ context: ModelContext) throws {
+#if DEBUG
         let equipment = createEquipment()
         let maintenance = createMaintenance(equipment: equipment)
         let coffees = createCoffees()
@@ -1139,7 +1151,6 @@ public enum SampleDataFactoryV2 {
         for brew in brews { context.insert(brew) }
 
         try context.save()
+#endif
     }
 }
-
-#endif

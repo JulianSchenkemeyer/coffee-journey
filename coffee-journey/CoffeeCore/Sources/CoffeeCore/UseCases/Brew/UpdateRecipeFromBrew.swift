@@ -7,7 +7,7 @@
 
 import Foundation
 
-@MainActor struct UpdateRecipeFromBrew {
+struct UpdateRecipeFromBrew {
     let recipeRepository: RecipeRepository
 
     // Widens the recipe's ranges to include a thumbs-up brew and reports which ones grew.

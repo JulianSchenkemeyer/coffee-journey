@@ -10,7 +10,7 @@ import SwiftUI
 /// Shown instead of the app when the store cannot be opened.
 /// Nothing on this screen changes or deletes data.
 struct StoreRecoveryView: View {
-    let error: any Error
+    let error: StoreOpeningError
     let files: [URL]
     /// Returns whether the store is open now. If so, the app replaces this screen.
     let retry: () -> Bool
@@ -18,23 +18,17 @@ struct StoreRecoveryView: View {
     @State private var failedRetries = 0
     @State private var coreDataLog: String?
 
-    private var content: (title: String, description: String) {
-        (error as? any PresentableError)?.content
-            ?? (title: "Your Data Can't Be Opened", description: error.localizedDescription)
-    }
-
     private var details: String {
-        let description = (error as? StoreOpeningError)?.technicalDetails ?? String(reflecting: error)
-        return [description, coreDataLog].compactMap(\.self).joined(separator: "\n\n")
+        [error.technicalDetails, coreDataLog].compactMap(\.self).joined(separator: "\n\n")
     }
 
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
                 ContentUnavailableView(
-                    content.title,
+                    error.content.title,
                     systemImage: CJSymbol.Problem.storeUnavailable,
-                    description: Text(content.description)
+                    description: Text(error.content.description)
                 )
 
                 VStack(spacing: 12) {
@@ -75,17 +69,15 @@ struct StoreRecoveryView: View {
         .defaultScrollAnchor(.center, for: .alignment)
         .sensoryFeedback(.error, trigger: failedRetries)
         .task(id: failedRetries) {
-            guard case .openFailed(_, let startedAt) = error as? StoreOpeningError else { return }
+            guard case .openFailed(_, let startedAt) = error else { return }
             coreDataLog = await StoreOpeningError.coreDataLog(since: startedAt)
         }
     }
 }
 
-#if DEBUG
-
 #Preview("Cannot be opened") {
     StoreRecoveryView(
-        error: StoreOpeningError.openFailed(CocoaError(.fileReadCorruptFile), startedAt: .now),
+        error: .openFailed(CocoaError(.fileReadCorruptFile), startedAt: .now),
         files: [URL(filePath: "/tmp/default.store")],
         retry: { false }
     )
@@ -93,10 +85,8 @@ struct StoreRecoveryView: View {
 
 #Preview("Cannot be copied") {
     StoreRecoveryView(
-        error: StoreOpeningError.copyFailed(CocoaError(.fileWriteOutOfSpace)),
+        error: .copyFailed(CocoaError(.fileWriteOutOfSpace)),
         files: [URL(filePath: "/tmp/default.store")],
         retry: { false }
     )
 }
-
-#endif

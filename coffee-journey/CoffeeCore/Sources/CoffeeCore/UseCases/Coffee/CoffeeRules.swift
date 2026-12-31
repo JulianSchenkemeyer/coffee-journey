@@ -6,7 +6,7 @@ import Foundation
 
 
 /// Checks shared by the use cases that write a coffee. Each one throws a `CoffeeError`.
-@MainActor struct CoffeeRules {
+struct CoffeeRules {
     let repository: CoffeeRepository
 
     /// Returns the trimmed name and roaster if they are filled in and no other coffee uses them.

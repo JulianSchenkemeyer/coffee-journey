@@ -1,14 +1,11 @@
+import CoffeeCore
 import Foundation
 
 // MARK: - Coffee Preview Mocks
 // These mocks are intended for SwiftUI previews and tests.
-#if DEBUG
-// The mocks set properties that only `CoffeeCore` can change.
-@testable import CoffeeCore
 
 
 extension Coffee {
-    @MainActor
     public struct Mock {
         public static let espresso = Coffee(
             name: "Ethiopia Yirgacheffe",
@@ -67,9 +64,7 @@ extension Coffee {
         let brewer = Equipment(name: "Picopresso", brand: "Wacaco", type: EquipmentType.machine.rawValue, notes: "")
         let recipes = (0..<recipeCount).map { index in
             let grinder = Equipment(name: "Grinder \(index + 1)", brand: "Generic", type: EquipmentType.grinder.rawValue, notes: "")
-            let recipe = Recipe(temperature: 94, grindSetting: 10 + Double(index), extractionTime: 30, input: 18, output: 36, brewer: brewer, grinder: grinder)
-            recipe.lastUsed = DateHelper.daysAgo(index, hour: 8, minute: 0)
-            return recipe
+            return Recipe(temperature: 94, grindSetting: 10 + Double(index), extractionTime: 30, input: 18, output: 36, brewer: brewer, grinder: grinder, lastUsed: DateHelper.daysAgo(index, hour: 8, minute: 0))
         }
         return Coffee(
             name: "Preview Coffee",
@@ -88,4 +83,3 @@ extension Coffee {
         )
     }
 }
-#endif

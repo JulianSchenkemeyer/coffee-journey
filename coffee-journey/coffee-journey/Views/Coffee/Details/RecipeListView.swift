@@ -5,9 +5,7 @@
 
 import CoffeeCore
 import SwiftUI
-#if DEBUG
 import CoffeeSampleData
-#endif
 
 
 struct RecipeListView: View {
@@ -46,12 +44,8 @@ struct RecipeListView: View {
 }
 
 
-#if DEBUG
-
 #Preview(traits: .sampleData) {
     NavigationStack {
         RecipeListView(coffee: .Mock.espresso)
     }
 }
-
-#endif

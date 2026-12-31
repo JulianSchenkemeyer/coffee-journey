@@ -7,11 +7,7 @@
 import CoffeeCore
 import SwiftUI
 import SwiftData
-#if DEBUG
 import CoffeeSampleData
-#endif
-
-#if DEBUG
 
 /// PreviewModifier that provides a seeded SwiftData container and all required environment dependencies.
 /// 
@@ -40,11 +36,9 @@ struct SampleDataModifier: PreviewModifier {
         
         content
             .modelContainer(context)
-            .environment(\.coffeeUseCases, useCases.coffee)
-            .environment(\.recipeUseCases, useCases.recipe)
-            .environment(\.equipmentUseCases, useCases.equipment)
-            .environment(\.brewUseCases, useCases.brew)
+            .useCases(useCases)
             .environment(\.sheetCoordinator, SheetCoordinator())
+            .environment(\.sweetSpotTracker, SweetSpotTracker())
             .environment(\.router, Router())
     }
 }
@@ -52,5 +46,3 @@ struct SampleDataModifier: PreviewModifier {
 extension PreviewTrait where T == Preview.ViewTraits {
     static var sampleData: Self { .modifier(SampleDataModifier()) }
 }
-
-#endif

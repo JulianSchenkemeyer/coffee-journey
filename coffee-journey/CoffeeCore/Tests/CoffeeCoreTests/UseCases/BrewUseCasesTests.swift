@@ -76,16 +76,27 @@ struct BrewDrinkTests {
         return recipe
     }
 
-    private func makeBrew(amountCoffee: Double = 18.0, rating: BrewRating = .thumbsUp) -> Brew {
-        Brew(
-            date: .now,
-            beanAge: 14,
+    private func makeRequest(
+        coffee: Coffee,
+        recipe: Recipe,
+        amountCoffee: Double = 18.0,
+        grindSetting: Double = 9.0,
+        temperature: Int = 93,
+        extractionTime: Int = 30,
+        output: Double = 33.0,
+        taste: BrewTaste = .balanced,
+        rating: BrewRating = .thumbsUp
+    ) -> BrewRequest {
+        BrewRequest(
+            coffee: coffee,
+            recipe: recipe,
             amountCoffee: amountCoffee,
-            grindSetting: 9.0,
-            temperature: 93,
-            extractionTime: 30,
-            taste: BrewTaste.balanced.rawValue,
-            output: 33.0,
+            grindSetting: grindSetting,
+            temperature: temperature,
+            extractionTime: extractionTime,
+            output: output,
+            taste: taste.rawValue,
+            clarity: BrewClarity.clean.rawValue,
             rating: rating
         )
     }
@@ -119,7 +130,7 @@ struct BrewDrinkTests {
 
         // 20 g lies outside the recipe's range, so the brew would also widen it.
         await #expect(throws: BrewTestError.self) {
-            try await useCase(coffee: coffee, brew: makeBrew(amountCoffee: 20), recipe: recipe)
+            try await useCase(request: makeRequest(coffee: coffee, recipe: recipe, amountCoffee: 20))
         }
         // A later save must not store anything left over from the failed brew.
         try context.save()
@@ -141,6 +152,48 @@ struct BrewDrinkTests {
         #expect(equipment.allSatisfy { $0.totalUses == 0 && $0.usesSinceLastMaintenance == 0 })
     }
 
+    // MARK: - Stored brew
+
+    @Test func theValuesOfTheDraftReachTheStoredBrew() async throws {
+        let (useCase, context) = try prepareEnvironment()
+        let coffee = makeCoffee(into: context)
+        let roastDate = try #require(Calendar.current.date(byAdding: .day, value: -12, to: .now))
+        coffee.newestRefill?.roastDate = roastDate
+        let recipe = Recipe(temperature: 93, grindSetting: 9, extractionTime: 30, input: 18, output: 33)
+        context.insert(recipe)
+        var draft = BrewDraft(recipe: recipe)
+        // Values as steppers leave them.
+        draft.amountCoffee = 18.60000000000001
+        draft.grindSetting = 7.299999999999999
+        draft.temperature = 95
+        draft.extractionTime = 28
+        draft.output = 41.50000000000001
+        draft.taste = 4
+        draft.clarity = 2
+        let request = try #require(draft.request(for: coffee, rating: .thumbsDown))
+
+        let start = Date.now
+        try await useCase(request: request)
+        let end = Date.now
+
+        // Fresh context so the result comes from the store, not from the in-memory objects.
+        let brews = try ModelContext(context.container).fetch(FetchDescriptor<Brew>())
+        let brew = try #require(brews.first)
+        #expect(brews.count == 1)
+        #expect((start...end).contains(brew.date))
+        #expect(brew.beanAge == 12)
+        #expect(brew.amountCoffee == 18.6)
+        #expect(brew.grindSetting == 7.3)
+        #expect(brew.temperature == 95)
+        #expect(brew.extractionTime == 28)
+        #expect(brew.output == 41.5)
+        #expect(brew.taste == 4)
+        #expect(brew.clarity == 2)
+        #expect(brew.rating == .thumbsDown)
+        #expect(brew.coffee?.persistentModelID == coffee.persistentModelID)
+        #expect(brew.recipe?.persistentModelID == recipe.persistentModelID)
+    }
+
     // MARK: - Coffee counters
 
     @Test func brewIncrementsTotalBrews() async throws {
@@ -149,13 +202,13 @@ struct BrewDrinkTests {
         let grinder = makeEquipment(type: .grinder, into: context)
         let brewer = makeEquipment(type: .machine, into: context)
         let recipe = makeRecipe(brewer: brewer, grinder: grinder, into: context)
-        let brew = makeBrew()
+        let request = makeRequest(coffee: coffee, recipe: recipe)
 
-        try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+        try await useCase(request: request)
 
         #expect(coffee.totalBrews == 1)
         
-        try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+        try await useCase(request: request)
 
         #expect(coffee.totalBrews == 2)
     }
@@ -166,9 +219,9 @@ struct BrewDrinkTests {
         let grinder = makeEquipment(type: .grinder, into: context)
         let brewer = makeEquipment(type: .machine, into: context)
         let recipe = makeRecipe(brewer: brewer, grinder: grinder, into: context)
-        let brew = makeBrew()
+        let request = makeRequest(coffee: coffee, recipe: recipe)
 
-        try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+        try await useCase(request: request)
 
         #expect(coffee.brewsSinceRefill == 1)
     }
@@ -179,16 +232,16 @@ struct BrewDrinkTests {
         let grinder = makeEquipment(type: .grinder, into: context)
         let brewer = makeEquipment(type: .machine, into: context)
         let recipe = makeRecipe(brewer: brewer, grinder: grinder, into: context)
-        let brew = makeBrew()
+        let request = makeRequest(coffee: coffee, recipe: recipe)
 
-        try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+        try await useCase(request: request)
 
         #expect(recipe.grinder?.totalUses == 1)
         #expect(recipe.brewer?.totalUses == 1)
         #expect(recipe.grinder?.usesSinceLastMaintenance == 1)
         #expect(recipe.brewer?.usesSinceLastMaintenance == 1)
         
-        try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+        try await useCase(request: request)
 
         #expect(recipe.grinder?.totalUses == 2)
         #expect(recipe.brewer?.totalUses == 2)
@@ -202,9 +255,9 @@ struct BrewDrinkTests {
         let grinder = makeEquipment(type: .grinder, into: context)
         let brewer = makeEquipment(type: .machine, into: context)
         let recipe = makeRecipe(brewer: brewer, grinder: grinder, into: context)
-        let brew = makeBrew()
+        let request = makeRequest(coffee: coffee, recipe: recipe)
 
-        try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+        try await useCase(request: request)
 
         #expect(coffee.brewsSinceRefill == 1)
     }
@@ -215,9 +268,9 @@ struct BrewDrinkTests {
         let grinder = makeEquipment(type: .grinder, into: context)
         let brewer = makeEquipment(type: .machine, into: context)
         let recipe = makeRecipe(brewer: brewer, grinder: grinder, into: context)
-        let brew = makeBrew(amountCoffee: 18.0)
+        let request = makeRequest(coffee: coffee, recipe: recipe, amountCoffee: 18.0)
 
-        try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+        try await useCase(request: request)
 
         #expect(coffee.amountLeft == 232.0)
     }
@@ -228,9 +281,9 @@ struct BrewDrinkTests {
         let grinder = makeEquipment(type: .grinder, into: context)
         let brewer = makeEquipment(type: .machine, into: context)
         let recipe = makeRecipe(brewer: brewer, grinder: grinder, into: context)
-        let brew = makeBrew(amountCoffee: 18.0)
+        let request = makeRequest(coffee: coffee, recipe: recipe, amountCoffee: 18.0)
 
-        try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+        try await useCase(request: request)
 
         #expect(coffee.amountLeft == 0.0)
     }
@@ -241,9 +294,9 @@ struct BrewDrinkTests {
         let grinder = makeEquipment(type: .grinder, into: context)
         let brewer = makeEquipment(type: .machine, into: context)
         let recipe = makeRecipe(brewer: brewer, grinder: grinder, into: context)
-        let brew = makeBrew()
+        let request = makeRequest(coffee: coffee, recipe: recipe)
 
-        try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+        try await useCase(request: request)
 
         #expect(coffee.brews.count == 1)
     }
@@ -256,9 +309,9 @@ struct BrewDrinkTests {
         let grinder = makeEquipment(type: .grinder, into: context)
         let brewer = makeEquipment(type: .machine, into: context)
         let recipe = makeRecipe(brewer: brewer, grinder: grinder, into: context)
-        let brew = makeBrew(rating: .thumbsUp)
+        let request = makeRequest(coffee: coffee, recipe: recipe, rating: .thumbsUp)
 
-        try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+        try await useCase(request: request)
 
         #expect(recipe.lastUsed != nil)
     }
@@ -270,9 +323,9 @@ struct BrewDrinkTests {
         let brewer = makeEquipment(type: .machine, into: context)
         // Recipe has a wide range; brew falls within it — ranges should not change
         let recipe = makeRecipe(brewer: brewer, grinder: grinder, into: context)   // beans: 17–19, grind: 8–10, temp: 90–96, time: 25–35, output: 30–36
-        let brew = makeBrew(rating: .thumbsUp)   // beans: 18, grind: 9, temp: 93, time: 30, output: 33
+        let request = makeRequest(coffee: coffee, recipe: recipe, rating: .thumbsUp)   // beans: 18, grind: 9, temp: 93, time: 30, output: 33
 
-        try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+        try await useCase(request: request)
 
         #expect(recipe.minAmountBeans == 17.0)
         #expect(recipe.maxAmountBeans == 19.0)
@@ -295,19 +348,19 @@ struct BrewDrinkTests {
         )
         context.insert(recipe)
         // Brew with values outside the locked range
-        let brew = Brew(
-            date: .now,
-            beanAge: 14,
+        let request = makeRequest(
+            coffee: coffee,
+            recipe: recipe,
             amountCoffee: 20.0,
             grindSetting: 11.0,
             temperature: 95,
             extractionTime: 35,
-            taste: BrewTaste.balanced.rawValue,
             output: 38.0,
+            taste: .balanced,
             rating: .thumbsUp
         )
 
-        try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+        try await useCase(request: request)
 
         #expect(recipe.maxAmountBeans == 20.0)
         #expect(recipe.maxGrindSetting == 11.0)
@@ -324,19 +377,19 @@ struct BrewDrinkTests {
         let grinder = makeEquipment(type: .grinder, into: context)
         let brewer = makeEquipment(type: .machine, into: context)
         let recipe = makeRecipe(brewer: brewer, grinder: grinder, into: context)   // grind: 8–10, temp: 90–96
-        let brew = Brew(
-            date: .now,
-            beanAge: 14,
+        let request = makeRequest(
+            coffee: coffee,
+            recipe: recipe,
             amountCoffee: 18.0,
             grindSetting: 7.0,
             temperature: 93,
             extractionTime: 30,
-            taste: BrewTaste.balanced.rawValue,
             output: 38.0,
+            taste: .balanced,
             rating: .thumbsUp
         )
 
-        let expansion = try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+        let expansion = try await useCase(request: request)
 
         #expect(expansion.parameters == [.grindSetting, .output])
         #expect(expansion.sweetSpotParameters == [.grindSetting])
@@ -351,9 +404,9 @@ struct BrewDrinkTests {
         let grinder = makeEquipment(type: .grinder, into: context)
         let brewer = makeEquipment(type: .machine, into: context)
         let recipe = makeRecipe(brewer: brewer, grinder: grinder, into: context)
-        let brew = makeBrew(rating: .thumbsUp)
+        let request = makeRequest(coffee: coffee, recipe: recipe, rating: .thumbsUp)
 
-        let expansion = try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+        let expansion = try await useCase(request: request)
 
         #expect(expansion == .none)
         #expect(!expansion.isNewSweetSpot)
@@ -365,19 +418,19 @@ struct BrewDrinkTests {
         let grinder = makeEquipment(type: .grinder, into: context)
         let brewer = makeEquipment(type: .machine, into: context)
         let recipe = makeRecipe(brewer: brewer, grinder: grinder, into: context)   // time: 25–35, output: 30–36
-        let brew = Brew(
-            date: .now,
-            beanAge: 14,
+        let request = makeRequest(
+            coffee: coffee,
+            recipe: recipe,
             amountCoffee: 18.0,
             grindSetting: 9.0,
             temperature: 93,
             extractionTime: 40,
-            taste: BrewTaste.balanced.rawValue,
             output: 29.0,
+            taste: .balanced,
             rating: .thumbsUp
         )
 
-        let expansion = try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+        let expansion = try await useCase(request: request)
 
         #expect(expansion.parameters == [.extractionTime, .output])
         #expect(!expansion.isNewSweetSpot)
@@ -389,19 +442,19 @@ struct BrewDrinkTests {
         let grinder = makeEquipment(type: .grinder, into: context)
         let brewer = makeEquipment(type: .machine, into: context)
         let recipe = makeRecipe(brewer: brewer, grinder: grinder, into: context)
-        let brew = Brew(
-            date: .now,
-            beanAge: 14,
+        let request = makeRequest(
+            coffee: coffee,
+            recipe: recipe,
             amountCoffee: 20.0,
             grindSetting: 11.0,
             temperature: 99,
             extractionTime: 40,
-            taste: BrewTaste.bitter.rawValue,
             output: 40.0,
+            taste: .bitter,
             rating: .thumbsDown
         )
 
-        let expansion = try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+        let expansion = try await useCase(request: request)
 
         #expect(expansion == .none)
     }
@@ -414,19 +467,19 @@ struct BrewDrinkTests {
         // Limits as stored before values were rounded
         let recipe = Recipe(temperature: 93, grindSetting: 9.0, extractionTime: 30, input: 18.500000000000007, output: 33.00000000000001)
         context.insert(recipe)
-        let brew = Brew(
-            date: .now,
-            beanAge: 14,
+        let request = makeRequest(
+            coffee: coffee,
+            recipe: recipe,
             amountCoffee: recipe.amountBeans,
             grindSetting: recipe.grindSetting,
             temperature: recipe.temperature,
             extractionTime: recipe.extractionTime,
-            taste: BrewTaste.balanced.rawValue,
             output: recipe.output,
+            taste: .balanced,
             rating: .thumbsUp
         )
 
-        let expansion = try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+        let expansion = try await useCase(request: request)
 
         #expect(expansion == .none)
         #expect(recipe.minAmountBeans == 18.5)
@@ -438,18 +491,21 @@ struct BrewDrinkTests {
         let coffee = makeCoffee(into: context)
         let recipe = Recipe(temperature: 93, grindSetting: 9.0, extractionTime: 30, input: 18.5, output: 33.0)
         context.insert(recipe)
-        let brew = makeBrew(amountCoffee: 18.500000000000007)
+        let request = makeRequest(coffee: coffee, recipe: recipe, amountCoffee: 18.500000000000007)
 
-        let expansion = try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+        let expansion = try await useCase(request: request)
 
-        #expect(brew.amountCoffee == 18.5)
+        #expect(coffee.brews.map(\.amountCoffee) == [18.5])
         #expect(expansion == .none)
     }
 
     // MARK: - Missing clarity
 
     @Test func brewWithoutClarityHasNoClarityDescription() {
-        #expect(makeBrew().clarityDescription == nil)
+        let brew = Brew(date: .now, beanAge: 14, amountCoffee: 18, grindSetting: 9, temperature: 93, extractionTime: 30,
+                        taste: BrewTaste.balanced.rawValue, output: 33, rating: .thumbsUp)
+
+        #expect(brew.clarityDescription == nil)
     }
 
     // MARK: - Recipe calibration (thumbsDown)
@@ -460,9 +516,9 @@ struct BrewDrinkTests {
         let grinder = makeEquipment(type: .grinder, into: context)
         let brewer = makeEquipment(type: .machine, into: context)
         let recipe = makeRecipe(brewer: brewer, grinder: grinder, into: context)
-        let brew = makeBrew(rating: .thumbsDown)
+        let request = makeRequest(coffee: coffee, recipe: recipe, rating: .thumbsDown)
 
-        try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+        try await useCase(request: request)
 
         #expect(recipe.lastUsed != nil)
     }
@@ -473,19 +529,19 @@ struct BrewDrinkTests {
         let grinder = makeEquipment(type: .grinder, into: context)
         let brewer = makeEquipment(type: .machine, into: context)
         let recipe = makeRecipe(brewer: brewer, grinder: grinder, into: context)
-        let brew = Brew(
-            date: .now,
-            beanAge: 18,
+        let request = makeRequest(
+            coffee: coffee,
+            recipe: recipe,
             amountCoffee: 20.0,
             grindSetting: 11.0,
             temperature: 99,
             extractionTime: 40,
-            taste: BrewTaste.bitter.rawValue,
             output: 40.0,
+            taste: .bitter,
             rating: .thumbsDown
         )
 
-        try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+        try await useCase(request: request)
 
         #expect(recipe.minAmountBeans == 17.0)
         #expect(recipe.maxAmountBeans == 19.0)
@@ -505,9 +561,9 @@ struct BrewDrinkTests {
         let grinder = makeEquipment(type: .grinder, into: context)
         let brewer = makeEquipment(type: .machine, into: context)
         let recipe = makeRecipe(brewer: brewer, grinder: grinder, into: context)
-        let brew = makeBrew(rating: .thumbsDown)
+        let request = makeRequest(coffee: coffee, recipe: recipe, rating: .thumbsDown)
 
-        try await useCase(coffee: coffee, brew: brew, recipe: recipe)
+        try await useCase(request: request)
 
         #expect(coffee.brews.count == 1)
         #expect(coffee.totalBrews == 1)
@@ -522,7 +578,7 @@ struct BrewDrinkTests {
         context.insert(recipe)
 
         for amount in Array(repeating: 18.2, count: 13) + [13.4] {
-            try await useCase(coffee: coffee, brew: makeBrew(amountCoffee: amount), recipe: recipe)
+            try await useCase(request: makeRequest(coffee: coffee, recipe: recipe, amountCoffee: amount))
         }
 
         #expect(coffee.amountLeft == 0)

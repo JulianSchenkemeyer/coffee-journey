@@ -5,7 +5,6 @@
 //  Created by Julian Schenkemeyer on 15.02.26.
 //
 import CoffeeCore
-import Foundation
 import SwiftUI
 import SwiftData
 
@@ -72,8 +71,6 @@ struct RecipeFormView: View {
 }
 
 
-#if DEBUG
-
 #Preview("Create New Recipe", traits: .sampleData) {
     @Previewable @Query var coffees: [Coffee]
     return RecipeFormView(coffee: coffees.first!)
@@ -84,5 +81,3 @@ struct RecipeFormView: View {
     let coffee = coffees.first!
     return RecipeFormView(coffee: coffee, recipe: coffee.recipes.first!)
 }
-
-#endif

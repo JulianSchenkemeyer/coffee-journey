@@ -1,11 +1,10 @@
 //
-//  BrewsOverviewView.swift
+//  BrewHistoryView.swift
 //  coffee-journey
 //
 //  Created by Julian Schenkemeyer on 10.02.26.
 //
 import CoffeeCore
-import Foundation
 import SwiftUI
 import SwiftData
 
@@ -179,8 +178,6 @@ struct BrewHistoryList: View {
 }
 
 
-#if DEBUG
-
 #Preview(traits: .sampleData) {
     @Previewable @Query(filter: #Predicate<Coffee> { coffee in
         coffee.recipes.count > 0
@@ -191,5 +188,3 @@ struct BrewHistoryList: View {
         BrewHistoryView(coffee: coffees.first!)
     }
 }
-
-#endif
