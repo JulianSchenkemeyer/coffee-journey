@@ -161,7 +161,7 @@ M2 is not an accessibility finding, but it depends on the text size and is small
 
 **Medium · Effort S** · Review: [X11](../code-review.md#x11-tables-are-split-into-many-small-voiceover-stops)
 
-**Where:** [`BrewHistoryView.swift:85-143`](../../coffee-journey/coffee-journey/Views/Coffee/Details/BrewHistoryView.swift#L85-L143), [`BrewSummaryGrid.swift:30-37`](../../coffee-journey/coffee-journey/Views/Components/BrewSummaryGrid.swift#L30-L37), [`ConfirmCalibrationModalView.swift:31-43`](../../coffee-journey/coffee-journey/Views/Coffee/ConfirmCalibrationModalView.swift#L31-L43), [`CoffeeDetailsHeaderView.swift:42-88`](../../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsHeaderView.swift#L42-L88), [`EquipmentHeaderView.swift:22-69`](../../coffee-journey/coffee-journey/Views/Equipment/Details/EquipmentHeaderView.swift#L22-L69)
+**Where:** [`BrewHistoryView.swift:85-143`](../../coffee-journey/coffee-journey/Views/Coffee/Details/BrewHistoryView.swift#L85-L143), [`BrewSummaryGrid.swift:30-37`](../../coffee-journey/coffee-journey/Views/Components/BrewSummaryGrid.swift#L30-L37), [`ConfirmCalibrationModalView.swift:31-43`](../../coffee-journey/coffee-journey/Views/Coffee/ConfirmCalibrationModalView.swift#L31-L43), [`CoffeeDetailsHeaderView.swift:42-88`](../../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsHeaderView.swift#L42-L88), [`EquipmentHeaderView.swift:25-76`](../../coffee-journey/coffee-journey/Views/Equipment/Details/EquipmentHeaderView.swift#L25-L76)
 
 **Problem:** Labels, icons and values are separate elements. One brew in the history has an estimated 28 stops. In the calibration sheet, nothing connects a value to its "Current" or "New" column.
 
@@ -205,7 +205,7 @@ M2 is not an accessibility finding, but it depends on the text size and is small
 
 **Low · Effort S** · Review: [X19](../code-review.md#x19-some-headings-are-not-marked-as-headings)
 
-**Where:** [`CoffeeDetailsView.swift:40`](../../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsView.swift#L40), [`CoffeeDetailsView.swift:181`](../../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsView.swift#L181), [`EquipmentDetailsView.swift:32`](../../coffee-journey/coffee-journey/Views/Equipment/Details/EquipmentDetailsView.swift#L32), [`StatsSection.swift:49`](../../coffee-journey/coffee-journey/Views/Stats/StatsSection.swift#L49)
+**Where:** [`CoffeeDetailsView.swift:40`](../../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsView.swift#L40), [`CoffeeDetailsView.swift:181`](../../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsView.swift#L181), [`EquipmentDetailsView.swift:31`](../../coffee-journey/coffee-journey/Views/Equipment/Details/EquipmentDetailsView.swift#L31), [`StatsSection.swift:49`](../../coffee-journey/coffee-journey/Views/Stats/StatsSection.swift#L49)
 
 **Problem:** These texts look like headings but don't have the heading trait, so VoiceOver users can't jump between them.
 
