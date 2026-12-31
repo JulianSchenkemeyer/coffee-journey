@@ -75,7 +75,7 @@ struct DeleteBrewTests {
         }
     }
 
-    @Test func deletingABrewFromBeforeTheRefillAndMaintenanceLowersOnlyTheTotals() async throws {
+    @Test func `deleting a brew from before the refill and maintenance lowers only the totals`() async throws {
         let brew = try addBrew(hoursAfterRefill: -1)
 
         try await makeUseCase()(brew: brew)
@@ -89,7 +89,7 @@ struct DeleteBrewTests {
         }
     }
 
-    @Test func anOutdatedLastRefillDoesNotRestoreBeansFromBeforeANewerRefill() async throws {
+    @Test func `an outdated last refill doesn't restore beans from before a newer refill`() async throws {
         let brew = try addBrew(hoursAfterRefill: 1)
         coffee.refills.append(Refill(amount: 250, roastDate: lastRefill, date: lastRefill.addingTimeInterval(7200)))
         try context.save()
@@ -112,7 +112,7 @@ struct DeleteBrewTests {
         #expect(coffee.totalBrews == 4)
     }
 
-    @Test func countersNeverDropBelowZeroAndMissingOnesStayMissing() async throws {
+    @Test func `counters never drop below zero, and missing ones stay missing`() async throws {
         let brew = try addBrew(hoursAfterRefill: 1)
         coffee.totalBrews = 0
         grinder.totalUses = 0

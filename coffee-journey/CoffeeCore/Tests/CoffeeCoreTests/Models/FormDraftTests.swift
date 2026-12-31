@@ -42,7 +42,7 @@ struct FormDraftTests {
         #expect(draft.createRequest(for: coffee)?.brewer.name == "Robot")
     }
 
-    @Test func aRecipeDraftIsADuplicateOnlyWithBothDevicesSelected() {
+    @Test func `a recipe draft is a duplicate only with both devices selected`() {
         let coffee = makeCoffee()
         // Both devices of this recipe were deleted, so it must not match an empty selection.
         coffee.recipes.append(Recipe(temperature: 94, grindSetting: 10, extractionTime: 30, input: 18, output: 36))
@@ -110,7 +110,7 @@ struct FormDraftTests {
         #expect(request.grinderOptions?.startingPoint == 7.5)
     }
 
-    @Test func anEquipmentDraftWithoutGrinderOptionsStartsWithTheDefaults() {
+    @Test func `an equipment draft without grinder options starts with the defaults`() {
         let grinder = Equipment(name: "C40", brand: "Comandante", type: EquipmentType.grinder.rawValue, notes: "",
                                 grinderOptions: nil)
         context.insert(grinder)

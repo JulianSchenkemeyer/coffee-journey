@@ -249,7 +249,7 @@ struct BrewDrinkTests {
         #expect(recipe.brewer?.usesSinceLastMaintenance == 2)
     }
 
-    @Test func brewIncrementEquipmentUsesSinceMaintainance() async throws {
+    @Test func `a brew increments the equipment uses since the last maintenance`() async throws {
         let (useCase, context) = try prepareEnvironment()
         let coffee = makeCoffee(into: context)
         let grinder = makeEquipment(type: .grinder, into: context)
@@ -316,7 +316,7 @@ struct BrewDrinkTests {
         #expect(recipe.lastUsed != nil)
     }
 
-    @Test func thumbsUpDoesNotChangeRecipeRangeWhenBrewIsWithinBounds() async throws {
+    @Test func `a thumbs-up brew within the ranges doesn't change them`() async throws {
         let (useCase, context) = try prepareEnvironment()
         let coffee = makeCoffee(into: context)
         let grinder = makeEquipment(type: .grinder, into: context)
@@ -461,7 +461,7 @@ struct BrewDrinkTests {
 
     // MARK: - Rounding
 
-    @Test func brewingSuggestedValuesIsNotANewSweetSpotDespiteRoundingErrors() async throws {
+    @Test func `brewing the suggested values is not a new sweet spot, despite rounding errors`() async throws {
         let (useCase, context) = try prepareEnvironment()
         let coffee = makeCoffee(into: context)
         // Limits as stored before values were rounded

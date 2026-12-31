@@ -10,7 +10,7 @@ import Testing
 
 struct PresentableErrorTests {
 
-    @Test func localizedDescriptionOfAStoreOpeningErrorIsItsOwnText() {
+    @Test func `the localized description of a store opening error is its own text`() {
         let copyFailed: any Error = StoreOpeningError.copyFailed(CocoaError(.fileWriteOutOfSpace))
         let openFailed: any Error = StoreOpeningError.openFailed(CocoaError(.fileReadCorruptFile), startedAt: .now)
 

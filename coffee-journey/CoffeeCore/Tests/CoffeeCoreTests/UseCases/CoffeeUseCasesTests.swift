@@ -253,7 +253,7 @@ struct CoffeeUseCasesTests {
         #expect(remaining.isEmpty)
     }
 
-    @Test func deleteCoffeeDeletesItsRefillsRecipesAndBrewsButKeepsEquipment() throws {
+    @Test func `deleting a coffee deletes its refills, recipes and brews but keeps equipment`() throws {
         let (repository, context) = try prepareEnvironment()
         let useCase = DeleteCoffee(repository: repository)
         let coffee = makeCoffee(name: "Deleted", into: context)

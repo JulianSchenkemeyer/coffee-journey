@@ -270,7 +270,7 @@ struct CoffeeJourneyMigrationTests {
 
     // Version 4 is the last one before the grinder options. It covers the maintenance models
     // from version 2, the bean age from version 3 and its own clarity.
-    @Test func migrationFromVersionFourKeepsMaintenanceBeanAgeAndClarity() throws {
+    @Test func `migrating from version 4 keeps maintenance, bean age and clarity`() throws {
         let url = makeStoreURL()
         defer { removeStore(at: url) }
         do {

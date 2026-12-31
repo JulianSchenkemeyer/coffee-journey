@@ -300,7 +300,7 @@ struct EquipmentUseCasesTests {
         #expect(remaining.isEmpty)
     }
     
-    @Test func deleteEquipmentDeletesItsTemplateButKeepsRecipesAndMaintenanceHistory() throws {
+    @Test func `deleting equipment deletes its template but keeps recipes and maintenance history`() throws {
         let (repository, _, context) = try prepareEnvironment()
         let useCase = DeleteEquipment(repository: repository)
         let grinder = makeEquipment(into: context)
@@ -342,7 +342,7 @@ struct EquipmentUseCasesTests {
 
     // MARK: - UpdateMaintenanceTemplate
 
-    @Test func updateMaintenanceTemplateReordersKeepsAddsAndDeletesSteps() async throws {
+    @Test func `updating a maintenance template reorders, keeps, adds and deletes steps`() async throws {
         let (repository, transaction, context) = try prepareEnvironment()
         let useCase = UpdateMaintenanceTemplate(repository: repository, transaction: transaction)
         let equipment = makeEquipment(into: context)
@@ -392,7 +392,7 @@ struct EquipmentUseCasesTests {
         #expect(templates.first?.steps.map(\.title) == ["Descale"])
     }
 
-    @Test func updateMaintenanceTemplateRejectsAStepWithoutATitleAndChangesNothing() async throws {
+    @Test func `a maintenance step without a title is rejected and nothing changes`() async throws {
         let (repository, transaction, context) = try prepareEnvironment()
         let useCase = UpdateMaintenanceTemplate(repository: repository, transaction: transaction)
         let equipment = makeEquipment(into: context)
@@ -512,7 +512,7 @@ struct EquipmentUseCasesTests {
 
     private struct MaintenanceTestError: Error {}
 
-    @Test func performMaintenanceRollsBackStagedInstanceOnOuterThrow() async throws {
+    @Test func `performed maintenance is rolled back when the outer transaction throws`() async throws {
         let (repository, transaction, context) = try prepareEnvironment()
         let useCase = PerformMaintenance(repository: repository, transaction: transaction)
         let equipment = makeEquipment(into: context)
@@ -536,7 +536,7 @@ struct EquipmentUseCasesTests {
 
     // MARK: - UpdateMaintenanceTemplate atomicity
 
-    @Test func updateMaintenanceTemplateRollsBackStagedStepsOnOuterThrow() async throws {
+    @Test func `template steps are rolled back when the outer transaction throws`() async throws {
         let (repository, transaction, context) = try prepareEnvironment()
         let useCase = UpdateMaintenanceTemplate(repository: repository, transaction: transaction)
         let equipment = makeEquipment(into: context)
@@ -605,7 +605,7 @@ struct EquipmentUseCasesTests {
         #expect(grinder.name == "Renamed")
     }
 
-    @Test func equipmentWithTheWrongTypeCanGetTheOneItsRecipesNeed() throws {
+    @Test func `equipment with the wrong type can get the one its recipes need`() throws {
         let (repository, _, context) = try prepareEnvironment()
         let useCase = UpdateEquipment(repository: repository)
         let kettle = makeEquipment(into: context)
