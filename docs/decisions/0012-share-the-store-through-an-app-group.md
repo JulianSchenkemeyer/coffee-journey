@@ -1,6 +1,6 @@
-# NNNN: Share the store with widgets through an app group
+# 0012: Share the store with widgets through an app group
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2027-01-01
 
 ## Context
