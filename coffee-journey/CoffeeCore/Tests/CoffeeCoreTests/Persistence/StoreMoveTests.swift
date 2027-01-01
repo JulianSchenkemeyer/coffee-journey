@@ -28,20 +28,25 @@ struct StoreMoveTests {
         let root: URL
         var oldURL: URL { root.appending(path: "App/default.store") }
         var group: URL { root.appending(path: "Group") }
-        var newURL: URL { group.appending(path: "Store/coffee-journey.store") }
-        var partial: URL { group.appending(path: "Store.partial") }
+        /// The first place in the app group.
+        var rootURL: URL { group.appending(path: "Store/coffee-journey.store") }
+        var newURL: URL { ContainerFactory.storeURL(inGroup: group) }
+        var newParent: URL { newURL.deletingLastPathComponent().deletingLastPathComponent() }
+        var partial: URL { newParent.appending(path: "Store.partial") }
+        var files: [URL] { ContainerFactory.files(of: newURL, movedFrom: [rootURL, oldURL]) }
 
         var move: StoreMove { StoreMove(oldURL: oldURL, newURL: newURL) }
 
         func open(migrationPlan: any SchemaMigrationPlan.Type = CoffeeJourneyMigrationPlan.self) throws -> ModelContainer {
-            try ContainerFactory.open(ModelConfiguration(url: newURL), movingFrom: oldURL, migrationPlan: migrationPlan)
+            try ContainerFactory.open(ModelConfiguration(url: newURL), movingFrom: [rootURL, oldURL], migrationPlan: migrationPlan)
         }
     }
 
     private func withPlaces(_ test: (Places) throws -> Void) throws {
         let places = Places(root: FileManager.default.temporaryDirectory.appending(path: "move-\(UUID().uuidString)"))
         try FileManager.default.createDirectory(at: places.oldURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try FileManager.default.createDirectory(at: places.group, withIntermediateDirectories: true)
+        // The system creates `Library` in every app group.
+        try FileManager.default.createDirectory(at: places.group.appending(path: "Library"), withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: places.root) }
         try test(places)
     }
@@ -79,9 +84,9 @@ struct StoreMoveTests {
             #expect(try equipmentNames(in: places.open()) == ["C40"])
 
             #expect(try contents(of: places.oldURL.deletingLastPathComponent()) == [])
-            #expect(try contents(of: places.group) == ["Store"])
+            #expect(try contents(of: places.newParent) == ["Store"])
             let files = try contents(of: places.newURL.deletingLastPathComponent())
-            #expect(files.allSatisfy { $0.hasPrefix("coffee-journey.store") })
+            #expect(files.allSatisfy { $0.hasPrefix("shared.store") })
         }
     }
 
@@ -120,16 +125,51 @@ struct StoreMoveTests {
         }
     }
 
+    @Test func `a store in the root of the app group is moved with its data and then deleted`() throws {
+        try withPlaces { places in
+            try seedStore(at: places.rootURL, equipment: "C40")
+
+            #expect(try equipmentNames(in: places.open()) == ["C40"])
+            #expect(StoreFiles.existing(of: places.rootURL).isEmpty)
+            #expect(try equipmentNames(in: places.open()) == ["C40"])
+        }
+    }
+
+    @Test func `with stores in both old places only the one in the app group is moved and deleted`() throws {
+        try withPlaces { places in
+            try seedStore(at: places.rootURL, equipment: "Latest")
+            try seedStore(at: places.oldURL, equipment: "Other")
+
+            #expect(try equipmentNames(in: places.open()) == ["Latest"])
+            #expect(!StoreFiles.exists(places.rootURL))
+            #expect(StoreFiles.exists(places.oldURL))
+        }
+    }
+
+    @Test func `the place in the app group comes before the app's own folder`() throws {
+        try withPlaces { places in
+            let old = ContainerFactory.oldStoreURLs(inGroup: places.group)
+            #expect(old == [places.rootURL, URL.applicationSupportDirectory.appending(path: "default.store")])
+        }
+    }
+
+    // Xcode can't copy anything else from an app group on a device.
+    @Test func `the store is in the library folder of the app group`() throws {
+        try withPlaces { places in
+            #expect(places.newURL.path().hasPrefix(places.group.appending(path: "Library/").path()))
+        }
+    }
+
     // MARK: - Interruptions and failures
 
     @Test func `an interrupted copy is started again`() throws {
         try withPlaces { places in
             try seedStore(at: places.oldURL, equipment: "C40")
             try FileManager.default.createDirectory(at: places.partial, withIntermediateDirectories: true)
-            try Data("half".utf8).write(to: places.partial.appending(path: "coffee-journey.store"))
+            try Data("half".utf8).write(to: places.partial.appending(path: "shared.store"))
 
             #expect(try equipmentNames(in: places.open()) == ["C40"])
-            #expect(try contents(of: places.group) == ["Store"])
+            #expect(try contents(of: places.newParent) == ["Store"])
         }
     }
 
@@ -170,7 +210,7 @@ struct StoreMoveTests {
         try withPlaces { places in
             try seedStore(at: places.oldURL, equipment: "C40")
             // A folder without write permission makes the copy fail, like a full disk would.
-            let group = places.group.path(percentEncoded: false)
+            let group = places.group.appending(path: "Library").path(percentEncoded: false)
             try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: group)
             defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: group) }
 
@@ -182,7 +222,7 @@ struct StoreMoveTests {
             }
 
             #expect(!StoreFiles.exists(places.newURL))
-            #expect(places.move.existingFiles.contains(places.oldURL))
+            #expect(places.files.contains(places.oldURL))
             try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: group)
             #expect(try equipmentNames(in: places.open()) == ["C40"])
         }
@@ -194,9 +234,9 @@ struct StoreMoveTests {
 
             #expect(throws: StoreOpeningError.self) { try places.open(migrationPlan: FailingMigrationPlan.self) }
 
-            let names = places.move.existingFiles.map(\.lastPathComponent)
+            let names = places.files.map(\.lastPathComponent)
             #expect(names.contains("default.store"))
-            #expect(names.contains("coffee-journey.store"))
+            #expect(names.contains("shared.store"))
             #expect(names.contains("before-migration.store"))
             #expect(try equipmentNames(in: places.open()) == ["C40"])
             #expect(!StoreFiles.exists(places.oldURL))
@@ -214,7 +254,7 @@ struct StoreMoveTests {
 
             #expect(StoreFiles.exists(StoreBackup(storeURL: places.newURL).copyURL))
             // Files with the same name could replace each other when they are exported.
-            let names = places.move.existingFiles.map(\.lastPathComponent)
+            let names = places.files.map(\.lastPathComponent)
             #expect(Set(names).count == names.count)
 
             _ = try places.open()
