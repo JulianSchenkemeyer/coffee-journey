@@ -6,7 +6,7 @@ This page describes how the app is built today. The reasons behind individual ch
 
 ## Modules and layers
 
-The UI is in the app target. The business logic is in the local Swift package `CoffeeCore` ([ADR 0011](decisions/0011-move-the-business-logic-into-a-package.md)). The app uses the package, never the other way round, and the package doesn't import SwiftUI.
+The UI is in the app target. The business logic is in the local Swift package `CoffeeCore` ([ADR 0011](decisions/0011-move-the-business-logic-into-a-package.md)). The app uses the package, never the other way round, and the package doesn't import SwiftUI. Widgets are in a target of their own, which also uses the package.
 
 ```mermaid
 flowchart TD
@@ -19,6 +19,9 @@ flowchart TD
         UseCases["UseCases<br/>one struct per action"]
         Repositories["Persistence<br/>repositories and transactions"]
     end
+    subgraph Widgets["Widget target"]
+        Widget["Widgets<br/>timeline providers and views"]
+    end
     Store[("SwiftData store")]
 
     Views -->|navigate, present| Presentation
@@ -27,6 +30,8 @@ flowchart TD
     UseCases --> Repositories
     Repositories --> Store
     Store -->|"read with @Query"| Views
+    Store -->|"read only"| Widget
+    Widget -->|derive values| Projections
 ```
 
 Reads and writes take different paths ([ADR 0002](decisions/0002-read-with-query-write-through-use-cases.md)):
@@ -38,16 +43,25 @@ The compiler enforces part of this. The app can read the stored properties of a 
 
 Don't use `package(set)` for the models. SwiftData finds the property of a query by comparing key paths, and a bug in the Swift compiler makes those of the app and the package differ. Debug builds still work, but the release build crashes at launch. `SourceRulesTests` in the package checks the setters of every property. `QueryKeyPathTests` in the app's test target compares the key paths of some queried properties, to show that `internal(set)` still works with a new compiler.
 
-All of this runs on the main actor, which is the default isolation for the app, the package and their tests. The package doesn't inherit the build settings of the app, so its Swift settings are repeated in [`Package.swift`](../coffee-journey/CoffeeCore/Package.swift). Keep both the same.
+All of this runs on the main actor, which is the default isolation for the app, the package and their tests. The package doesn't inherit the build settings of the app, so its Swift settings are repeated in [`Package.swift`](../coffee-journey/CoffeeCore/Package.swift). The widget target repeats them too. Keep all three the same.
 
 ### App target
 
 | Folder in [`coffee-journey/coffee-journey`](../coffee-journey/coffee-journey) | Contents |
 | --- | --- |
 | `Views/` | Screens grouped by feature (`Coffee`, `Equipment`, `Search`, `Stats`, `Recovery`) and shared `Components` |
-| `Presentation/` | Navigation, sheet and alert state, zoom transitions, and the environment values for the use cases |
+| `Presentation/` | Navigation, sheet and alert state, zoom transitions, the environment values for the use cases, and reloading the widgets |
 | `Constants/` | SF Symbol names |
 | `PreviewContent/` | Preview setup |
+
+### Widget target
+
+The widgets are in [`coffee-journey/coffee-journey-widgets`](../coffee-journey/coffee-journey-widgets). They run in their own process and only read the shared store ([ADR 0012](decisions/0012-share-the-store-through-an-app-group.md)).
+
+- **Reading:** a timeline provider calls `ContainerFactory.openForReading()` each time it needs data, so that no widget keeps the store open while the app migrates it. The result is `nil` if there is no store yet or it has another schema. The widget then asks to open the app.
+- **Values:** a timeline entry holds plain values such as `CurrentCoffee`, not models. They are derived in `Models/Projections/`, because the tests can't reach the code of the widget target.
+- **Updates:** `WidgetReloader` in the app reloads all widgets after every save and once the store is open. A widget only has to plan for what changes with time, such as the days off roast.
+- **Adding a widget:** add it to `CoffeeJourneyWidgets`. Don't change its `kind` later, because widgets on the Home Screen are tied to it.
 
 ### CoffeeCore package
 
@@ -62,7 +76,7 @@ All of this runs on the main actor, which is the default isolation for the app, 
 | `Tests/CoffeeCoreTests/` | Tests of the business logic |
 
 - **Making something available to the app:** mark it `public`. A public struct also needs a written `public init` if the app creates it. Use `package` for what only `CoffeeSampleData` needs, and leave everything else internal.
-- **In the Xcode project:** `CoffeeCore` is added as a folder and its libraries are linked to the app target. Don't add it as a package dependency, because Xcode then hides its tests from the schemes and test plans of the app.
+- **In the Xcode project:** `CoffeeCore` is added as a folder and its libraries are linked to the app target. The widget target links only `CoffeeCore`. Don't add it as a package dependency, because Xcode then hides its tests from the schemes and test plans of the app.
 - **Rules the compiler doesn't check:** it doesn't notice if the package imports a UI framework, or if a new schema version has public or `package(set)` setters. [`SourceRulesTests`](../coffee-journey/CoffeeCore/Tests/CoffeeCoreTests/SourceRulesTests.swift) reads the source files and finds both. If the package needs another framework that has nothing to do with the UI, add it to the list there. The tests are skipped on a device, because it can't read the files.
 
 ## Domain model

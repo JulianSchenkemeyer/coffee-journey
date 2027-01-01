@@ -56,6 +56,7 @@ private struct OpenStore {
     let useCases: UseCases
     let sheetCoordinator = SheetCoordinator()
     let sweetSpotTracker = SweetSpotTracker()
+    private let widgetReloader: WidgetReloader
     
     init(container: ModelContainer) {
         context = ModelContext(container)
@@ -63,5 +64,6 @@ private struct OpenStore {
         SampleDataSeeder.seedIfRequested(context)
 
         useCases = UseCaseFactory.makeAll(context: context)
+        widgetReloader = WidgetReloader(context: context)
     }
 }
