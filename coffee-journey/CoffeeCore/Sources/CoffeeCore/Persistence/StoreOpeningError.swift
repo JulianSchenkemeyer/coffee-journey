@@ -9,6 +9,8 @@ import OSLog
 
 /// Why the store could not be opened at launch. Keeps the original error for the log and for support.
 public nonisolated enum StoreOpeningError: PresentableError {
+    /// The store could not be copied from its old place into the app group. It is still there.
+    case moveFailed(any Error)
     /// The store needs a migration, but could not be copied first. It was not migrated.
     case copyFailed(any Error)
     /// SwiftData reports only a general error. `coreDataLog(since:)` may tell more about an
@@ -17,6 +19,11 @@ public nonisolated enum StoreOpeningError: PresentableError {
 
     public var content: (title: String, description: String) {
         switch self {
+        case .moveFailed:
+            return (
+                title: "Your Data Can't Be Moved",
+                description: "Your data needs to move to a new place on this iPhone, but it could not be copied there. Nothing was changed. If storage is almost full, free up some space and try again."
+            )
         case .copyFailed:
             return (
                 title: "Your Data Can't Be Updated",
@@ -32,7 +39,7 @@ public nonisolated enum StoreOpeningError: PresentableError {
 
     public var technicalDetails: String {
         switch self {
-        case .copyFailed(let error): String(reflecting: error)
+        case .moveFailed(let error), .copyFailed(let error): String(reflecting: error)
         case .openFailed(let error, _): String(reflecting: error)
         }
     }
