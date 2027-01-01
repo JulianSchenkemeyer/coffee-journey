@@ -17,43 +17,62 @@ public enum ContainerFactory {
     /// Must be the same as in the entitlements of every target that opens the store.
     private static let appGroup = "group.com.jschenkemeyer.coffee-journey"
 
-    /// Where the store was before it moved to the app group.
-    private static let oldStoreURL = URL.applicationSupportDirectory.appending(path: "default.store")
-
-    /// The store has a folder of its own, because `StoreMove` replaces it as a whole.
     /// `nil` if the entitlement for the app group is missing.
-    private static var storeURL: URL? {
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)?
-            .appending(path: "Store/coffee-journey.store")
+    private static var groupURL: URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)
+    }
+
+    /// Inside `Library`, because Xcode can't copy files from the root of an app group on a device.
+    /// The store has a folder of its own, because `StoreMove` replaces it as a whole.
+    static func storeURL(inGroup group: URL) -> URL {
+        group.appending(path: "Library/Application Support/Store/shared.store")
+    }
+
+    /// Where earlier versions kept the store, the latest place first. Every store needs its own
+    /// file name, so that they can be told apart and exported into the same folder.
+    static func oldStoreURLs(inGroup group: URL?) -> [URL] {
+        [
+            group?.appending(path: "Store/coffee-journey.store"),
+            URL.applicationSupportDirectory.appending(path: "default.store"),
+        ].compactMap(\.self)
     }
 
     private struct MissingAppGroup: Error {}
 
     /// The files of the store on disk and of its copy from before a migration, as far as they
-    /// exist. Includes those in the old place.
+    /// exist. Includes those in the old places.
     public static var storeFiles: [URL] {
-        guard let storeURL else { return StoreBackup(storeURL: oldStoreURL).existingFiles }
-        return StoreMove(oldURL: oldStoreURL, newURL: storeURL).existingFiles
+        let oldStoreURLs = oldStoreURLs(inGroup: groupURL)
+        guard let groupURL else {
+            return oldStoreURLs.flatMap { StoreBackup(storeURL: $0).existingFiles }
+        }
+        return files(of: storeURL(inGroup: groupURL), movedFrom: oldStoreURLs)
+    }
+
+    static func files(of storeURL: URL, movedFrom oldStoreURLs: [URL]) -> [URL] {
+        StoreBackup(storeURL: storeURL).existingFiles
+            + oldStoreURLs.flatMap { StoreMove(oldURL: $0, newURL: storeURL).existingOldFiles }
     }
     
     /// Opens the store on disk, and migrates it if it has an older schema. The store is copied
     /// before a migration, and not migrated if that fails. The copy is deleted once the store is
     /// open.
     ///
-    /// If there is no store yet but one at `oldStoreURL`, that one is moved first. It is deleted
+    /// If there is no store yet, the first one that exists in `oldStoreURLs` is moved. It is deleted
     /// once the new one is open.
     static func open(
         _ configuration: ModelConfiguration,
-        movingFrom oldStoreURL: URL? = nil,
+        movingFrom oldStoreURLs: [URL] = [],
         migrationPlan: any SchemaMigrationPlan.Type = CoffeeJourneyMigrationPlan.self
     ) throws(StoreOpeningError) -> ModelContainer {
         let start = Date.now
         let backup = StoreBackup(storeURL: configuration.url)
-        let move = oldStoreURL.map { StoreMove(oldURL: $0, newURL: configuration.url) }
+        let moves = oldStoreURLs.map { StoreMove(oldURL: $0, newURL: configuration.url) }
 
         do {
             do {
-                try move?.copyStore()
+                // Once one is moved, the others do nothing.
+                for move in moves { try move.copyStore() }
             } catch {
                 throw StoreOpeningError.moveFailed(error)
             }
@@ -72,7 +91,7 @@ public enum ContainerFactory {
                 configurations: [configuration]
             )
             backup.deleteCopy()
-            move?.deleteOldStore()
+            for move in moves { move.deleteOldStore() }
             return container
         } catch {
             let openingError = error as? StoreOpeningError
@@ -104,7 +123,10 @@ public enum ContainerFactory {
 
     private static func openInAppGroup() throws(StoreOpeningError) -> ModelContainer {
         // Opening the old store instead would split the data once the app group is back.
-        guard let storeURL else { throw .openFailed(MissingAppGroup(), startedAt: .now) }
-        return try open(ModelConfiguration(url: storeURL), movingFrom: oldStoreURL)
+        guard let groupURL else { throw .openFailed(MissingAppGroup(), startedAt: .now) }
+        return try open(
+            ModelConfiguration(url: storeURL(inGroup: groupURL)),
+            movingFrom: oldStoreURLs(inGroup: groupURL)
+        )
     }
 }

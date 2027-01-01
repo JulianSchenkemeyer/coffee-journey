@@ -7,7 +7,8 @@ import Foundation
 import OSLog
 
 
-/// Moves the store from the app's own folder, where earlier versions kept it, into the app group.
+/// Moves the store from a place where an earlier version kept it into its current folder in the
+/// app group.
 ///
 /// SwiftData would also copy the store there by itself, but without the copy that has to be made
 /// before a migration. The store may only be moved while no container has it open.
@@ -27,16 +28,16 @@ struct StoreMove {
     }
 
     /// Exists from the move until the old files are deleted. Without it, files in the old place
-    /// were put there later by an earlier version of the app, and must not be deleted.
-    private static let markerName = "old-store-not-deleted"
-    private var marker: URL { newDirectory.appending(path: Self.markerName) }
+    /// were put there later by an earlier version of the app, and must not be deleted. Names the old
+    /// store, because there can be stores in several old places and only one of them was moved.
+    private var markerName: String { oldURL.lastPathComponent + "-not-deleted" }
+    private var marker: URL { newDirectory.appending(path: markerName) }
 
-    /// The files of both stores and of their copies from before a migration, as far as they exist.
-    var existingFiles: [URL] {
+    /// The files of the old store and of its copy from before a migration, as far as they exist.
+    var existingOldFiles: [URL] {
         // Both copies have the same file names. If there are two, the older one was copied during
         // the move, so the newer one is enough.
-        let oldFiles = StoreFiles.exists(new.copyURL) ? StoreFiles.existing(of: oldURL) : old.existingFiles
-        return new.existingFiles + oldFiles
+        StoreFiles.exists(new.copyURL) ? StoreFiles.existing(of: oldURL) : old.existingFiles
     }
 
     /// Call before opening the new store. Copies the old one if there is no new one yet.
@@ -54,7 +55,7 @@ struct StoreMove {
             if StoreFiles.exists(old.directory) {
                 try fileManager.copyItem(at: old.directory, to: StoreBackup(storeURL: target).directory)
             }
-            try Data().write(to: partialDirectory.appending(path: Self.markerName))
+            try Data().write(to: partialDirectory.appending(path: markerName))
             try replaceNewDirectory()
         } catch {
             try? fileManager.removeItem(at: partialDirectory)
