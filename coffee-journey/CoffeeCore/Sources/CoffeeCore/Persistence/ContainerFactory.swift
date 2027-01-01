@@ -102,6 +102,33 @@ public enum ContainerFactory {
     }
     
     
+    /// Opens the store for a widget, which may only read it. `nil` if the app has to be opened first,
+    /// because there is no store yet or it has another schema.
+    ///
+    /// Never creates, moves or migrates the store. An empty one would keep `StoreMove` from copying
+    /// the old data, and only the app makes a copy before a migration.
+    public static func openForReading() -> ModelContainer? {
+        guard let groupURL else {
+            Logger.persistence.fault("The entitlement for the app group is missing")
+            return nil
+        }
+        return openForReading(at: storeURL(inGroup: groupURL))
+    }
+
+    static func openForReading(at storeURL: URL) -> ModelContainer? {
+        guard StoreFiles.exists(storeURL) else { return nil }
+        do {
+            guard try !StoreBackup(storeURL: storeURL).needsMigration(to: SchemaV6.models) else { return nil }
+            return try ModelContainer(
+                for: Schema(SchemaV6.models),
+                configurations: [ModelConfiguration(url: storeURL, allowsSave: false)]
+            )
+        } catch {
+            Logger.persistence.error("Could not open the store for reading: \(String(reflecting: error), privacy: .public)")
+            return nil
+        }
+    }
+
     public static func createInMemory() -> ModelContainer {
         do {
             return try ModelContainer(
