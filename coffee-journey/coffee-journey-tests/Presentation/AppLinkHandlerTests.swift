@@ -33,6 +33,10 @@ struct AppLinkHandlerTests {
         try useCases.coffee.create(CoffeeDraft(name: name, roaster: roaster).createRequest)
     }
 
+    private func addEquipment(_ name: String) throws -> Equipment {
+        try useCases.equipment.create(EquipmentDraft(name: name).request)
+    }
+
     private func brew(_ coffee: Coffee) async throws {
         let recipe = Recipe(temperature: 93, grindSetting: 10, extractionTime: 30, input: 18, output: 36)
         let request = try #require(BrewDraft(recipe: recipe).request(for: coffee, rating: .thumbsUp))
@@ -147,5 +151,64 @@ struct AppLinkHandlerTests {
         #expect(tabCoordinator.selectedTab == .equipment)
         #expect(tabCoordinator.coffeeRouter.selection == .coffeeDetails(other))
         #expect(tabCoordinator.coffeeRouter.path == [.brewHistory(other, nil)])
+    }
+
+    @Test func `the link to equipment opens its page on the Equipment tab`() throws {
+        let other = try addEquipment("Other")
+        let equipment = try addEquipment("Grinder")
+        tabCoordinator.equipmentRouter.selection = .equipmentDetails(other)
+        tabCoordinator.equipmentRouter.path = [.maintenanceHistory(other)]
+
+        try follow(.equipment(name: "Grinder"))
+
+        #expect(tabCoordinator.selectedTab == .equipment)
+        #expect(tabCoordinator.equipmentRouter.selection == .equipmentDetails(equipment))
+        #expect(tabCoordinator.equipmentRouter.path.isEmpty)
+        #expect(tabCoordinator.coffeeRouter.selection == nil)
+    }
+
+    @Test func `the link to equipment leaves an open sheet as it is`() throws {
+        _ = try addEquipment("Grinder")
+        sheetCoordinator.present(.addCoffee)
+
+        try follow(.equipment(name: "Grinder"))
+
+        #expect(sheetCoordinator.activeSheet?.id == "addCoffee")
+        #expect(tabCoordinator.selectedTab == .coffee)
+        #expect(tabCoordinator.equipmentRouter.selection == nil)
+    }
+
+    @Test func `the link to equipment leaves the page below an open alert as it is`() throws {
+        let other = try addEquipment("Other")
+        _ = try addEquipment("Grinder")
+        tabCoordinator.equipmentRouter.selection = .equipmentDetails(other)
+
+        try follow(.equipment(name: "Grinder"), isAlertOpen: true)
+
+        #expect(tabCoordinator.equipmentRouter.selection == .equipmentDetails(other))
+    }
+
+    @Test func `the link to equipment leaves an open edit screen as it is`() throws {
+        let edited = try addCoffee("Being edited")
+        _ = try addEquipment("Grinder")
+        tabCoordinator.coffeeRouter.selection = .coffeeDetails(edited)
+        tabCoordinator.coffeeRouter.path = [.editCoffee(edited)]
+
+        try follow(.equipment(name: "Grinder"))
+
+        #expect(tabCoordinator.selectedTab == .coffee)
+        #expect(tabCoordinator.coffeeRouter.path == [.editCoffee(edited)])
+    }
+
+    @Test func `the link to equipment that no longer exists changes nothing`() throws {
+        let other = try addEquipment("Other")
+        tabCoordinator.equipmentRouter.selection = .equipmentDetails(other)
+        tabCoordinator.equipmentRouter.path = [.maintenanceHistory(other)]
+
+        try follow(.equipment(name: "Deleted"))
+
+        #expect(tabCoordinator.selectedTab == .coffee)
+        #expect(tabCoordinator.equipmentRouter.selection == .equipmentDetails(other))
+        #expect(tabCoordinator.equipmentRouter.path == [.maintenanceHistory(other)])
     }
 }

@@ -26,13 +26,20 @@ struct AppLinkOpener {
             guard let coffee = try NextBrew.coffee(in: context) else { return }
             sheetCoordinator.present(.brew(coffee, nil))
         case .coffee(let roaster, let name):
-            let router = tabCoordinator.coffeeRouter
-            // The alert would stay open and seem to belong to the new page.
-            guard !isAlertOpen, !router.isEditing, let coffee = try coffee(roaster: roaster, name: name) else { return }
-            router.path = []
-            router.selection = .coffeeDetails(coffee)
-            tabCoordinator.selectedTab = .coffee
+            guard let coffee = try coffee(roaster: roaster, name: name) else { return }
+            openPage(.coffeeDetails(coffee), with: tabCoordinator.coffeeRouter, on: .coffee)
+        case .equipment(let name):
+            guard let equipment = try MachineCare.equipment(named: name, in: context) else { return }
+            openPage(.equipmentDetails(equipment), with: tabCoordinator.equipmentRouter, on: .equipment)
         }
+    }
+
+    private func openPage(_ page: Router.Route, with router: Router, on tab: TabCoordinator.AppTab) {
+        // The alert would stay open and seem to belong to the new page. Only coffees are edited on a page.
+        guard !isAlertOpen, !tabCoordinator.coffeeRouter.isEditing else { return }
+        router.path = []
+        router.selection = page
+        tabCoordinator.selectedTab = tab
     }
 
     private func coffee(roaster: String, name: String) throws -> Coffee? {
