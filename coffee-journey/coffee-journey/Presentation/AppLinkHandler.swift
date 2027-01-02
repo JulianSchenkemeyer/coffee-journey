@@ -14,7 +14,7 @@ struct AppLinkOpener {
     let tabCoordinator: TabCoordinator
     let context: ModelContext
     /// Alerts to delete something belong to their page, so no coordinator knows about them.
-    var isAlertOpen = false
+    let isAlertOpen: Bool
 
     /// Does nothing if that would discard something typed. An open brew form would even keep its values
     /// for the new coffee.
