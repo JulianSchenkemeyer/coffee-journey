@@ -54,6 +54,12 @@ public nonisolated struct MachineCare: Equatable, Sendable {
         self.init(items: try context.fetch(FetchDescriptor<Equipment>()).map(Item.init))
     }
 
+    /// The items that `item(named:)` can find, for a list to choose from.
+    public var choices: [Item] {
+        var names: Set<String> = []
+        return items.filter { names.insert($0.name).inserted }
+    }
+
     /// The first one if several have the same name. `nil` if the equipment was deleted or renamed.
     public func item(named name: String) -> Item? {
         items.first { $0.name == name }

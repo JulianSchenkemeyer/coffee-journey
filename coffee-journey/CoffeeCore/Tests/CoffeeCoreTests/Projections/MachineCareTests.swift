@@ -107,6 +107,16 @@ struct MachineCareTests {
         #expect(try machineCare().item(named: "Old name") == nil)
     }
 
+    @Test func `of equipment with the same name, only the one that can be found is a choice`() {
+        func item(_ name: String, _ brand: String) -> MachineCare.Item {
+            MachineCare.Item(name: name, brand: brand, type: .grinder, usesSinceMaintenance: nil, totalUses: nil, lastMaintenance: nil)
+        }
+        let machineCare = MachineCare(items: [item("Same", "B"), item("Same", "A"), item("Other", "C")])
+
+        #expect(machineCare.choices.map(\.brand) == ["C", "A"])
+        #expect(machineCare.choices.map { machineCare.item(named: $0.name) } == machineCare.choices)
+    }
+
     @Test func `the same equipment is found for the widget and its link if several have the name`() throws {
         for (brand, type) in [("C", EquipmentType.grinder), ("B", .grinder), ("A", .kettle), ("D", .grinder)] {
             insert("Same", brand: brand, type)
