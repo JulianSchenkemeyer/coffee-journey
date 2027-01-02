@@ -39,4 +39,14 @@ struct CalendarExtensionTests {
 
         #expect(midnights == [try date(month: month, day: day + 1), try date(month: month, day: day + 2)])
     }
+
+    // In Egypt, April 24 starts at 1:00.
+    @Test func `the day after one without a midnight starts at midnight`() throws {
+        var calendar = calendar
+        calendar.timeZone = try #require(TimeZone(identifier: "Africa/Cairo"))
+        let dayWithoutMidnight = try #require(calendar.date(from: DateComponents(year: 2026, month: 4, day: 24, hour: 15)))
+        let nextMidnight = try #require(calendar.date(from: DateComponents(year: 2026, month: 4, day: 25)))
+
+        #expect(calendar.midnights(after: dayWithoutMidnight, count: 1) == [nextMidnight])
+    }
 }
