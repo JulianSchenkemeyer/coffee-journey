@@ -15,3 +15,10 @@ public extension Calendar {
         return (1...count).compactMap { self.date(byAdding: .day, value: $0, to: today) }.map(startOfDay)
     }
 }
+
+extension Calendar {
+    /// Counts calendar days, so the time of day doesn't matter. Negative if `end` is on an earlier day.
+    nonisolated func days(from start: Date, to end: Date) -> Int {
+        dateComponents([.day], from: startOfDay(for: start), to: startOfDay(for: end)).day ?? 0
+    }
+}

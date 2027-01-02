@@ -117,7 +117,7 @@ private struct FirstCoffee: View {
                 }
                 Spacer(minLength: 4)
                 VStack(alignment: .leading, spacing: 0) {
-                    WidgetCoffeeName(name: item.name, style: .subheadline, lines: 2)
+                    WidgetName(name: item.name, style: .subheadline, lines: 2)
                     Spacer(minLength: 4)
                     Supply(item: item, size: 26, layout: .oneLine)
                     BeanAge(item: item, date: date)
@@ -170,7 +170,7 @@ private struct CoffeeRows: View {
             CoffeeBagIndicator(roast: item.roast, fill: .level(item.fractionLeft))
                 .frame(height: isAlone ? 44 : 30)
             VStack(alignment: .leading, spacing: 2) {
-                WidgetCoffeeName(name: item.name, style: isAlone ? .title3 : .subheadline, lines: isAlone ? 2 : 1)
+                WidgetName(name: item.name, style: isAlone ? .title3 : .subheadline, lines: isAlone ? 2 : 1)
                 if isAlone { detail(item.roaster) }
                 BeanAge(item: item, date: date)
             }
