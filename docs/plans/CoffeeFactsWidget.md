@@ -1,0 +1,136 @@
+# Coffee Facts Widget
+
+Build the Home Screen widget described in [Coffee Facts](../widgets.md#coffee-facts): show one fact about your coffee life that changes every day, just for fun.
+
+The steps are ordered so that the app builds and works after each one. Use atomic commits: each one contains a single change that makes sense by itself, so a step can have several.
+
+**Not in this plan:**
+
+- **Choosing a fact:** the widget has no settings. The surprise is the point.
+- **New statistics:** every fact comes from numbers that the Stats tab already calculates.
+- **Advice or goals:** the facts don't rate how much or how well you brew.
+
+No step changes the schema, and the widget only reads the store ([ADR 0012](../decisions/0012-share-the-store-through-an-app-group.md)). Its link follows [ADR 0013](../decisions/0013-open-screens-from-widgets-with-links.md), so no new ADR is needed.
+
+## Overview
+
+| Step | Outcome | Size |
+| --- | --- | --- |
+| [0. Decide](#step-0-decide) | The open questions are answered | Small |
+| [1. Derive the facts](#step-1-derive-the-facts) | One tested type knows all facts and which one belongs to a day | Medium |
+| [2. Open the stats from a link](#step-2-open-the-stats-from-a-link) | A link opens the Stats tab | Small |
+| [3. Build the widget](#step-3-build-the-widget) | Coffee Facts can be added to the Home Screen | Medium |
+| [4. Update the docs](#step-4-update-the-docs) | The docs describe what was built | Small |
+| [5. Check on the device](#step-5-check-on-the-device) | The widget works with the real data | Small |
+
+## Step 0: Decide
+
+- [ ] **Which time spans do the facts cover?** The concept says "this month" and "this year". The Stats tab counts differently: its month is the last 30 days, extended to a whole week, and its year is the current month and the 11 before it.
+  - **Suggestion:** the time spans of the Stats tab, worded as "last month" and "last 12 months". The widget then shows the same numbers as the tab it opens. It also has something to tell on the first days of a month or year.
+  - **The alternative** is the calendar month and year. The words are simpler, but the numbers differ from the Stats tab, and early in January most facts are about a handful of brews.
+- [ ] **Which facts are part of it?**
+  - **Suggestion:** these eight. All but the number of different coffees are shown in the Stats tab as well, and that one is part of the list "Beans per Coffee".
+
+  | Fact | Example | Time span |
+  | --- | --- | --- |
+  | Brews | 52 brews | Month |
+  | Most brewed coffee | Apas, 31 brews | Month |
+  | Time of day with the most brews | Around 9:00 | Month |
+  | Different coffees | 14 coffees | Year |
+  | Beans used | 9.4 kg of beans | Year |
+  | Most brewed roaster | Kaffeemacher, 120 brews | Year |
+  | Busiest day | Saturday, 14 March, 6 brews | Year |
+  | All brews | 612 brews | All |
+
+  - Average dose, ratio and extraction time are left out, because they are about dialing in. The share of thumbs up is left out, because it rates the brews.
+- [ ] **How is the fact of the day chosen?**
+  - **Suggestion:** in a fixed order, one after the other. Each fact then comes back after eight days, and never twice in a row while there are others. The same day always has the same fact, also after a brew reloads the widget.
+  - A random choice would need to remember what was shown, but widgets can't write to the store.
+- [ ] **When is a fact left out?** With little data, a fact says nothing, such as a favorite with a single brew.
+  - **Suggestion:** if it has no value, or a favorite or the busiest day has fewer than 3 brews. The next fact in the order takes its place.
+- [ ] **Where does a tap lead?**
+  - **Suggestion:** to the Stats tab, with the time span of the fact selected, so that the number can be found there.
+- [ ] **Which sizes and layout?** Decide with the prototypes in step 3.
+  - **Suggestion:** small and medium. Some facts have a long name in them, but one fact doesn't fill the large size.
+
+**Outcome:** the questions have an answer.
+
+## Step 1: Derive the facts
+
+- [ ] Add `CoffeeFacts` to `Models/Projections/` in `CoffeeCore`. A fact has a kind, its values and its time span, without any text. Like the other projections for widgets, it holds plain values that outlive the store.
+- [ ] Take the values from `BrewStatistics`, so that they can't differ from the Stats tab. Load only the brews of the time span that a fact needs.
+- [ ] Calculate the facts for a given date. The time span moves with the day, so a fact prepared for next Tuesday can have another value than today.
+- [ ] Choose the fact of a day by counting calendar days with `Calendar.days(from:to:)`, and go on to the next one if a fact is left out.
+- [ ] Add tests, and prove for each that it can fail:
+  - each fact has the value of `BrewStatistics` for its time span
+  - the same day always has the same fact, at any time of the day and after another brew
+  - days in a row have different facts, and every fact gets its turn, also across the end of a year
+  - a fact without enough data is skipped
+  - there is no fact without brews
+  - brews that leave the time span no longer count on a later day
+
+**Verify:** `swift test` in `coffee-journey/CoffeeCore` passes.
+
+**Outcome:** the facts come from one tested type. Nothing changes on screen yet.
+
+## Step 2: Open the stats from a link
+
+- [ ] Add a case for the stats to `AppLink`, with the time span.
+- [ ] Move the selected time span from `StatsView` to the `TabCoordinator`, so that a link can set it. The tab keeps its selection as before.
+- [ ] Open the tab in `AppLinkOpener`, with the same rules as for a page: nothing happens while a sheet or an alert is open, or while a coffee is being edited.
+- [ ] Add tests, and prove for each that it can fail:
+  - the link survives being written and read with every time span, and an unknown one is rejected
+  - the Stats tab opens with the time span of the link
+  - an open sheet, an open alert and an open edit screen stay as they are
+
+**Verify:** all tests pass. Open the link in a simulator, in a copy of the app with a registered URL scheme, with the app closed and in the background.
+
+**Outcome:** the app can be told from outside to open the stats.
+
+## Step 3: Build the widget
+
+- [ ] Build a prototype of the layout with sample data: a number, a long coffee name, a time and a date. Look at it in small and medium, and decide together before finishing the widget.
+  - All facts need to fit one layout, so that the widget doesn't look like a different one every day.
+  - It should be fun to look at, and clear what the value means and which time it covers.
+- [ ] Add `CoffeeFactsWidget` with the kind `coffee-facts`, in the chosen sizes.
+- [ ] Prepare the timeline for the next 7 days with an entry at each midnight, as in Coffee Shelf. Each entry has the fact and the value of its day.
+- [ ] Link the widget to the stats.
+- [ ] Format numbers and weights like the Stats tab. Share `StatsFormat` with the widget target for this.
+- [ ] Show the content for each state:
+
+  | State | Content |
+  | --- | --- |
+  | Normal | The fact of the day |
+  | No brews, or too few for any fact | A hint to log some |
+  | Store can't be read | The request to open the app |
+
+- [ ] Show a real fact in the widget gallery, or a sample if there is none.
+- [ ] Give the widget one label for VoiceOver that reads like a sentence.
+- [ ] Add previews for every fact, every state and a long name. Render each one and look at it, also in dark mode, tinted and with large text.
+- [ ] Measure the time and memory for reading all brews and preparing a week. A widget has much less memory than the app.
+
+**Verify:** in a simulator with sample data:
+
+1. The fact has the same value as the Stats tab with the same time span.
+2. A tap opens the Stats tab with this time span, once with the app closed and once with it in the background.
+3. After a brew, the widget shows the same fact with its new value.
+4. After midnight, another fact is shown without opening the app.
+
+**Judgement:** whether the facts are fun, and whether any of them is boring or unclear.
+
+**Outcome:** the Home Screen has a new fact every day.
+
+## Step 4: Update the docs
+
+- [ ] `architecture.md`: add the widget to the description of the timelines, and the time span to the one of the `TabCoordinator`.
+- [ ] `widgets.md`: note that Coffee Facts is built, and correct what was decided differently.
+
+**Outcome:** the docs match the app.
+
+## Step 5: Check on the device
+
+- [ ] Run all tests in debug and release, and the release build, with the commands from the [architecture page](../architecture.md#tests-previews-and-sample-data).
+- [ ] Install the app on the iPhone over the current one, and repeat the checks of step 3 with the real data.
+- [ ] Keep the widget on the Home Screen for a week, so that most facts appear once.
+
+**Outcome:** Coffee Facts is ready to merge.
