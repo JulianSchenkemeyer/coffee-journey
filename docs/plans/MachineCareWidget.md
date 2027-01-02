@@ -89,11 +89,11 @@ No step changes the schema.
 
 Build this with a plain layout first. It is the part with the most unknowns, because it can only be tested by hand.
 
-- [ ] Add the configuration: an intent with one optional parameter for the equipment, and the query that offers the list. Both read through `WidgetStore.read` and only translate the values from `CoffeeCore`, because tests can't reach the widget target.
-- [ ] Show name and type in the list, and the brand too, so that equal names can be told apart.
-- [ ] Add `MachineCareWidget` with the kind `machine-care`. Like the kind, the names of the intent and its parameter must not change later, because widgets on the Home Screen store them.
-- [ ] Use the equipment from step 0 while nothing is chosen, and ask to configure the widget if the chosen one is gone.
-- [ ] Make sure that the intent isn't offered in Shortcuts or Siri. It only configures the widget.
+- [x] Add the configuration: an intent with one optional parameter for the equipment, and the query that offers the list. Both read through `WidgetStore.read` and only translate the values from `CoffeeCore`, because tests can't reach the widget target.
+- [x] Show name and type in the list, and the brand too. Equipment with the same name is offered only once, because the widget finds it by name.
+- [x] Add `MachineCareWidget` with the kind `machine-care`. Like the kind, the names of the intent and its parameter must not change later, because widgets on the Home Screen store them.
+- [x] Use the equipment from step 0 while nothing is chosen, and ask to configure the widget if the chosen one is gone.
+- [x] Make sure that the intent isn't offered in Shortcuts or Siri. It only configures the widget.
 
 **Verify:** in a simulator with sample data:
 
