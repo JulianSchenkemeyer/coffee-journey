@@ -156,10 +156,7 @@ private struct NextBrewDetails: View {
     }
 
     private func name(_ style: Font.TextStyle, lines: Int) -> some View {
-        Text(nextBrew.coffeeName)
-            .font(.system(style, design: .serif, weight: .semibold))
-            .lineLimit(lines)
-            .minimumScaleFactor(0.85)
+        WidgetCoffeeName(name: nextBrew.coffeeName, style: style, lines: lines)
     }
 
     private var noRecipe: some View {
@@ -185,7 +182,7 @@ private struct NextBrewDetails: View {
     private func cell(_ label: LocalizedStringKey, _ value: String, unit: String = "", size: CGFloat) -> some View {
         // One text with the space in the small font, so that value and unit stay close and shrink together.
         let unit = Text(unit.isEmpty ? "" : " \(unit)")
-            .font(.system(size: max(12, size * 0.42), weight: .medium, design: .rounded))
+            .font(.widgetUnit(valueSize: size))
             .foregroundStyle(.widgetLabel)
 
         return VStack(alignment: .leading, spacing: 0) {
@@ -193,7 +190,7 @@ private struct NextBrewDetails: View {
                 .font(.caption)
                 .foregroundStyle(.widgetLabel)
             Text("\(value)\(unit)")
-                .font(.system(size: size, weight: .semibold, design: .rounded))
+                .font(.widgetValue(size: size))
                 .minimumScaleFactor(0.7)
         }
         .lineLimit(1)

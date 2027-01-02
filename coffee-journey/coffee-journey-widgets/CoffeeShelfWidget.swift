@@ -117,7 +117,7 @@ private struct FirstCoffee: View {
                 .accessibilityHidden(true)
                 Spacer(minLength: 4)
                 VStack(alignment: .leading, spacing: 0) {
-                    CoffeeName(item: item, style: .subheadline, lines: 2)
+                    WidgetCoffeeName(name: item.name, style: .subheadline, lines: 2)
                     Spacer(minLength: 4)
                     Supply(item: item, size: 26, layout: .oneLine)
                     BeanAge(item: item, date: date)
@@ -169,7 +169,7 @@ private struct CoffeeRows: View {
         HStack(spacing: 12) {
             CoffeeBag(item: item, height: isAlone ? 44 : 30)
             VStack(alignment: .leading, spacing: 2) {
-                CoffeeName(item: item, style: isAlone ? .title3 : .subheadline, lines: isAlone ? 2 : 1)
+                WidgetCoffeeName(name: item.name, style: isAlone ? .title3 : .subheadline, lines: isAlone ? 2 : 1)
                 if isAlone { detail(item.roaster) }
                 BeanAge(item: item, date: date)
             }
@@ -201,20 +201,6 @@ private struct CoffeeBag: View {
 }
 
 
-private struct CoffeeName: View {
-    let item: CoffeeShelf.Item
-    let style: Font.TextStyle
-    let lines: Int
-
-    var body: some View {
-        Text(item.name)
-            .font(.system(style, design: .serif, weight: .semibold))
-            .lineLimit(lines)
-            .minimumScaleFactor(0.85)
-    }
-}
-
-
 /// How many brews the beans are enough for, or the grams if the coffee was never brewed.
 private struct Supply: View {
     enum Layout {
@@ -226,8 +212,6 @@ private struct Supply: View {
     let item: CoffeeShelf.Item
     let size: CGFloat
     let layout: Layout
-
-    private var smallSize: CGFloat { max(12, size * 0.42) }
 
     var body: some View {
         Group {
@@ -252,7 +236,7 @@ private struct Supply: View {
         HStack(alignment: .firstTextBaseline, spacing: 3) {
             if item.isLow {
                 Image(systemName: CJSymbol.Supply.low)
-                    .font(.system(size: smallSize, weight: .semibold))
+                    .font(wordsFont.weight(.semibold))
                     .foregroundStyle(Color.semanticWarning)
             }
             Group {
@@ -263,7 +247,7 @@ private struct Supply: View {
                     Text("\(item.grams)\(Text(" \(RecipeConstants.Beans.unit)").font(wordsFont).foregroundStyle(.widgetLabel))")
                 }
             }
-            .font(.system(size: size, weight: .semibold, design: .rounded))
+            .font(.widgetValue(size: size))
         }
     }
 
@@ -274,7 +258,7 @@ private struct Supply: View {
             .foregroundStyle(.widgetLabel)
     }
 
-    private var wordsFont: Font { .system(size: smallSize, weight: .medium, design: .rounded) }
+    private var wordsFont: Font { .widgetUnit(valueSize: size) }
 }
 
 

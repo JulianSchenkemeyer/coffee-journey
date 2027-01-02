@@ -12,6 +12,32 @@ extension ShapeStyle where Self == Color {
 }
 
 
+extension Font {
+    static func widgetValue(size: CGFloat) -> Font {
+        .system(size: size, weight: .semibold, design: .rounded)
+    }
+
+    /// For the unit or words that belong to a value of the given size.
+    static func widgetUnit(valueSize: CGFloat) -> Font {
+        .system(size: max(12, valueSize * 0.42), weight: .medium, design: .rounded)
+    }
+}
+
+
+struct WidgetCoffeeName: View {
+    let name: String
+    let style: Font.TextStyle
+    let lines: Int
+
+    var body: some View {
+        Text(name)
+            .font(.system(style, design: .serif, weight: .semibold))
+            .lineLimit(lines)
+            .minimumScaleFactor(0.85)
+    }
+}
+
+
 /// A short text that replaces the content of a widget.
 struct WidgetMessage: View {
     private let text: LocalizedStringKey
