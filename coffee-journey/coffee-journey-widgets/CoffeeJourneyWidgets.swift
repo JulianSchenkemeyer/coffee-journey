@@ -11,5 +11,6 @@ import WidgetKit
 struct CoffeeJourneyWidgets: WidgetBundle {
     var body: some Widget {
         NextBrewWidget()
+        CoffeeShelfWidget()
     }
 }

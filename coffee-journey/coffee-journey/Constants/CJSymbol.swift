@@ -43,6 +43,10 @@ enum CJSymbol {
         static let fading = "hourglass.bottomhalf.filled"
         static let stale = "exclamationmark.circle.fill"
     }
+
+    enum Supply {
+        static let low = "arrow.down.circle.fill"
+    }
     
     enum BrewParameter {
         static let coffee = "scalemass.fill"
