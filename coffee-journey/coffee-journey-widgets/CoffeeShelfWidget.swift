@@ -119,7 +119,7 @@ private struct FirstCoffee: View {
                 VStack(alignment: .leading, spacing: 0) {
                     CoffeeName(item: item, style: .subheadline, lines: 2)
                     Spacer(minLength: 4)
-                    Supply(item: item, size: 26)
+                    Supply(item: item, size: 26, layout: .oneLine)
                     BeanAge(item: item, date: date)
                 }
             }
@@ -169,7 +169,7 @@ private struct CoffeeRows: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .trailing, spacing: 2) {
-                Supply(item: item, size: isAlone ? 30 : 22)
+                Supply(item: item, size: isAlone ? 30 : 22, layout: .twoLines)
                 if isAlone, item.brewsLeft != nil { detail("\(item.grams) \(RecipeConstants.Beans.unit)") }
             }
         }
@@ -209,38 +209,66 @@ private struct CoffeeName: View {
 }
 
 
-/// The brews left, or the grams if the coffee was never brewed.
+/// How many brews the beans are enough for, or the grams if the coffee was never brewed.
 private struct Supply: View {
+    enum Layout {
+        case oneLine
+        /// The words are below the number, which leaves more room for the name next to it.
+        case twoLines
+    }
+
     let item: CoffeeShelf.Item
     let size: CGFloat
+    let layout: Layout
 
     private var smallSize: CGFloat { max(12, size * 0.42) }
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 3) {
-            if item.isLow {
-                Image(systemName: CJSymbol.Supply.low)
-                    .font(.system(size: smallSize, weight: .semibold))
-                    .foregroundStyle(Color.semanticWarning)
-            }
-            if let brewsLeft = item.brewsLeft {
-                value("\(brewsLeft)", unit: brewsLeft == 1 ? "brew" : "brews")
-            } else {
-                value(item.grams, unit: RecipeConstants.Beans.unit)
+        Group {
+            switch layout {
+            case .oneLine:
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    amount
+                    words
+                }
+            case .twoLines:
+                VStack(alignment: .trailing, spacing: 0) {
+                    amount
+                    words
+                }
             }
         }
         .lineLimit(1)
         .fixedSize()
     }
 
-    private func value(_ value: String, unit: String) -> some View {
-        let unit = Text(" \(unit)")
-            .font(.system(size: smallSize, weight: .medium, design: .rounded))
-            .foregroundStyle(.widgetLabel)
-
-        return Text("\(value)\(unit)")
+    private var amount: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 3) {
+            if item.isLow {
+                Image(systemName: CJSymbol.Supply.low)
+                    .font(.system(size: smallSize, weight: .semibold))
+                    .foregroundStyle(Color.semanticWarning)
+            }
+            Group {
+                if let brewsLeft = item.brewsLeft {
+                    // The app marks the forecast with the same sign.
+                    Text("~\(brewsLeft)")
+                } else {
+                    Text("\(item.grams)\(Text(" \(RecipeConstants.Beans.unit)").font(wordsFont).foregroundStyle(.widgetLabel))")
+                }
+            }
             .font(.system(size: size, weight: .semibold, design: .rounded))
+        }
     }
+
+    // Says "left", because the number alone could also be the brews so far.
+    private var words: some View {
+        Text(item.brewsLeft.map { $0 == 1 ? "brew left" : "brews left" } ?? "left")
+            .font(wordsFont)
+            .foregroundStyle(.widgetLabel)
+    }
+
+    private var wordsFont: Font { .system(size: smallSize, weight: .medium, design: .rounded) }
 }
 
 
