@@ -286,7 +286,8 @@ private struct BeanAge: View {
                         // The app fades the color in over weeks, but the first steps are too pale for a widget.
                         .foregroundStyle(freshness.phase == .fading ? .semanticNegative : freshness.color)
                 }
-                Text("^[\(freshness.days) day](inflect: true)")
+                // Says "old", because next to the brews left it could also be the days left.
+                Text("^[\(freshness.days) day](inflect: true) old")
                     .foregroundStyle(.widgetLabel)
             }
             .font(.caption)
