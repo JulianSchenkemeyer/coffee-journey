@@ -96,6 +96,17 @@ struct CoffeeShelfTests {
         #expect(item.brewsLeft == 4)
     }
 
+    @Test func `the share left counts from the newest refill, even if the coffee has an older date`() throws {
+        let coffee = insertCoffee("Coffee", amountLeft: 90)
+        #expect(coffee.lastRefill == daysAgo(10))
+        coffee.refills.append(Refill(amount: 100, roastDate: daysAgo(8), date: daysAgo(3)))
+        insertBrew(of: coffee, daysAgo: 5, amount: 60)
+        insertBrew(of: coffee, daysAgo: 1, amount: 10)
+        try context.save()
+
+        #expect(try CoffeeShelf(in: context).items.first?.fractionLeft == 0.9)
+    }
+
     @Test func `a coffee that was never brewed has grams but no brews left`() throws {
         insertCoffee("Coffee", amountLeft: 250)
         try context.save()
