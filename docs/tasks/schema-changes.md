@@ -1,8 +1,8 @@
 # Schema tasks
 
-Open findings from the [code review](../code-review.md) that need a new schema version, checked against the code on 26 December 2026. The current version is `SchemaV6`.
+Open findings from the [code review](../code-review.md) that need a new schema version, checked against the code on 26 December 2026, and changes noted since then. The current version is `SchemaV6`.
 
-Both changes store the equipment on a record, so that the record still makes sense after its recipe or equipment is gone. They can share one new version, which means only one migration for users.
+A2 and A9 store the equipment on a record, so that the record still makes sense after its recipe or equipment is gone. Together with the identifier for equipment, they can share one new version, which means only one migration for users.
 
 ## Before starting
 
@@ -42,6 +42,18 @@ Both changes store the equipment on a record, so that the record still makes sen
 - [ ] Fill them for existing entries through their checklist. Entries whose checklist is already gone stay without.
 - [ ] Add a migration test.
 - [ ] Do this before building a screen for the maintenance history of all equipment. The history on the equipment page doesn't need it, because the page is gone once the equipment is deleted.
+
+### Identify equipment in widgets and links
+
+**Medium · Effort M** · Noted on 2 January 2027 for the [Machine Care widget](../plans/MachineCareWidget.md#step-0-decide)
+
+**Problem:** The widget stores the chosen equipment by its name, and its link uses the name too. After renaming the equipment, the widget is empty until it is configured again. Equipment with the same name can't be told apart.
+
+- [ ] Add an identifier to `Equipment`, such as a `UUID`, and fill it for existing equipment in the migration. Each one needs its own value.
+- [ ] Use it in the widget and in `AppLink` instead of the name.
+- [ ] Decide what happens to widgets that still have a name stored. Finding the equipment by its name once more would keep them working.
+- [ ] Consider the same for coffees, whose links use the roaster and name.
+- [ ] Add a migration test.
 
 ### P8: Measure how long the migration blocks the launch
 
