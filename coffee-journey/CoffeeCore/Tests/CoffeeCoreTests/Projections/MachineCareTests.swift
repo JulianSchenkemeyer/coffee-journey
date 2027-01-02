@@ -60,6 +60,18 @@ struct MachineCareTests {
         #expect(item.lastMaintenance == equipment.lastMaintenance)
     }
 
+    // The first schema had no counters, and equipment from then has none until its next brew.
+    @Test func `a missing counter of a grinder counts as 0`() throws {
+        let equipment = insert("Equipment", .grinder)
+        equipment.totalUses = nil
+        equipment.usesSinceLastMaintenance = nil
+
+        let item = try #require(try machineCare().items.first)
+
+        #expect(item.totalUses == 0)
+        #expect(item.usesSinceMaintenance == 0)
+    }
+
     @Test(arguments: [EquipmentType.kettle, .milkFrother])
     func `other equipment has days but no uses`(type: EquipmentType) throws {
         let equipment = insert("Equipment", type)
