@@ -13,12 +13,14 @@ struct CoffeeFactTests {
 
     private let context = ModelContext(ContainerFactory.createInMemory())
 
-    private let calendar: Calendar = {
+    private let calendar = Self.calendar(in: .gmt)
+
+    private static func calendar(in timeZone: TimeZone) -> Calendar {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = .gmt
+        calendar.timeZone = timeZone
         calendar.firstWeekday = 2
         return calendar
-    }()
+    }
 
     /// Thursday, 24 December 2026, 10:00 UTC.
     private var now: Date {
@@ -155,6 +157,21 @@ struct CoffeeFactTests {
         insertBrews(1, daysAgo: 0)
         try context.save()
         #expect(try (0..<20).map { try factOfDay(date(daysAgo: -$0))?.kind } == before)
+    }
+
+    @Test(arguments: ["GMT", "Europe/Berlin", "America/New_York", "Pacific/Auckland"])
+    func `the order depends only on the date, not on the time or the time zone`(_ identifier: String) throws {
+        let local = Self.calendar(in: try #require(TimeZone(identifier: identifier)))
+
+        for day in 1...20 {
+            let noon = try #require(calendar.date(from: DateComponents(year: 2027, month: 3, day: day, hour: 12)))
+            let order = CoffeeFact.Kind.shuffled(for: noon, calendar: calendar)
+            for (hour, minute) in [(0, 0), (23, 59)] {
+                let components = DateComponents(year: 2027, month: 3, day: day, hour: hour, minute: minute)
+                let time = try #require(local.date(from: components))
+                #expect(CoffeeFact.Kind.shuffled(for: time, calendar: local) == order)
+            }
+        }
     }
 
     @Test func `every fact has about the same chance`() throws {

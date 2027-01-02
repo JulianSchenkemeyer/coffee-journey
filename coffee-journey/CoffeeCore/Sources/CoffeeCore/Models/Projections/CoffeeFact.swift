@@ -57,7 +57,10 @@ extension CoffeeFact {
         /// All kinds in a random order that depends only on the day. A widget can't remember what it
         /// has chosen, and this way it doesn't have to.
         static func shuffled(for date: Date, calendar: Calendar) -> [Kind] {
-            let day = calendar.days(from: Date(timeIntervalSinceReferenceDate: 0), to: date)
+            // Counts from a date in the calendar instead of a fixed moment, so that the same day has the
+            // same number in every time zone. `ordinality(of:in:for:)` is off by one around midnight.
+            let firstDay = calendar.date(from: DateComponents(year: 2001, month: 1, day: 1)) ?? .distantPast
+            let day = calendar.days(from: firstDay, to: date)
             var generator = SeededGenerator(seed: UInt64(bitPattern: Int64(day)))
             return allCases.shuffled(using: &generator)
         }
