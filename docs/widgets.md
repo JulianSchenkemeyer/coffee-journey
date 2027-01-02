@@ -15,7 +15,7 @@ What Coffee Journey should offer outside the app, and why. This is a concept fro
 | --- | --- | --- | --- |
 | 1 | [Next Brew](#next-brew) | How do I set up my next shot? | Home Screen widget, and a start button for the Lock Screen and Control Center |
 | 2 | [Brew Session](#brew-session) | How did it taste, before I forget? | Live Activity |
-| 3 | [Bean Shelf](#bean-shelf) | What is in my containers? | Home Screen widget |
+| 3 | [Coffee Shelf](#coffee-shelf) | What is in my containers? | Home Screen widget |
 | 4 | [Machine Care](#machine-care) | When did I last clean this? | Home Screen widget |
 | 5 | [Coffee Facts](#coffee-facts) | What has my coffee life been like? | Home Screen widget |
 
@@ -46,7 +46,7 @@ What Coffee Journey should offer outside the app, and why. This is a concept fro
 
 If the rating page is never reached, there is no reminder. The Live Activity on the Lock Screen has to be enough for now.
 
-## Bean Shelf
+## Coffee Shelf
 
 **Purpose:** know what is there, how much is left and what to use up first. Beans are kept in containers without a label, so the widget acts as the label.
 
@@ -80,7 +80,7 @@ If the rating page is never reached, there is no reminder. The Live Activity on 
 
 ## Considered and dropped
 
-- **Peak Countdown and Fuel Gauge:** Bean Shelf covers freshness and supply.
+- **Peak Countdown and Fuel Gauge:** Coffee Shelf covers freshness and supply.
 - **Dialing-In Coach:** the last shot in Next Brew was meant to cover it, before that was dropped too.
 - **The last shot in Next Brew**, with its thumb and taste: it didn't seem helpful once it was seen in a prototype.
 - **Coffee Year**, a grid of brew days: replaced by Coffee Facts.
