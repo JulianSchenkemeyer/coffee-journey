@@ -67,6 +67,16 @@ struct CoffeeShelfTests {
         #expect(try names() == ["C", "D", "A", "B"])
     }
 
+    @Test func `the time of the roast date doesn't change the order`() {
+        let day = Calendar.current.startOfDay(for: now)
+        func item(_ name: String, hour: Double) -> CoffeeShelf.Item {
+            CoffeeShelf.Item(roaster: "Roaster", name: name, roast: .dark, roastDate: day.addingTimeInterval(hour * 60 * 60),
+                             amountLeft: 100, fractionLeft: 1, brewsLeft: nil)
+        }
+
+        #expect(CoffeeShelf(items: [item("B", hour: 8), item("A", hour: 20)]).items.map(\.name) == ["A", "B"])
+    }
+
     @Test func `an item has the values of the shelf in the app`() throws {
         let coffee = insertCoffee("Coffee", amountLeft: 110)
         insertBrew(of: coffee, daysAgo: 12, amount: 30)

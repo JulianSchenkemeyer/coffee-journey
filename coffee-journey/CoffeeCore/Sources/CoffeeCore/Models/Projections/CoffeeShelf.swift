@@ -38,10 +38,12 @@ public nonisolated struct CoffeeShelf: Equatable, Sendable {
     public let items: [Item]
 
     public init(items: [Item]) {
+        // Compares days, because the roast date carries whatever time it was entered at.
         // Roaster and name are unique together, so the order is always the same.
-        self.items = items.sorted {
-            ($0.roastDate ?? .distantFuture, $0.roaster, $0.name) < ($1.roastDate ?? .distantFuture, $1.roaster, $1.name)
+        func order(_ item: Item) -> (Date, String, String) {
+            (item.roastDate.map { Calendar.current.startOfDay(for: $0) } ?? .distantFuture, item.roaster, item.name)
         }
+        self.items = items.sorted { order($0) < order($1) }
     }
 
     @MainActor public init(in context: ModelContext) throws {
