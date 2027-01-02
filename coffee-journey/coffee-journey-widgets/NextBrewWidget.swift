@@ -43,6 +43,11 @@ nonisolated struct NextBrewEntry: TimelineEntry {
         }
     }
 
+    var hasParameters: Bool {
+        guard case .nextBrew(let nextBrew) = content else { return false }
+        return nextBrew.parameters != nil
+    }
+
     static let sample = NextBrewEntry(date: .now, content: .nextBrew(NextBrew(
         coffeeName: "Ethiopia Yirgacheffe",
         parameters: NextBrew.Parameters(amountCoffee: 18, grindSetting: 12, grindFractionDigits: 0, temperature: 94)
@@ -53,9 +58,12 @@ nonisolated struct NextBrewProvider: TimelineProvider {
     func placeholder(in context: Context) -> NextBrewEntry { .sample }
 
     func getSnapshot(in context: Context, completion: @escaping @Sendable (NextBrewEntry) -> Void) {
-        // The widget gallery shows what the widget looks like with data.
-        guard !context.isPreview else { return completion(.sample) }
-        Task { @MainActor in completion(Self.currentEntry()) }
+        let isPreview = context.isPreview
+        Task { @MainActor in
+            let entry = Self.currentEntry()
+            // The widget gallery shows what the widget looks like with data, even if there is none yet.
+            completion(isPreview && !entry.hasParameters ? .sample : entry)
+        }
     }
 
     func getTimeline(in context: Context, completion: @escaping @Sendable (Timeline<NextBrewEntry>) -> Void) {
