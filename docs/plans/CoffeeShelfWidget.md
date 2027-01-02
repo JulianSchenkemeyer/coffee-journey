@@ -43,7 +43,7 @@ No step changes the schema, and the widget only reads the store ([ADR 0012](../d
 
 ## Step 1: Derive the values
 
-- [ ] Add `CoffeeShelf` to `Models/Projections/` in `CoffeeCore`. Like `NextBrew`, it holds plain values and is read from a `ModelContext`. It has one item for each coffee that isn't empty:
+- [x] Add `CoffeeShelf` to `Models/Projections/` in `CoffeeCore`. Like `NextBrew`, it holds plain values and is read from a `ModelContext`. It has one item for each coffee that isn't empty:
 
   | Value | Source |
   | --- | --- |
@@ -53,9 +53,9 @@ No step changes the schema, and the widget only reads the store ([ADR 0012](../d
   | Share left | `SupplyLevel`, for the bag and for the warning when beans run low |
   | Roast date | The newest refill. Missing if there is none |
 
-- [ ] Keep the roast date instead of the freshness. The freshness depends on the day, and the widget prepares several days at once in step 4.
-- [ ] Sort as decided in step 0, and give coffees with the same date a fixed order.
-- [ ] Add tests, and prove for each that it can fail:
+- [x] Keep the roast date instead of the freshness. The freshness depends on the day, and the widget prepares several days at once in step 4.
+- [x] Sort as decided in step 0, and give coffees with the same date a fixed order: by roaster and then name.
+- [x] Add tests, and prove for each that it can fail:
   - empty coffees are left out
   - the order is the one from step 0, also without a roast date and with equal dates
   - brews left and the share left equal those of the shelf in the app
