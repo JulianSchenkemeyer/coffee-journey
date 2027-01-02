@@ -78,7 +78,7 @@ No step changes the schema, and the widget still only reads the store ([ADR 0012
 - [x] Build a prototype of the layout with sample data, in small and medium. Look at both as previews and decide together which sizes to offer, before finishing the widget.
   - **Decision:** no last shot. It was part of the first prototype and didn't seem helpful. Only the coffee, its parameters and Start remain.
   - **Decision:** small and medium. All three values are equally large, and Start is a round button in line with them. In small it takes the place of a fourth value.
-- [x] Add `NextBrewWidget` with the kind `next-brew`, in the chosen sizes. Take over the timeline provider of the sample: it opens the store each time. Nothing in the widget changes by itself, so it needs no planned updates, only the reload after each save.
+- [x] Add `NextBrewWidget` with the kind `next-brew`, in the chosen sizes. Take over the timeline provider of the sample: it opens the store each time. Nothing in the widget changes by itself, so it needs no planned updates, only the reload after each save. If the store can't be read, it tries again after 15 minutes.
 - [x] Show the content for each state:
 
   | State | Content |

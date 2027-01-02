@@ -34,6 +34,15 @@ nonisolated struct NextBrewEntry: TimelineEntry {
     let date: Date
     let content: Content
 
+    /// The app reloads the widget after every save. Only a failed read needs another try, because
+    /// opening an app that is still in memory reloads nothing.
+    var reloadPolicy: TimelineReloadPolicy {
+        switch content {
+        case .nextBrew, .nothingToBrew: .never
+        case .appNeeded: .after(date.addingTimeInterval(15 * 60))
+        }
+    }
+
     static let sample = NextBrewEntry(date: .now, content: .nextBrew(NextBrew(
         coffeeName: "Ethiopia Yirgacheffe",
         parameters: NextBrew.Parameters(amountCoffee: 18, grindSetting: 12, grindFractionDigits: 0, temperature: 94)
@@ -50,8 +59,10 @@ nonisolated struct NextBrewProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping @Sendable (Timeline<NextBrewEntry>) -> Void) {
-        // Nothing changes by itself, and the app reloads the widget after every save.
-        Task { @MainActor in completion(Timeline(entries: [Self.currentEntry()], policy: .never)) }
+        Task { @MainActor in
+            let entry = Self.currentEntry()
+            completion(Timeline(entries: [entry], policy: entry.reloadPolicy))
+        }
     }
 
     @MainActor private static func currentEntry() -> NextBrewEntry {
@@ -93,7 +104,7 @@ struct NextBrewWidgetView: View {
     private func message(_ text: LocalizedStringKey) -> some View {
         Text(text)
             .font(.footnote)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.widgetLabel)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -104,8 +115,6 @@ private struct NextBrewDetails: View {
     @Environment(\.widgetFamily) private var family
 
     let nextBrew: NextBrew
-
-    private var values: BrewValues? { nextBrew.parameters.map(BrewValues.init) }
 
     var body: some View {
         switch family {
@@ -119,11 +128,11 @@ private struct NextBrewDetails: View {
             name(.title3, lines: 2)
             Spacer(minLength: 4)
             HStack(alignment: .bottom, spacing: 12) {
-                if let values {
+                if let parameters = nextBrew.parameters {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        cell(values.grind, size: 30)
-                        cell(values.temperature, size: 30)
-                        cell(values.beans, size: 30)
+                        grind(parameters, size: 30)
+                        temperature(parameters, size: 30)
+                        beans(parameters, size: 30)
                     }
                 } else {
                     noRecipe
@@ -138,21 +147,20 @@ private struct NextBrewDetails: View {
         VStack(alignment: .leading, spacing: 0) {
             name(.subheadline, lines: 1)
             Spacer(minLength: 4)
-            if let values {
+            if let parameters = nextBrew.parameters {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    cell(values.grind, size: 22)
-                    cell(values.temperature, size: 22)
+                    grind(parameters, size: 22)
+                    temperature(parameters, size: 22)
                 }
                 Spacer(minLength: 4)
-                HStack(alignment: .bottom, spacing: 6) {
-                    cell(values.beans, size: 22)
-                    StartLink(diameter: 44)
-                }
-            } else {
-                HStack(alignment: .bottom, spacing: 6) {
+            }
+            HStack(alignment: .bottom, spacing: 6) {
+                if let parameters = nextBrew.parameters {
+                    beans(parameters, size: 22)
+                } else {
                     noRecipe
-                    StartLink(diameter: 44)
                 }
+                StartLink(diameter: 44)
             }
         }
     }
@@ -167,21 +175,34 @@ private struct NextBrewDetails: View {
     private var noRecipe: some View {
         Text("No recipe yet")
             .font(.footnote)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.widgetLabel)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func cell(_ value: BrewValue, size: CGFloat) -> some View {
+    private func grind(_ parameters: NextBrew.Parameters, size: CGFloat) -> some View {
+        cell("Grind", parameters.grindSetting.formatted(.number.precision(.fractionLength(parameters.grindFractionDigits))), size: size)
+    }
+
+    private func temperature(_ parameters: NextBrew.Parameters, size: CGFloat) -> some View {
+        cell("Temp", parameters.temperature.formatted(), unit: RecipeConstants.Temperature.unit, size: size)
+    }
+
+    private func beans(_ parameters: NextBrew.Parameters, size: CGFloat) -> some View {
+        cell("Beans", parameters.amountCoffee.formatted(.number.precision(.fractionLength(0...1))),
+             unit: RecipeConstants.Beans.unit, size: size)
+    }
+
+    private func cell(_ label: LocalizedStringKey, _ value: String, unit: String = "", size: CGFloat) -> some View {
         // One text with the space in the small font, so that value and unit stay close and shrink together.
-        let unit = Text(value.unit.isEmpty ? "" : " \(value.unit)")
+        let unit = Text(unit.isEmpty ? "" : " \(unit)")
             .font(.system(size: max(12, size * 0.42), weight: .medium, design: .rounded))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.widgetLabel)
 
         return VStack(alignment: .leading, spacing: 0) {
-            Text(value.label)
+            Text(label)
                 .font(.caption)
-                .foregroundStyle(.secondary)
-            Text("\(value.value)\(unit)")
+                .foregroundStyle(.widgetLabel)
+            Text("\(value)\(unit)")
                 .font(.system(size: size, weight: .semibold, design: .rounded))
                 .minimumScaleFactor(0.7)
         }
@@ -192,23 +213,9 @@ private struct NextBrewDetails: View {
 }
 
 
-private struct BrewValue {
-    let label: LocalizedStringKey
-    let value: String
-    var unit = ""
-}
-
-private struct BrewValues {
-    let grind, temperature, beans: BrewValue
-
-    init(_ parameters: NextBrew.Parameters) {
-        grind = BrewValue(label: "Grind",
-                          value: parameters.grindSetting.formatted(.number.precision(.fractionLength(parameters.grindFractionDigits))))
-        temperature = BrewValue(label: "Temp",
-                                value: parameters.temperature.formatted(), unit: RecipeConstants.Temperature.unit)
-        beans = BrewValue(label: "Beans",
-                          value: parameters.amountCoffee.formatted(.number.precision(.fractionLength(0...1))), unit: RecipeConstants.Beans.unit)
-    }
+private extension ShapeStyle where Self == Color {
+    /// Darker than `.secondary`, which is hard to read at this size in light mode.
+    static var widgetLabel: Color { .primary.opacity(0.6) }
 }
 
 

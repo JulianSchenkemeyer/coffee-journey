@@ -40,6 +40,33 @@ struct StoreReadingTests {
         }
     }
 
+    @Test func `recipes that were never used have the same order in the app and the widget`() throws {
+        try withStoreURL { url in
+            let app = ModelContext(try ContainerFactory.open(ModelConfiguration(url: url)))
+            let coffee = Coffee(
+                name: "Coffee", roaster: "Roaster", roastCategory: "medium", amount: 250, amountLeft: 100,
+                lastRefill: .now, brews: [], recipes: [], totalBrews: 0, brewsSinceRefill: 0,
+                roastDate: .now, rating: 3, notes: ""
+            )
+            app.insert(coffee)
+            for temperature in 88...95 {
+                let recipe = Recipe(temperature: temperature, grindSetting: 12, extractionTime: 28, input: 18, output: 36)
+                app.insert(recipe)
+                recipe.coffee = coffee
+            }
+            try app.save()
+
+            let expected = coffee.recentRecipes.map(\.minTemperature)
+            #expect(expected.count == 8)
+            for _ in 1...3 {
+                let widget = ModelContext(try #require(ContainerFactory.openForReading(at: url)))
+                let sameCoffee = try #require(try widget.fetch(FetchDescriptor<Coffee>()).first)
+                #expect(sameCoffee.recentRecipes.map(\.minTemperature) == expected)
+                #expect(sameCoffee.lastUsedRecipe?.minTemperature == coffee.lastUsedRecipe?.minTemperature)
+            }
+        }
+    }
+
     @Test func `a widget can't change the store`() throws {
         try withStoreURL { url in
             let app = try ContainerFactory.open(ModelConfiguration(url: url))

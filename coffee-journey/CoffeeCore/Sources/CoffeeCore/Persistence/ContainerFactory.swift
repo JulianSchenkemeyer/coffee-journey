@@ -11,6 +11,8 @@ import SwiftData
 
 
 public enum ContainerFactory {
+    private typealias CurrentSchema = SchemaV6
+
     private static let isPreview = ProcessInfo.processInfo
             .environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
 
@@ -77,7 +79,7 @@ public enum ContainerFactory {
                 throw StoreOpeningError.moveFailed(error)
             }
 
-            if try backup.needsMigration(to: SchemaV6.models) {
+            if try backup.needsMigration(to: CurrentSchema.models) {
                 do {
                     try backup.copyStore()
                 } catch {
@@ -86,7 +88,7 @@ public enum ContainerFactory {
             }
 
             let container = try ModelContainer(
-                for: Schema(SchemaV6.models),
+                for: Schema(CurrentSchema.models),
                 migrationPlan: migrationPlan,
                 configurations: [configuration]
             )
@@ -118,9 +120,9 @@ public enum ContainerFactory {
     static func openForReading(at storeURL: URL) -> ModelContainer? {
         guard StoreFiles.exists(storeURL) else { return nil }
         do {
-            guard try !StoreBackup(storeURL: storeURL).needsMigration(to: SchemaV6.models) else { return nil }
+            guard try !StoreBackup(storeURL: storeURL).needsMigration(to: CurrentSchema.models) else { return nil }
             return try ModelContainer(
-                for: Schema(SchemaV6.models),
+                for: Schema(CurrentSchema.models),
                 configurations: [ModelConfiguration(url: storeURL, allowsSave: false)]
             )
         } catch {
@@ -132,7 +134,7 @@ public enum ContainerFactory {
     public static func createInMemory() -> ModelContainer {
         do {
             return try ModelContainer(
-                for: Schema(SchemaV6.models),
+                for: Schema(CurrentSchema.models),
                 configurations: [ModelConfiguration(isStoredInMemoryOnly: true)]
             )
         } catch {
