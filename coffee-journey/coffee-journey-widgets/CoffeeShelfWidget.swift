@@ -125,9 +125,15 @@ private struct FirstCoffee: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(item.accessibilityLabel(on: date))
+            .accessibilityLabel(label(for: item))
             .widgetURL(item.url)
         }
+    }
+
+    private func label(for item: CoffeeShelf.Item) -> Text {
+        let label = item.accessibilityLabel(on: date)
+        let others = items.count - 1
+        return others > 0 ? Text("\(label), ^[\(others) more coffee](inflect: true)") : label
     }
 }
 
@@ -150,7 +156,7 @@ private struct CoffeeRows: View {
                         .frame(maxHeight: .infinity)
                         .contentShape(.rect)
                 }
-                .accessibilityLabel(item.accessibilityLabel(on: date))
+                .accessibilityLabel(item.accessibilityLabel(on: date, includesGrams: items.count == 1))
             }
             MoreCoffees(count: items.count - shown.count)
         }
@@ -329,18 +335,35 @@ private extension CoffeeShelf.Item {
         roastDate.map { BeanFreshness(roastDate: $0, now: date) }
     }
 
-    func accessibilityLabel(on date: Date) -> Text {
+    /// A coffee that was never brewed always has its grams.
+    func accessibilityLabel(on date: Date, includesGrams: Bool = false) -> Text {
         var parts = [Text(name), Text(roaster)]
         if let brewsLeft {
             parts.append(Text("about ^[\(brewsLeft) brew](inflect: true) left"))
+            if includesGrams { parts.append(Text(spokenGrams)) }
         } else {
             parts.append(Text("\(spokenGrams) left"))
         }
         if isLow { parts.append(Text("running low")) }
         if let freshness = freshness(on: date) {
             parts.append(Text("roasted ^[\(freshness.days) day](inflect: true) ago"))
+            if let phase = freshness.spokenPhase { parts.append(Text(phase)) }
         }
         return parts.dropFirst().reduce(parts[0]) { Text("\($0), \($1)") }
+    }
+}
+
+
+private extension BeanFreshness {
+    /// What the symbol says. `nil` for the phase without one.
+    var spokenPhase: LocalizedStringKey? {
+        switch phase {
+        case .resting: "still resting"
+        case .peak: "at their peak"
+        case .good: nil
+        case .fading: "past their best"
+        case .stale: "stale"
+        }
     }
 }
 
