@@ -43,10 +43,11 @@ public nonisolated struct MachineCare: Equatable, Sendable {
     public let items: [Item]
 
     public init(items: [Item]) {
-        func order(_ item: Item) -> (Int, String, String) {
-            (EquipmentType.allCases.firstIndex(of: item.type) ?? 0, item.name, item.brand)
-        }
-        self.items = items.sorted { order($0) < order($1) }
+        self.items = items.sorted { Self.order($0) < Self.order($1) }
+    }
+
+    private static func order(_ item: Item) -> (Int, String, String) {
+        (EquipmentType.allCases.firstIndex(of: item.type) ?? 0, item.name, item.brand)
     }
 
     @MainActor public init(in context: ModelContext) throws {
@@ -56,6 +57,12 @@ public nonisolated struct MachineCare: Equatable, Sendable {
     /// The first one if several have the same name. `nil` if the equipment was deleted or renamed.
     public func item(named name: String) -> Item? {
         items.first { $0.name == name }
+    }
+
+    /// The equipment that `item(named:)` describes, so that a link opens the page of what the widget shows.
+    @MainActor public static func equipment(named name: String, in context: ModelContext) throws -> Equipment? {
+        try context.fetch(FetchDescriptor<Equipment>(predicate: #Predicate { $0.name == name }))
+            .min { order(Item($0)) < order(Item($1)) }
     }
 
     /// What to show until something is chosen: the grinder used most, because its dirt can't be seen.

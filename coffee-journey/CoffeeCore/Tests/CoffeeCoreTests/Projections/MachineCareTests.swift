@@ -107,6 +107,17 @@ struct MachineCareTests {
         #expect(try machineCare().item(named: "Old name") == nil)
     }
 
+    @Test func `the same equipment is found for the widget and its link if several have the name`() throws {
+        for (brand, type) in [("C", EquipmentType.grinder), ("B", .grinder), ("A", .kettle), ("D", .grinder)] {
+            insert("Same", brand: brand, type)
+        }
+        insert("Other", brand: "A", .machine)
+
+        #expect(try machineCare().item(named: "Same")?.brand == "B")
+        #expect(try MachineCare.equipment(named: "Same", in: context)?.brand == "B")
+        #expect(try MachineCare.equipment(named: "Deleted", in: context) == nil)
+    }
+
     @Test func `the grinder used most is suggested first`() throws {
         insert("Machine", .machine, totalUses: 900)
         insert("A", .grinder, totalUses: 10)
