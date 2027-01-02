@@ -151,7 +151,7 @@ Build this with a plain layout first. It is the part with the most unknowns, bec
 
 ## Step 6: Check on the device
 
-- [ ] Run all tests in debug and release, and the release build, with the commands from the [architecture page](../architecture.md#tests-previews-and-sample-data). The release build matters here, because intents are found through data that is created while building.
+- [x] Run all tests in debug and release, and the release build, with the commands from the [architecture page](../architecture.md#tests-previews-and-sample-data). The release build matters here, because intents are found through data that is created while building.
 - [ ] Install the app on the iPhone over the current one, add two widgets and choose different equipment.
 - [ ] Repeat the checks of step 4 with the real data, and look at the widget once in StandBy.
 - [ ] Install the app once more over itself. Both widgets must keep their equipment.
