@@ -112,11 +112,11 @@ Build this with a plain layout first. It is the part with the most unknowns, bec
 - [x] Build a prototype of the layout with sample data: a grinder, a machine with four-digit total uses, a kettle and equipment that was never maintained. Look at one alone and at two next to each other, and decide together before finishing the widget.
   - The number since the last maintenance is the main value. It must be clear what it counts.
   - Use the name, number and label styles from `WidgetStyle.swift`, and the symbols of the equipment types from the app.
-- [ ] Add the setting "Show" to the configuration, and decide in `CoffeeCore` which number a piece of equipment shows.
-- [ ] Show the last maintenance as a date such as "10 Dec", and add the year once it is a year ago or more.
-- [ ] Prepare the timeline for the next 7 days with an entry at each midnight. Calculate the days from the date of the entry, as in Coffee Shelf.
-- [ ] Link the widget to the page of its equipment.
-- [ ] Show the content for each state:
+- [x] Add the setting "Show" to the configuration, and decide in `CoffeeCore` which number a piece of equipment shows.
+- [x] Show the last maintenance as a date such as "10 Dec", and add the year once it is a year ago or more.
+- [x] Prepare the timeline for the next 7 days with an entry at each midnight. Calculate the days from the date of the entry, as in Coffee Shelf.
+- [x] Link the widget to the page of its equipment.
+- [x] Show the content for each state:
 
   | State | Content |
   | --- | --- |
@@ -127,9 +127,9 @@ Build this with a plain layout first. It is the part with the most unknowns, bec
   | Chosen equipment deleted or renamed | The request to configure the widget, and how: touch and hold it |
   | Store can't be read | The request to open the app |
 
-- [ ] Show the stored data in the widget gallery, or a sample if there is no equipment.
-- [ ] Give the widget one label for VoiceOver that says everything it shows.
-- [ ] Add previews for every state and a long name. Render each one and look at it, also in dark mode, tinted and with large text.
+- [x] Show the stored data in the widget gallery, or a sample if there is no equipment.
+- [x] Give the widget one label for VoiceOver that says everything it shows.
+- [x] Add previews for every state and a long name. Render each one and look at it, also in dark mode, tinted and with large text.
 
 **Verify:** in a simulator with sample data:
 
