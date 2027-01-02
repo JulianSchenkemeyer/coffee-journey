@@ -16,6 +16,7 @@ This folder collects architecture decision records (ADRs). Each one describes a 
 | [0010](0010-copy-the-store-before-migrating.md) | Copy the store before migrating, and recover instead of crashing | Accepted |
 | [0011](0011-move-the-business-logic-into-a-package.md) | Move the business logic into a package | Accepted |
 | [0012](0012-share-the-store-through-an-app-group.md) | Share the store with widgets through an app group | Accepted |
+| [0013](0013-open-screens-from-widgets-with-links.md) | Open screens from widgets with links | Accepted |
 
 ## Adding a decision
 

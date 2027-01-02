@@ -50,7 +50,7 @@ All of this runs on the main actor, which is the default isolation for the app, 
 | Folder in [`coffee-journey/coffee-journey`](../coffee-journey/coffee-journey) | Contents |
 | --- | --- |
 | `Views/` | Screens grouped by feature (`Coffee`, `Equipment`, `Search`, `Stats`, `Recovery`) and shared `Components` |
-| `Presentation/` | Navigation, sheet and alert state, zoom transitions, the environment values for the use cases, and reloading the widgets |
+| `Presentation/` | Navigation, sheet and alert state, zoom transitions, the environment values for the use cases, opening links, and reloading the widgets |
 | `Constants/` | SF Symbol names |
 | `PreviewContent/` | Preview setup |
 
@@ -59,15 +59,18 @@ All of this runs on the main actor, which is the default isolation for the app, 
 The widgets are in [`coffee-journey/coffee-journey-widgets`](../coffee-journey/coffee-journey-widgets). They run in their own process and only read the shared store ([ADR 0012](decisions/0012-share-the-store-through-an-app-group.md)).
 
 - **Reading:** a timeline provider calls `ContainerFactory.openForReading()` each time it needs data, so that no widget keeps the store open while the app migrates it. The result is `nil` if there is no store yet or it has another schema. The widget then asks to open the app.
-- **Values:** a timeline entry holds plain values such as `CurrentCoffee`, not models. They are derived in `Models/Projections/`, because the tests can't reach the code of the widget target.
-- **Updates:** `WidgetReloader` in the app reloads all widgets after every save and once the store is open. A widget only has to plan for what changes with time, such as the days off roast.
+- **Values:** a timeline entry holds plain values such as `NextBrew`, not models. They are derived in `Models/Projections/`, because the tests can't reach the code of the widget target.
+- **Updates:** `WidgetReloader` in the app reloads all widgets after every save and once the store is open. A widget only has to plan for what changes with time, such as the days off roast, and for another try if it couldn't read the store.
+- **Widget gallery:** the preview shows the stored data, or a sample if there is none. iOS keeps this picture and doesn't draw it again when the data changes, so it can be out of date.
+- **Opening a screen:** a widget links to an `AppLink` from `CoffeeCore`. `handlesAppLinks()` in `Presentation/` receives the link and opens the screen, unless a sheet is open, because replacing it would discard what was typed ([ADR 0013](decisions/0013-open-screens-from-widgets-with-links.md)). To add a link, add a case to `AppLink` and handle it in `SheetCoordinator.open(_:in:)`. The URL scheme isn't registered, because the links of widgets work without it.
+- **Shared with the app:** `Assets.xcassets` and `CJSymbol.swift` belong to both targets. Name the accent color as `Color(.accent)` in a widget, because `Color.accentColor` was blue in the previews.
 - **Adding a widget:** add it to `CoffeeJourneyWidgets`. Don't change its `kind` later, because widgets on the Home Screen are tied to it.
 
 ### CoffeeCore package
 
 | Folder in [`coffee-journey/CoffeeCore`](../coffee-journey/CoffeeCore) | Contents |
 | --- | --- |
-| `Sources/CoffeeCore/Models/` | Model extensions, `PresentableError`, `DTOs/` (inputs for use cases and the drafts of forms) and `Projections/` |
+| `Sources/CoffeeCore/Models/` | Model extensions, `AppLink`, `PresentableError`, `DTOs/` (inputs for use cases and the drafts of forms) and `Projections/` |
 | `Sources/CoffeeCore/Persistence/` | Repositories, transactions, opening the store, schema versions and migrations |
 | `Sources/CoffeeCore/UseCases/` | Actions grouped by `Brew`, `Coffee`, `Equipment` and `Recipe` |
 | `Sources/CoffeeCore/Constants/` | Input ranges, defaults and thresholds |

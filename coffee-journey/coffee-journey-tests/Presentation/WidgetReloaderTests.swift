@@ -28,11 +28,7 @@ struct WidgetReloaderTests {
         reloads = 0
 
         for _ in 1...2 {
-            context.insert(Recipe(
-                minTemperature: 90, maxTemperature: 94, minGrindSetting: 9, maxGrindSetting: 10,
-                minExtractionTime: 28, maxExtractionTime: 32, minBeans: 18, maxBeans: 18,
-                minOutput: 36, maxOutput: 36
-            ))
+            context.insert(Recipe(temperature: 93, grindSetting: 12, extractionTime: 28, input: 18, output: 36))
             try context.save()
         }
 

@@ -14,12 +14,15 @@ public typealias Coffee = SchemaV6.Coffee
 
 extension Coffee {
     public var lastUsedRecipe: Recipe? {
-        recipes.max(by: { $0.lastUsed ?? .distantPast < $1.lastUsed ?? .distantPast })
+        recentRecipes.first
     }
 
-    // Most recently used first; never-used recipes last.
+    // Most recently used first; never-used recipes last. Relationships have no fixed order, so the
+    // identifier decides between equal dates. Otherwise the widget and the app could pick different recipes.
     public var recentRecipes: [Recipe] {
-        recipes.sorted { $0.lastUsed ?? .distantPast > $1.lastUsed ?? .distantPast }
+        recipes.sorted {
+            ($0.lastUsed ?? .distantPast, $0.persistentModelID) > ($1.lastUsed ?? .distantPast, $1.persistentModelID)
+        }
     }
 
     // Recipes are identified by their equipment pair, which must be unique per coffee.

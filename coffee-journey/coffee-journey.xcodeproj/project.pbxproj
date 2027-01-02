@@ -54,7 +54,6 @@
 		24FF9D4C30E80F9C0030A9FC /* coffee-journey-widgetsExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "coffee-journey-widgetsExtension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		24FF9D4E30E80F9D0030A9FC /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = /System/Library/Frameworks/WidgetKit.framework; sourceTree = "<absolute>"; };
 		24FF9D5030E80F9D0030A9FC /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = /System/Library/Frameworks/SwiftUI.framework; sourceTree = "<absolute>"; };
-		24FF9D6230E80FA10030A9FC /* coffee-journey-widgetsExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "coffee-journey-widgetsExtension.entitlements"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -62,6 +61,14 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
+			);
+			target = 24FF9D4B30E80F9C0030A9FC /* coffee-journey-widgetsExtension */;
+		};
+		24FF9D7030E80F9D0030A9FC /* Exceptions for "coffee-journey" folder in "coffee-journey-widgetsExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Assets.xcassets,
+				Constants/CJSymbol.swift,
 			);
 			target = 24FF9D4B30E80F9C0030A9FC /* coffee-journey-widgetsExtension */;
 		};
@@ -81,6 +88,9 @@
 		};
 		24CFACBA2EABCA19004C952A /* coffee-journey */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				24FF9D7030E80F9D0030A9FC /* Exceptions for "coffee-journey" folder in "coffee-journey-widgetsExtension" target */,
+			);
 			path = "coffee-journey";
 			sourceTree = "<group>";
 		};
@@ -127,7 +137,6 @@
 		24CFACAF2EABCA19004C952A = {
 			isa = PBXGroup;
 			children = (
-				24FF9D6230E80FA10030A9FC /* coffee-journey-widgetsExtension.entitlements */,
 				2400038C30E03B0A00A9E3E1 /* coffee-journey.xctestplan */,
 				2400F7F330DC64C600A9E3E1 /* docs */,
 				24C0FFEE2FE0000400A1B2C3 /* CoffeeCore */,
