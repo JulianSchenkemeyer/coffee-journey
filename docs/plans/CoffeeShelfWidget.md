@@ -93,10 +93,10 @@ No step changes the schema, and the widget only reads the store ([ADR 0012](../d
 
 ## Step 3: Share code between the widgets
 
-- [ ] Move what both widgets need out of `NextBrewWidget.swift`: reading the store with its log message, trying again after 15 minutes, the short message, the corner light and the color of the labels.
-- [ ] Don't build a common timeline provider. Next Brew has one entry, and Coffee Shelf has one for each day.
-- [ ] Share `CoffeeBagIndicator` and `RoastCategory+Color` with the widget target, like `CJSymbol` and the colors.
-- [ ] Move the symbols and colors of the freshness out of `CoffeeShelfEntryView`, so that the app and the widget use the same ones.
+- [x] Move what both widgets need out of `NextBrewWidget.swift`: reading the store with its log message, trying again after 15 minutes, the short message, the corner light and the color of the labels.
+- [x] Don't build a common timeline provider. Next Brew has one entry, and Coffee Shelf has one for each day.
+- [x] Share `CoffeeBagIndicator` and `RoastCategory+Color` with the widget target, like `CJSymbol` and the colors.
+- [x] Move the symbols and colors of the freshness out of `CoffeeShelfEntryView`, so that the app and the widget use the same ones.
 
 **Verify:** the previews of Next Brew and of the shelf in the app look the same as before.
 
