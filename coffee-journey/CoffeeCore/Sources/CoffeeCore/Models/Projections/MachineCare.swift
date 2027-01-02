@@ -32,7 +32,7 @@ public nonisolated struct MachineCare: Equatable, Sendable {
         }
 
         /// Calendar days, as on the page of the equipment. `nil` if it was never maintained.
-        public func daysSinceMaintenance(on date: Date, calendar: Calendar = .current) -> Int? {
+        func daysSinceMaintenance(on date: Date, calendar: Calendar = .current) -> Int? {
             lastMaintenance.map { max(0, calendar.days(from: $0, to: date)) }
         }
 
@@ -46,7 +46,7 @@ public nonisolated struct MachineCare: Equatable, Sendable {
             return lastMaintenance == nil ? .usesSoFar(usesSinceMaintenance) : .usesSinceMaintenance(usesSinceMaintenance)
         }
 
-        /// Until then, day and month are enough to know which date is meant.
+        /// True from a year after the maintenance. Before, its day and month can only mean one date.
         public func lastMaintenanceNeedsYear(on date: Date, calendar: Calendar = .current) -> Bool {
             guard let lastMaintenance,
                   let yearLater = calendar.date(byAdding: .year, value: 1, to: calendar.startOfDay(for: lastMaintenance))
@@ -87,9 +87,9 @@ public nonisolated struct MachineCare: Equatable, Sendable {
     }
 
     /// Sorted by type, in the order of the shelf in the app, and then by name and brand.
-    public let items: [Item]
+    let items: [Item]
 
-    public init(items: [Item]) {
+    init(items: [Item]) {
         self.items = items.sorted { Self.order($0) < Self.order($1) }
     }
 
@@ -108,7 +108,7 @@ public nonisolated struct MachineCare: Equatable, Sendable {
     }
 
     /// The first one if several have the same name. `nil` if the equipment was deleted or renamed.
-    public func item(named name: String) -> Item? {
+    func item(named name: String) -> Item? {
         items.first { $0.name == name }
     }
 
@@ -137,7 +137,7 @@ public nonisolated struct MachineCare: Equatable, Sendable {
     /// What to show until something is chosen: the grinder used most, because its dirt can't be seen.
     /// Without one, the machine used most or the first equipment of the list. `nil` without equipment.
     /// Only from the choices, so that the link of the widget opens the same equipment.
-    public var suggestion: Item? {
+    var suggestion: Item? {
         mostUsed(.grinder) ?? mostUsed(.machine) ?? choices.first
     }
 

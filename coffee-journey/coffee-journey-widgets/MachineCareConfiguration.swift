@@ -13,7 +13,7 @@ import CoffeeCore
 /// the cases of `ShownNumber`, so they must not change.
 struct MachineCareConfiguration: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "Machine Care"
-    static let description = IntentDescription("Shows the last maintenance of your equipment.")
+    static let description = IntentDescription("Choose the equipment and the number to show.")
     /// Only configures the widget, so Shortcuts and Siri shouldn't offer it.
     static let isDiscoverable = false
 

@@ -120,7 +120,7 @@ private struct EquipmentCare: View {
                     .foregroundStyle(Color(.accent))
             }
             Spacer(minLength: 4)
-            label(Text("\(Image(systemName: CJSymbol.Equipment.maintenance)) \(item.lastMaintenance(on: date, month: .abbreviated) ?? "Never maintained")"))
+            label(Text("\(Image(systemName: CJSymbol.Equipment.maintenance)) \(item.lastMaintenanceText(on: date, month: .abbreviated) ?? "Never maintained")"))
                 .imageScale(.small)
         }
         .lineLimit(1)
@@ -140,7 +140,7 @@ private struct EquipmentCare: View {
     private var accessibilityLabel: Text {
         var label = Text(item.name)
         if let count { label = Text("\(label), \(count.value) \(Text(count.meaning))") }
-        if let lastMaintenance = item.lastMaintenance(on: date, month: .wide) {
+        if let lastMaintenance = item.lastMaintenanceText(on: date, month: .wide) {
             return Text("\(label), last maintenance on \(lastMaintenance)")
         }
         return Text("\(label), never maintained")
@@ -169,7 +169,7 @@ private extension MachineCare.Count {
 
 private extension MachineCare.Item {
     /// `nil` if it was never maintained.
-    func lastMaintenance(on date: Date, month: Date.FormatStyle.Symbol.Month) -> String? {
+    func lastMaintenanceText(on date: Date, month: Date.FormatStyle.Symbol.Month) -> String? {
         let format = Date.FormatStyle.dateTime.day().month(month)
         return lastMaintenance?.formatted(lastMaintenanceNeedsYear(on: date) ? format.year() : format)
     }
