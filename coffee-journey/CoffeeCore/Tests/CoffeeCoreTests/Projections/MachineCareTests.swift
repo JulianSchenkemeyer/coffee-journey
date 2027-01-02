@@ -172,6 +172,36 @@ struct MachineCareTests {
         #expect(try MachineCare.equipment(named: "Deleted", in: context) == nil)
     }
 
+    @Test func `a widget shows the suggestion until something is chosen`() {
+        let machineCare = MachineCare(items: [item(.grinder, "Used", totalUses: 300), item(.grinder, "Unused", totalUses: 0)])
+
+        #expect(machineCare.selection(named: nil) == .equipment(item(.grinder, "Used", totalUses: 300)))
+        #expect(machineCare.selection(named: "Unused") == .equipment(item(.grinder, "Unused", totalUses: 0)))
+    }
+
+    @Test func `a widget doesn't switch to other equipment when the chosen one is gone`() {
+        #expect(MachineCare(items: [item(.grinder, "Other")]).selection(named: "Deleted") == .notFound)
+    }
+
+    @Test(arguments: [nil, "Deleted"])
+    func `without equipment there is nothing to choose again`(name: String?) {
+        #expect(MachineCare(items: []).selection(named: name) == .noEquipment)
+    }
+
+    @Test func `every stored choice has a result, also if its equipment is gone`() {
+        let choices = MachineCare.storedChoices(named: ["Deleted", "C40"], in: MachineCare(items: [item(.grinder, "C40")]))
+
+        #expect(choices.map(\.name) == ["Deleted", "C40"])
+        #expect(choices.map(\.status) == [.notFound, .found(item(.grinder, "C40"))])
+    }
+
+    @Test func `a stored choice isn't called missing if the store can't be read`() {
+        let choices = MachineCare.storedChoices(named: ["C40"], in: nil)
+
+        #expect(choices.map(\.name) == ["C40"])
+        #expect(choices.map(\.status) == [.unknown])
+    }
+
     @Test func `the grinder used most is suggested first`() throws {
         insert("Machine", .machine, totalUses: 900)
         insert("A", .grinder, totalUses: 10)

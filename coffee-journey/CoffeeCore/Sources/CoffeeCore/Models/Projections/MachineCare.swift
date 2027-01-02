@@ -64,6 +64,28 @@ public nonisolated struct MachineCare: Equatable, Sendable {
         case daysSinceMaintenance(Int)
     }
 
+    /// What a widget shows for its choice.
+    public enum Selection: Equatable, Sendable {
+        case equipment(Item)
+        /// The chosen equipment was deleted or renamed.
+        case notFound
+        case noEquipment
+    }
+
+    /// A name that a widget has stored, and what is known about it.
+    public struct StoredChoice: Equatable, Sendable {
+        public enum Status: Equatable, Sendable {
+            case found(Item)
+            /// The equipment was deleted or renamed.
+            case notFound
+            /// The store can't be read, so the equipment may still exist.
+            case unknown
+        }
+
+        public let name: String
+        public let status: Status
+    }
+
     /// Sorted by type, in the order of the shelf in the app, and then by name and brand.
     public let items: [Item]
 
@@ -94,6 +116,22 @@ public nonisolated struct MachineCare: Equatable, Sendable {
     @MainActor public static func equipment(named name: String, in context: ModelContext) throws -> Equipment? {
         try context.fetch(FetchDescriptor<Equipment>(predicate: #Predicate { $0.name == name }))
             .min { order(Item($0)) < order(Item($1)) }
+    }
+
+    /// `name` is `nil` until something is chosen. Never replaces a choice by other equipment, which could go unnoticed.
+    public func selection(named name: String?) -> Selection {
+        guard let suggestion else { return .noEquipment }
+        guard let name else { return .equipment(suggestion) }
+        return item(named: name).map { .equipment($0) } ?? .notFound
+    }
+
+    /// Has a result for every name. iOS drops a choice without one, and the widget couldn't tell it
+    /// from one where nothing was chosen yet.
+    public static func storedChoices(named names: [String], in machineCare: MachineCare?) -> [StoredChoice] {
+        names.map { name in
+            guard let machineCare else { return StoredChoice(name: name, status: .unknown) }
+            return StoredChoice(name: name, status: machineCare.item(named: name).map { .found($0) } ?? .notFound)
+        }
     }
 
     /// What to show until something is chosen: the grinder used most, because its dirt can't be seen.
