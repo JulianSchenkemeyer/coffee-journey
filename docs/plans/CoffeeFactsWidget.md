@@ -1,6 +1,6 @@
 # Coffee Facts Widget
 
-Build the Home Screen widget described in [Coffee Facts](../widgets.md#coffee-facts): show one fact about your coffee life that changes every day, just for fun.
+Build the Home Screen widget described in [Coffee Facts](../widgets.md#coffee-facts): show one random fact about your coffee life every day, just for fun.
 
 The steps are ordered so that the app builds and works after each one. Use atomic commits: each one contains a single change that makes sense by itself, so a step can have several.
 
@@ -25,11 +25,11 @@ No step changes the schema, and the widget only reads the store ([ADR 0012](../d
 
 ## Step 0: Decide
 
-- [ ] **Which time spans do the facts cover?** The concept says "this month" and "this year". The Stats tab counts differently: its month is the last 30 days, extended to a whole week, and its year is the current month and the 11 before it.
-  - **Suggestion:** the time spans of the Stats tab, worded as "last month" and "last 12 months". The widget then shows the same numbers as the tab it opens. It also has something to tell on the first days of a month or year.
-  - **The alternative** is the calendar month and year. The words are simpler, but the numbers differ from the Stats tab, and early in January most facts are about a handful of brews.
-- [ ] **Which facts are part of it?**
-  - **Suggestion:** these eight. All but the number of different coffees are shown in the Stats tab as well, and that one is part of the list "Beans per Coffee".
+- [x] **Which time spans do the facts cover?** The concept says "this month" and "this year". The Stats tab counts differently: its month is the last 30 days, extended to a whole week, and its year is the current month and the 11 before it.
+  - **Decision:** the time spans of the Stats tab, worded as "last month" and "last 12 months". The widget then shows the same numbers as the tab. It also has something to tell on the first days of a month or year.
+  - The alternative was the calendar month and year. The words are simpler, but the numbers differ from the Stats tab, and early in January most facts are about a handful of brews.
+- [x] **Which facts are part of it?**
+  - **Decision:** these eight. All but the number of different coffees are shown in the Stats tab as well, and that one is the length of its list "Beans per Coffee".
 
   | Fact | Example | Time span |
   | --- | --- | --- |
@@ -43,13 +43,16 @@ No step changes the schema, and the widget only reads the store ([ADR 0012](../d
   | All brews | 612 brews | All |
 
   - Average dose, ratio and extraction time are left out, because they are about dialing in. The share of thumbs up is left out, because it rates the brews.
-- [ ] **How is the fact of the day chosen?**
-  - **Suggestion:** in a fixed order, one after the other. Each fact then comes back after eight days, and never twice in a row while there are others. The same day always has the same fact, also after a brew reloads the widget.
-  - A random choice would need to remember what was shown, but widgets can't write to the store.
-- [ ] **When is a fact left out?** With little data, a fact says nothing, such as a favorite with a single brew.
-  - **Suggestion:** if it has no value, or a favorite or the busiest day has fewer than 3 brews. The next fact in the order takes its place.
-- [ ] **Where does a tap lead?**
-  - **Suggestion:** to the Stats tab, with the time span of the fact selected, so that the number can be found there.
+- [x] **How is the fact of the day chosen?**
+  - **Decision:** at random, because it is more surprising not to know what comes next. Every fact that has enough data has the same chance. The same fact can come up several days in a row.
+  - Widgets can't write to the store, so the choice isn't remembered. Instead, the day is the seed of the random choice. The fact then stays the same all day, also after a brew reloads the widget.
+  - The alternative was a fixed order, in which a fact comes back after eight days.
+- [x] **When is a fact left out?** The goal is to show only what is interesting.
+  - **Decision:** if it has no value, or so little data that it says nothing. Another random fact takes its place. In numbers, which can be adjusted later:
+    - A fact about brews needs at least 3 of them. For a favorite, the time of day and the busiest day, these are the brews of that coffee, roaster, hour or day.
+    - The number of different coffees needs at least 2.
+- [x] **Where does a tap lead?**
+  - **Decision:** to the Stats tab, without changing the time span that is selected there.
 - [ ] **Which sizes and layout?** Decide with the prototypes in step 3.
   - **Suggestion:** small and medium. Some facts have a long name in them, but one fact doesn't fill the large size.
 
@@ -57,14 +60,14 @@ No step changes the schema, and the widget only reads the store ([ADR 0012](../d
 
 ## Step 1: Derive the facts
 
-- [ ] Add `CoffeeFacts` to `Models/Projections/` in `CoffeeCore`. A fact has a kind, its values and its time span, without any text. Like the other projections for widgets, it holds plain values that outlive the store.
+- [ ] Add `CoffeeFact` to `Models/Projections/` in `CoffeeCore`. A fact has a kind, its values and its time span, without any text. Like the other projections for widgets, it holds plain values that outlive the store.
 - [ ] Take the values from `BrewStatistics`, so that they can't differ from the Stats tab. Load only the brews of the time span that a fact needs.
 - [ ] Calculate the facts for a given date. The time span moves with the day, so a fact prepared for next Tuesday can have another value than today.
-- [ ] Choose the fact of a day by counting calendar days with `Calendar.days(from:to:)`, and go on to the next one if a fact is left out.
+- [ ] Choose the fact of a day at random, with the day as the seed. Put all facts in a random order and take the first one with enough data, so that each of them has the same chance.
 - [ ] Add tests, and prove for each that it can fail:
   - each fact has the value of `BrewStatistics` for its time span
   - the same day always has the same fact, at any time of the day and after another brew
-  - days in a row have different facts, and every fact gets its turn, also across the end of a year
+  - every fact has about the same chance, also if some are left out
   - a fact without enough data is skipped
   - there is no fact without brews
   - brews that leave the time span no longer count on a later day
@@ -75,12 +78,11 @@ No step changes the schema, and the widget only reads the store ([ADR 0012](../d
 
 ## Step 2: Open the stats from a link
 
-- [ ] Add a case for the stats to `AppLink`, with the time span.
-- [ ] Move the selected time span from `StatsView` to the `TabCoordinator`, so that a link can set it. The tab keeps its selection as before.
+- [ ] Add a case for the stats to `AppLink`.
 - [ ] Open the tab in `AppLinkOpener`, with the same rules as for a page: nothing happens while a sheet or an alert is open, or while a coffee is being edited.
 - [ ] Add tests, and prove for each that it can fail:
-  - the link survives being written and read with every time span, and an unknown one is rejected
-  - the Stats tab opens with the time span of the link
+  - the link survives being written and read
+  - the Stats tab opens, and keeps the selected time span
   - an open sheet, an open alert and an open edit screen stay as they are
 
 **Verify:** all tests pass. Open the link in a simulator, in a copy of the app with a registered URL scheme, with the app closed and in the background.
@@ -112,17 +114,17 @@ No step changes the schema, and the widget only reads the store ([ADR 0012](../d
 **Verify:** in a simulator with sample data:
 
 1. The fact has the same value as the Stats tab with the same time span.
-2. A tap opens the Stats tab with this time span, once with the app closed and once with it in the background.
+2. A tap opens the Stats tab, once with the app closed and once with it in the background.
 3. After a brew, the widget shows the same fact with its new value.
-4. After midnight, another fact is shown without opening the app.
+4. After midnight, the fact of the new day is shown without opening the app. It can be the same one.
 
 **Judgement:** whether the facts are fun, and whether any of them is boring or unclear.
 
-**Outcome:** the Home Screen has a new fact every day.
+**Outcome:** the Home Screen has a fact for every day.
 
 ## Step 4: Update the docs
 
-- [ ] `architecture.md`: add the widget to the description of the timelines, and the time span to the one of the `TabCoordinator`.
+- [ ] `architecture.md`: add the widget to the description of the timelines.
 - [ ] `widgets.md`: note that Coffee Facts is built, and correct what was decided differently.
 
 **Outcome:** the docs match the app.
@@ -131,6 +133,6 @@ No step changes the schema, and the widget only reads the store ([ADR 0012](../d
 
 - [ ] Run all tests in debug and release, and the release build, with the commands from the [architecture page](../architecture.md#tests-previews-and-sample-data).
 - [ ] Install the app on the iPhone over the current one, and repeat the checks of step 3 with the real data.
-- [ ] Keep the widget on the Home Screen for a week, so that most facts appear once.
+- [ ] Keep the widget on the Home Screen for a week, and see whether the facts stay interesting.
 
 **Outcome:** Coffee Facts is ready to merge.
