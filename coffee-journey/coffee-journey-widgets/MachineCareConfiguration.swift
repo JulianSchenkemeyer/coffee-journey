@@ -9,7 +9,8 @@ import CoffeeCore
 
 /// What can be set when editing the Machine Care widget.
 ///
-/// Widgets on the Home Screen store the names of this type, its parameter and the entity, so they must not change.
+/// Widgets on the Home Screen store the names of this type, its parameters, the entity and
+/// the cases of `ShownNumber`, so they must not change.
 struct MachineCareConfiguration: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "Machine Care"
     static let description = IntentDescription("Shows the last maintenance of your equipment.")
@@ -19,6 +20,21 @@ struct MachineCareConfiguration: WidgetConfigurationIntent {
     /// `nil` until something is chosen.
     @Parameter(title: "Equipment")
     var equipment: EquipmentEntity?
+
+    /// Changes nothing for equipment whose uses aren't counted.
+    @Parameter(title: "Show", default: .sinceMaintenance)
+    var number: ShownNumber
+}
+
+enum ShownNumber: String, AppEnum {
+    case sinceMaintenance
+    case totalUses
+
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Number"
+    static let caseDisplayRepresentations: [ShownNumber: DisplayRepresentation] = [
+        .sinceMaintenance: "Since maintenance",
+        .totalUses: "Total uses"
+    ]
 }
 
 /// A piece of equipment in the list to choose from.
