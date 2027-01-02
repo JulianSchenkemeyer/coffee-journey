@@ -211,4 +211,42 @@ struct AppLinkHandlerTests {
         #expect(tabCoordinator.equipmentRouter.selection == .equipmentDetails(other))
         #expect(tabCoordinator.equipmentRouter.path == [.maintenanceHistory(other)])
     }
+
+    @Test func `the link to the stats opens their tab and keeps the pages of the others`() throws {
+        let coffee = try addCoffee("Coffee")
+        tabCoordinator.coffeeRouter.selection = .coffeeDetails(coffee)
+        tabCoordinator.coffeeRouter.path = [.brewHistory(coffee, nil)]
+
+        try follow(.stats)
+
+        #expect(tabCoordinator.selectedTab == .stats)
+        #expect(tabCoordinator.coffeeRouter.selection == .coffeeDetails(coffee))
+        #expect(tabCoordinator.coffeeRouter.path == [.brewHistory(coffee, nil)])
+    }
+
+    @Test func `the link to the stats leaves an open sheet as it is`() throws {
+        sheetCoordinator.present(.addCoffee)
+
+        try follow(.stats)
+
+        #expect(sheetCoordinator.activeSheet?.id == "addCoffee")
+        #expect(tabCoordinator.selectedTab == .coffee)
+    }
+
+    @Test func `the link to the stats leaves the page below an open alert as it is`() throws {
+        try follow(.stats, isAlertOpen: true)
+
+        #expect(tabCoordinator.selectedTab == .coffee)
+    }
+
+    @Test func `the link to the stats leaves an open edit screen as it is`() throws {
+        let edited = try addCoffee("Being edited")
+        tabCoordinator.coffeeRouter.selection = .coffeeDetails(edited)
+        tabCoordinator.coffeeRouter.path = [.editCoffee(edited)]
+
+        try follow(.stats)
+
+        #expect(tabCoordinator.selectedTab == .coffee)
+        #expect(tabCoordinator.coffeeRouter.path == [.editCoffee(edited)])
+    }
 }

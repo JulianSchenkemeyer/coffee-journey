@@ -15,6 +15,7 @@ struct AppLinkTests {
         .coffee(roaster: "Röster & Söhne", name: "50/50 + 100% Café? #1 = ☕️"),
         .equipment(name: "C40"),
         .equipment(name: "Mühle & 50/50 + 100%? #1 = ☕️"),
+        .stats,
     ])
     func `a link can be read from its own URL`(_ link: AppLink) {
         #expect(AppLink(link.url) == link)

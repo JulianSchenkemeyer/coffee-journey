@@ -78,9 +78,9 @@ No step changes the schema, and the widget only reads the store ([ADR 0012](../d
 
 ## Step 2: Open the stats from a link
 
-- [ ] Add a case for the stats to `AppLink`.
-- [ ] Open the tab in `AppLinkOpener`, with the same rules as for a page: nothing happens while a sheet or an alert is open, or while a coffee is being edited.
-- [ ] Add tests, and prove for each that it can fail:
+- [x] Add a case for the stats to `AppLink`.
+- [x] Open the tab in `AppLinkOpener`, with the same rules as for a page: nothing happens while a sheet or an alert is open, or while a coffee is being edited.
+- [x] Add tests, and prove for each that it can fail:
   - the link survives being written and read
   - the Stats tab opens, and keeps the selected time span
   - an open sheet, an open alert and an open edit screen stay as they are
