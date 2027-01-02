@@ -17,7 +17,6 @@ struct CoffeeShelfEntryView: View {
     @ScaledMetric(relativeTo: .title3) private var bagHeight: CGFloat = 30
     @ScaledMetric(relativeTo: .body) private var emptyBagHeight: CGFloat = 22
 
-    private let bagAspectRatio: CGFloat = 22 / 30
     // Beyond this the bag would dominate the row at accessibility sizes.
     private let maxBagScale: CGFloat = 1.5
 
@@ -28,7 +27,7 @@ struct CoffeeShelfEntryView: View {
 
             HStack(spacing: 12) {
                 bag(.level(fraction), height: min(bagHeight, 30 * maxBagScale))
-                details(isLow: fraction < CoffeeConstants.Amount.lowLevelFraction)
+                details(isLow: SupplyLevel.isLow(fraction))
             }
             .accessibilityElement(children: .combine)
             .accessibilityValue(Text(fraction, format: .percent.precision(.fractionLength(0))))
@@ -43,7 +42,7 @@ struct CoffeeShelfEntryView: View {
 
     private func bag(_ fill: CoffeeBagIndicator.Fill, height: CGFloat) -> some View {
         CoffeeBagIndicator(roast: coffee.roast, fill: fill)
-            .frame(width: height * bagAspectRatio, height: height)
+            .frame(height: height)
     }
 
     private var emptyDetails: some View {
@@ -110,41 +109,14 @@ struct CoffeeShelfEntryView: View {
         let freshness = BeanFreshness(roastDate: roastDate)
 
         return HStack(spacing: 4) {
-            if let symbol = symbol(for: freshness.phase) {
+            if let symbol = freshness.symbol {
                 Image(systemName: symbol)
                     .imageScale(.small)
                     .accessibilityHidden(true)
             }
             Text(roastDate, format: Date.RelativeFormatStyle(allowedFields: [.day, .week], presentation: .numeric))
         }
-        .foregroundStyle(color(for: freshness))
-    }
-
-    private func symbol(for phase: BeanFreshness.Phase) -> String? {
-        switch phase {
-        case .resting: CJSymbol.Freshness.resting
-        case .peak: CJSymbol.Freshness.peak
-        case .good: nil
-        case .fading: CJSymbol.Freshness.fading
-        case .stale: CJSymbol.Freshness.stale
-        }
-    }
-
-    private func color(for freshness: BeanFreshness) -> Color {
-        switch freshness.phase {
-        case .resting: .semanticWarning
-        case .peak: .semanticPositive
-        case .good: .secondary
-        case .fading:
-            // Deepens towards stale.
-            switch freshness.days {
-            case ..<45: .semanticNegative.opacity(0.4)
-            case ..<60: .semanticNegative.opacity(0.5)
-            case ..<68: .semanticNegative.opacity(0.75)
-            default: .semanticNegative
-            }
-        case .stale: .semanticNegative
-        }
+        .foregroundStyle(freshness.color)
     }
 }
 

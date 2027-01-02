@@ -1,6 +1,6 @@
 # Widgets, controls and Live Activities
 
-What Coffee Journey should offer outside the app, and why. This is a concept from an interview about one user's routine in January 2027. So far only the Home Screen widget of Next Brew is built. This page doesn't cover the implementation.
+What Coffee Journey should offer outside the app, and why. This is a concept from an interview about one user's routine in January 2027. So far the Home Screen widgets of Next Brew and Coffee Shelf are built. This page doesn't cover the implementation.
 
 ## The routine behind it
 
@@ -15,7 +15,7 @@ What Coffee Journey should offer outside the app, and why. This is a concept fro
 | --- | --- | --- | --- |
 | 1 | [Next Brew](#next-brew) | How do I set up my next shot? | Home Screen widget, and a start button for the Lock Screen and Control Center |
 | 2 | [Brew Session](#brew-session) | How did it taste, before I forget? | Live Activity |
-| 3 | [Bean Shelf](#bean-shelf) | What is in my containers? | Home Screen widget |
+| 3 | [Coffee Shelf](#coffee-shelf) | What is in my containers? | Home Screen widget |
 | 4 | [Machine Care](#machine-care) | When did I last clean this? | Home Screen widget |
 | 5 | [Coffee Facts](#coffee-facts) | What has my coffee life been like? | Home Screen widget |
 
@@ -46,11 +46,13 @@ What Coffee Journey should offer outside the app, and why. This is a concept fro
 
 If the rating page is never reached, there is no reminder. The Live Activity on the Lock Screen has to be enough for now.
 
-## Bean Shelf
+## Coffee Shelf
 
 **Purpose:** know what is there, how much is left and what to use up first. Beans are kept in containers without a label, so the widget acts as the label.
 
-- Shows the name, brews left and freshness of each coffee, and the grams left if there is room. Brews left matter more than grams.
+- Shows the name, brews left and age of each coffee, with a symbol for the freshness. A coffee that was never brewed shows its grams instead of the brews left. Medium shows both if there is a single coffee. Brews left matter more than grams.
+- Starts with the oldest roast, because it should be used up first.
+- Small shows only this coffee. Medium shows up to three, or two and how many are missing.
 - Shows only coffees that are not empty.
 - Helps with choosing something different, noticing in time that beans run low, and using up beans before they are too old.
 - Tap opens the page of the coffee. Rows must be large enough to hit, so few large rows are better than many small ones.
@@ -80,7 +82,7 @@ If the rating page is never reached, there is no reminder. The Live Activity on 
 
 ## Considered and dropped
 
-- **Peak Countdown and Fuel Gauge:** Bean Shelf covers freshness and supply.
+- **Peak Countdown and Fuel Gauge:** Coffee Shelf covers freshness and supply.
 - **Dialing-In Coach:** the last shot in Next Brew was meant to cover it, before that was dropped too.
 - **The last shot in Next Brew**, with its thumb and taste: it didn't seem helpful once it was seen in a prototype.
 - **Coffee Year**, a grid of brew days: replaced by Coffee Facts.

@@ -17,6 +17,9 @@ The app can also be opened this way while a sheet is open. Only one sheet can be
 - App Intents are used only where a feature needs them, not for opening screens from a widget.
 - If an intent has to open a screen as well, it calls the same code as the link.
 - A link never replaces an open sheet. The sheet stays as it is, and the link does nothing else.
+- A link to a page also does nothing in two more cases. Added on 2027-01-02:
+  - **While a coffee is being edited:** this form is a page instead of a sheet, but leaving it would discard what was typed as well.
+  - **While an alert is open:** it would stay open above the new page. An alert to delete a recipe then seems to belong to the wrong coffee.
 
 ## Alternatives considered
 

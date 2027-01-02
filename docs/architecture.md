@@ -58,12 +58,14 @@ All of this runs on the main actor, which is the default isolation for the app, 
 
 The widgets are in [`coffee-journey/coffee-journey-widgets`](../coffee-journey/coffee-journey-widgets). They run in their own process and only read the shared store ([ADR 0012](decisions/0012-share-the-store-through-an-app-group.md)).
 
-- **Reading:** a timeline provider calls `ContainerFactory.openForReading()` each time it needs data, so that no widget keeps the store open while the app migrates it. The result is `nil` if there is no store yet or it has another schema. The widget then asks to open the app.
+- **Reading:** a timeline provider calls `WidgetStore.read` each time it needs data, so that no widget keeps the store open while the app migrates it. The result is `nil` if there is no store yet or it has another schema. The widget then asks to open the app.
 - **Values:** a timeline entry holds plain values such as `NextBrew`, not models. They are derived in `Models/Projections/`, because the tests can't reach the code of the widget target.
-- **Updates:** `WidgetReloader` in the app reloads all widgets after every save and once the store is open. A widget only has to plan for what changes with time, such as the days off roast, and for another try if it couldn't read the store.
+- **Updates:** `WidgetReloader` in the app reloads all widgets after every save and once the store is open. A widget only has to plan for what changes with time, and for another try if it couldn't read the store.
+- **Values that change with the day:** `CoffeeShelfProvider` returns an entry for now and one for each of the next 7 midnights, from `Calendar.midnights(after:count:)`. WidgetKit asks for new entries after the last one. It draws the entries in advance, so calculate such values from the date of the entry. Don't use the current time or a relative date format.
 - **Widget gallery:** the preview shows the stored data, or a sample if there is none. iOS keeps this picture and doesn't draw it again when the data changes, so it can be out of date.
-- **Opening a screen:** a widget links to an `AppLink` from `CoffeeCore`. `handlesAppLinks()` in `Presentation/` receives the link and opens the screen, unless a sheet is open, because replacing it would discard what was typed ([ADR 0013](decisions/0013-open-screens-from-widgets-with-links.md)). To add a link, add a case to `AppLink` and handle it in `SheetCoordinator.open(_:in:)`. The URL scheme isn't registered, because the links of widgets work without it.
-- **Shared with the app:** `Assets.xcassets` and `CJSymbol.swift` belong to both targets. Name the accent color as `Color(.accent)` in a widget, because `Color.accentColor` was blue in the previews.
+- **Opening a screen:** a widget links to an `AppLink` from `CoffeeCore`. `handlesAppLinks(tabCoordinator:)` in `Presentation/` receives the link and `AppLinkOpener` opens the screen: a sheet through the `SheetCoordinator`, or a page through the `TabCoordinator`. It does nothing if something typed would be lost, or if an alert would end up above another page ([ADR 0013](decisions/0013-open-screens-from-widgets-with-links.md)). To add a link, add a case to `AppLink` and handle it in `AppLinkOpener`. The URL scheme isn't registered, because the links of widgets work without it.
+- **Shared between widgets:** `WidgetStore.read` opens the store, reads from it and closes it. `WidgetStyle.swift` has the background, the name of a coffee, the fonts of values and units, the color of the labels and the short message that replaces the content.
+- **Shared with the app:** `Assets.xcassets`, `CJSymbol.swift` and three files in `Views/Components/` belong to both targets: the bean bag, and the colors and symbols for roast and freshness. To share another file, add the widget target to it in Xcode. Name the accent color as `Color(.accent)` in a widget, because `Color.accentColor` was blue in the previews.
 - **Adding a widget:** add it to `CoffeeJourneyWidgets`. Don't change its `kind` later, because widgets on the Home Screen are tied to it.
 
 ### CoffeeCore package
@@ -74,7 +76,7 @@ The widgets are in [`coffee-journey/coffee-journey-widgets`](../coffee-journey/c
 | `Sources/CoffeeCore/Persistence/` | Repositories, transactions, opening the store, schema versions and migrations |
 | `Sources/CoffeeCore/UseCases/` | Actions grouped by `Brew`, `Coffee`, `Equipment` and `Recipe` |
 | `Sources/CoffeeCore/Constants/` | Input ranges, defaults and thresholds |
-| `Sources/CoffeeCore/Extensions/` | A helper for `Double` |
+| `Sources/CoffeeCore/Extensions/` | Helpers for `Double` and `Calendar` |
 | `Sources/CoffeeSampleData/` | Sample data for previews and for seeding the store. A separate module, of which release builds contain only the small mocks |
 | `Tests/CoffeeCoreTests/` | Tests of the business logic |
 
@@ -193,6 +195,7 @@ To change a stored property:
 
 `ContentView` hosts the Coffee, Equipment and Stats tabs. Shared state objects are passed through the environment ([ADR 0006](decisions/0006-present-screens-through-coordinators-and-routers.md)):
 
+- **`TabCoordinator`:** holds the selected tab and the routers, so that code outside of a tab can open one of its pages.
 - **`Router`:** each tab that pushes pages has its own. The Stats tab only displays numbers, so it has none. The tab is a `NavigationSplitView`: `selection` is the item picked on the shelf, and `path` holds the pages pushed on top of it. `RouterView` maps each `Route` to its screen.
 - **`SheetCoordinator`:** holds the one active sheet for the whole app. `SheetCoordinatorView` maps each `ActiveSheet` to its screen.
 - **`AlertCoordinator`:** views catch errors and pass them to `show(_:)`. Errors that conform to `PresentableError` supply their own title and message. Each sheet has its own coordinator, so an alert appears above the sheet that caused it.

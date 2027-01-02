@@ -46,7 +46,7 @@ M2 is not an accessibility finding, but it depends on the text size and is small
 
 **Medium · Effort M** · Review: [X12](../code-review.md#x12-layouts-do-not-adapt-to-large-text)
 
-**Where:** [`BrewSummaryGrid.swift:14`](../../coffee-journey/coffee-journey/Views/Components/BrewSummaryGrid.swift#L14), [`HighlightsSection.swift:114-124`](../../coffee-journey/coffee-journey/Views/Stats/HighlightsSection.swift#L114-L124), [`ConsumptionSection.swift:139`](../../coffee-journey/coffee-journey/Views/Stats/ConsumptionSection.swift#L139), [`CoffeeShelfEntryView.swift:69-83`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L69-L83), [`EquipmentShelfEntryView.swift:20-43`](../../coffee-journey/coffee-journey/Views/Equipment/EquipmentShelfEntryView.swift#L20-L43), [`RhythmSection.swift:47`](../../coffee-journey/coffee-journey/Views/Stats/RhythmSection.swift#L47), [`QualitySection.swift:46`](../../coffee-journey/coffee-journey/Views/Stats/QualitySection.swift#L46), [`BeanAgeChartView.swift:76`](../../coffee-journey/coffee-journey/Views/Coffee/Charts/BeanAgeChartView.swift#L76)
+**Where:** [`BrewSummaryGrid.swift:14`](../../coffee-journey/coffee-journey/Views/Components/BrewSummaryGrid.swift#L14), [`HighlightsSection.swift:114-124`](../../coffee-journey/coffee-journey/Views/Stats/HighlightsSection.swift#L114-L124), [`ConsumptionSection.swift:139`](../../coffee-journey/coffee-journey/Views/Stats/ConsumptionSection.swift#L139), [`CoffeeShelfEntryView.swift:68-82`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L68-L82), [`EquipmentShelfEntryView.swift:20-43`](../../coffee-journey/coffee-journey/Views/Equipment/EquipmentShelfEntryView.swift#L20-L43), [`RhythmSection.swift:47`](../../coffee-journey/coffee-journey/Views/Stats/RhythmSection.swift#L47), [`QualitySection.swift:46`](../../coffee-journey/coffee-journey/Views/Stats/QualitySection.swift#L46), [`BeanAgeChartView.swift:76`](../../coffee-journey/coffee-journey/Views/Coffee/Charts/BeanAgeChartView.swift#L76)
 
 **Problem:** Columns stay side by side, some texts are limited to one line and several charts have a fixed height. At the largest size, the brew summary breaks inside words ("Co/ffe/e").
 
@@ -107,7 +107,7 @@ M2 is not an accessibility finding, but it depends on the text size and is small
 
 **Medium · Effort S** · Review: [X6](../code-review.md#x6-shelf-rows-leave-out-what-their-icons-mean)
 
-**Where:** [`CoffeeShelfEntryView.swift:35-36`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L35-L36), [`CoffeeShelfEntryView.swift:111-123`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L111-L123), [`EquipmentShelfEntryView.swift:32-38`](../../coffee-journey/coffee-journey/Views/Equipment/EquipmentShelfEntryView.swift#L32-L38)
+**Where:** [`CoffeeShelfEntryView.swift:32-33`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L32-L33), [`CoffeeShelfEntryView.swift:108-121`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L108-L121), [`EquipmentShelfEntryView.swift:32-38`](../../coffee-journey/coffee-journey/Views/Equipment/EquipmentShelfEntryView.swift#L32-L38)
 
 **Problem:** Whether beans are resting, at their peak or stale is shown only by a symbol and a colour. The date and the percentage have no context either, so VoiceOver users hear roughly "2 weeks ago, 180 g, 72 %".
 
@@ -132,10 +132,10 @@ M2 is not an accessibility finding, but it depends on the text size and is small
 
 | Where | Used for | Light | Dark |
 | --- | --- | --- | --- |
-| [`CoffeeShelfEntryView.swift:143`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L143) | Beans 35–44 days old | 1.8 | 2.1 |
-| [`CoffeeShelfEntryView.swift:144`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L144) | 45–59 days | 2.2 | 2.6 |
-| [`CoffeeShelfEntryView.swift:145`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L145) | 60–67 days | 3.4 | 4.2 |
-| [`CoffeeShelfEntryView.swift:106`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L106), [`CoffeeShelfEntryView.swift:137`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L137) | Low supply, resting beans | 3.3 | 10.1 |
+| [`BeanFreshness+Style.swift:30`](../../coffee-journey/coffee-journey/Views/Components/BeanFreshness+Style.swift#L30) | Beans 35–44 days old | 1.8 | 2.1 |
+| [`BeanFreshness+Style.swift:31`](../../coffee-journey/coffee-journey/Views/Components/BeanFreshness+Style.swift#L31) | 45–59 days | 2.2 | 2.6 |
+| [`BeanFreshness+Style.swift:32`](../../coffee-journey/coffee-journey/Views/Components/BeanFreshness+Style.swift#L32) | 60–67 days | 3.4 | 4.2 |
+| [`CoffeeShelfEntryView.swift:103`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L103), [`BeanFreshness+Style.swift:24`](../../coffee-journey/coffee-journey/Views/Components/BeanFreshness+Style.swift#L24), [`CoffeeShelfWidget.swift:230`](../../coffee-journey/coffee-journey-widgets/CoffeeShelfWidget.swift#L230) | Low supply, resting beans | 3.3 | 10.1 |
 | [`MaintenanceTemplateForm.swift:54`](../../coffee-journey/coffee-journey/Views/Equipment/Details/MaintenanceTemplateForm.swift#L54) | "New Step" | 2.2 | 8.4 |
 | [`CoffeeFormView.swift:34`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeFormView.swift#L34), [`RecipeFormContent.swift:116`](../../coffee-journey/coffee-journey/Views/Coffee/Details/RecipeFormContent.swift#L116) | Error messages | 3.6 | 5.0 |
 | [`RangeBar.swift:73`](../../coffee-journey/coffee-journey/Views/Components/RangeBar.swift#L73), [`RecipeRow.swift:26`](../../coffee-journey/coffee-journey/Views/Components/RecipeRow.swift#L26) | Sweet spot sparkles | 1.5 | 12.1 |
@@ -195,7 +195,7 @@ M2 is not an accessibility finding, but it depends on the text size and is small
 
 **Low · Effort S** · Review: [X18](../code-review.md#x18-symbols-and-short-units-may-be-read-out-badly)
 
-**Where:** [`RecipeRow.swift:44-58`](../../coffee-journey/coffee-journey/Views/Components/RecipeRow.swift#L44-L58), [`CoffeeDetailsHeaderView.swift:25-35`](../../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsHeaderView.swift#L25-L35), [`CoffeeShelfEntryView.swift:104`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L104), [`FormattedValueText.swift:33`](../../coffee-journey/coffee-journey/Views/Components/FormattedValueText.swift#L33)
+**Where:** [`RecipeRow.swift:44-58`](../../coffee-journey/coffee-journey/Views/Components/RecipeRow.swift#L44-L58), [`CoffeeDetailsHeaderView.swift:25-35`](../../coffee-journey/coffee-journey/Views/Coffee/Details/CoffeeDetailsHeaderView.swift#L25-L35), [`CoffeeShelfEntryView.swift:103`](../../coffee-journey/coffee-journey/Views/Coffee/Shelf/CoffeeShelfEntryView.swift#L103), [`FormattedValueText.swift:33`](../../coffee-journey/coffee-journey/Views/Components/FormattedValueText.swift#L33)
 
 **Problem:** Arrows, tildes, slashes and ratios stand in for words, as in `18 g → 36 g · 1:2.0`. How VoiceOver reads them was not tested.
 

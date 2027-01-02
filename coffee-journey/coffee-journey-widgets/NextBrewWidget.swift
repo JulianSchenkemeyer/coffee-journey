@@ -4,8 +4,6 @@
 //
 
 import CoffeeCore
-import OSLog
-import SwiftData
 import SwiftUI
 import WidgetKit
 
@@ -34,12 +32,11 @@ nonisolated struct NextBrewEntry: TimelineEntry {
     let date: Date
     let content: Content
 
-    /// The app reloads the widget after every save. Only a failed read needs another try, because
-    /// opening an app that is still in memory reloads nothing.
+    /// Nothing changes by itself, and the app reloads the widget after every save.
     var reloadPolicy: TimelineReloadPolicy {
         switch content {
         case .nextBrew, .nothingToBrew: .never
-        case .appNeeded: .after(date.addingTimeInterval(15 * 60))
+        case .appNeeded: .retry(after: date)
         }
     }
 
@@ -77,16 +74,9 @@ nonisolated struct NextBrewProvider: TimelineProvider {
         NextBrewEntry(date: .now, content: readContent())
     }
 
-    // Opens the store every time, so that it isn't kept open while the app migrates it.
     @MainActor private static func readContent() -> NextBrewEntry.Content {
-        guard let container = ContainerFactory.openForReading() else { return .appNeeded }
-        do {
-            return try NextBrew(in: ModelContext(container)).map { .nextBrew($0) } ?? .nothingToBrew
-        } catch {
-            Logger(subsystem: Bundle.main.bundleIdentifier ?? "coffee-journey", category: "Widgets")
-                .error("Could not read the next brew: \(String(reflecting: error), privacy: .public)")
-            return .appNeeded
-        }
+        guard let nextBrew = WidgetStore.read(NextBrew.init(in:)) else { return .appNeeded }
+        return nextBrew.map { .nextBrew($0) } ?? .nothingToBrew
     }
 }
 
@@ -100,21 +90,13 @@ struct NextBrewWidgetView: View {
         Group {
             switch entry.content {
             case .nextBrew(let nextBrew): NextBrewDetails(nextBrew: nextBrew)
-            case .nothingToBrew: message("Brew a coffee to see it here.")
-            case .appNeeded: message("Open Coffee Journey to see your next brew here.")
+            case .nothingToBrew: WidgetMessage("Brew a coffee to see it here.")
+            case .appNeeded: WidgetMessage("Open Coffee Journey to see your next brew here.")
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         // The values are already large. Beyond this, the labels would push them out of the widget.
         .dynamicTypeSize(...(family == .systemSmall ? .xLarge : .xxxLarge))
-    }
-
-    private func message(_ text: LocalizedStringKey) -> some View {
-        Text(text)
-            .font(.footnote)
-            .foregroundStyle(.widgetLabel)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
@@ -174,10 +156,7 @@ private struct NextBrewDetails: View {
     }
 
     private func name(_ style: Font.TextStyle, lines: Int) -> some View {
-        Text(nextBrew.coffeeName)
-            .font(.system(style, design: .serif, weight: .semibold))
-            .lineLimit(lines)
-            .minimumScaleFactor(0.85)
+        WidgetCoffeeName(name: nextBrew.coffeeName, style: style, lines: lines)
     }
 
     private var noRecipe: some View {
@@ -203,7 +182,7 @@ private struct NextBrewDetails: View {
     private func cell(_ label: LocalizedStringKey, _ value: String, unit: String = "", size: CGFloat) -> some View {
         // One text with the space in the small font, so that value and unit stay close and shrink together.
         let unit = Text(unit.isEmpty ? "" : " \(unit)")
-            .font(.system(size: max(12, size * 0.42), weight: .medium, design: .rounded))
+            .font(.widgetUnit(valueSize: size))
             .foregroundStyle(.widgetLabel)
 
         return VStack(alignment: .leading, spacing: 0) {
@@ -211,19 +190,13 @@ private struct NextBrewDetails: View {
                 .font(.caption)
                 .foregroundStyle(.widgetLabel)
             Text("\(value)\(unit)")
-                .font(.system(size: size, weight: .semibold, design: .rounded))
+                .font(.widgetValue(size: size))
                 .minimumScaleFactor(0.7)
         }
         .lineLimit(1)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
-}
-
-
-private extension ShapeStyle where Self == Color {
-    /// Darker than `.secondary`, which is hard to read at this size in light mode.
-    static var widgetLabel: Color { .primary.opacity(0.6) }
 }
 
 
@@ -243,22 +216,6 @@ private struct StartLink: View {
                 .background(Color(.accent).opacity(renderingMode == .fullColor ? 1 : 0.25), in: .circle)
         }
         .accessibilityLabel("Start brew")
-    }
-}
-
-
-/// The warm corner light of the app's screens, sized for a widget.
-private struct WidgetCornerLight: View {
-    var body: some View {
-        Color(.secondarySystemGroupedBackground)
-            .overlay {
-                LinearGradient(colors: [Color(.roastMedium).opacity(0.10), Color(.roastMedium).opacity(0.02)],
-                               startPoint: .top, endPoint: .bottom)
-            }
-            .overlay {
-                RadialGradient(colors: [Color(.accent).opacity(0.18), .clear],
-                               center: .topLeading, startRadius: 0, endRadius: 260)
-            }
     }
 }
 

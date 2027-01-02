@@ -41,6 +41,11 @@ class Router {
         }
     }
 
+    /// A coffee is edited on a page instead of a sheet, so leaving it discards what was typed.
+    var isEditing: Bool {
+        path.contains { if case .editCoffee = $0 { true } else { false } }
+    }
+
     // Navigation methods
     func navigate(to route: Route) {
         path.append(route)
