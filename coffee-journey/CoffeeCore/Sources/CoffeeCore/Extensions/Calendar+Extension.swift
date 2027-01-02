@@ -1,0 +1,16 @@
+//
+//  Calendar+Extension.swift
+//  coffee-journey
+//
+
+import Foundation
+
+
+public extension Calendar {
+    /// The start of each of the next days. Widgets use it to plan for values that change with the day.
+    nonisolated func midnights(after date: Date, count: Int) -> [Date] {
+        let today = startOfDay(for: date)
+        // Not a multiple of 24 hours, because a day can be shorter or longer when the clocks change.
+        return (1...count).compactMap { self.date(byAdding: .day, value: $0, to: today) }.map(startOfDay)
+    }
+}
