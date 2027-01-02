@@ -17,7 +17,6 @@ struct CoffeeShelfEntryView: View {
     @ScaledMetric(relativeTo: .title3) private var bagHeight: CGFloat = 30
     @ScaledMetric(relativeTo: .body) private var emptyBagHeight: CGFloat = 22
 
-    private let bagAspectRatio: CGFloat = 22 / 30
     // Beyond this the bag would dominate the row at accessibility sizes.
     private let maxBagScale: CGFloat = 1.5
 
@@ -43,7 +42,7 @@ struct CoffeeShelfEntryView: View {
 
     private func bag(_ fill: CoffeeBagIndicator.Fill, height: CGFloat) -> some View {
         CoffeeBagIndicator(roast: coffee.roast, fill: fill)
-            .frame(width: height * bagAspectRatio, height: height)
+            .frame(height: height)
     }
 
     private var emptyDetails: some View {

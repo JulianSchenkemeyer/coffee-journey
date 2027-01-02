@@ -34,6 +34,7 @@ struct CoffeeBagIndicator: View {
                     .strokeBorder(roast.color, lineWidth: 1.5)
             }
         }
+        .aspectRatio(22 / 30, contentMode: .fit)
         .accessibilityHidden(true)
     }
 }

@@ -110,7 +110,8 @@ private struct FirstCoffee: View {
         if let item = items.first {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .top) {
-                    CoffeeBag(item: item, height: 34)
+                    CoffeeBagIndicator(roast: item.roast, fill: .level(item.fractionLeft))
+                        .frame(height: 34)
                     Spacer()
                     MoreCoffees(count: items.count - 1)
                 }
@@ -167,7 +168,8 @@ private struct CoffeeRows: View {
     // A coffee that is alone has room for more.
     private func row(_ item: CoffeeShelf.Item, isAlone: Bool) -> some View {
         HStack(spacing: 12) {
-            CoffeeBag(item: item, height: isAlone ? 44 : 30)
+            CoffeeBagIndicator(roast: item.roast, fill: .level(item.fractionLeft))
+                .frame(height: isAlone ? 44 : 30)
             VStack(alignment: .leading, spacing: 2) {
                 WidgetCoffeeName(name: item.name, style: isAlone ? .title3 : .subheadline, lines: isAlone ? 2 : 1)
                 if isAlone { detail(item.roaster) }
@@ -186,17 +188,6 @@ private struct CoffeeRows: View {
             .font(.caption)
             .foregroundStyle(.widgetLabel)
             .lineLimit(1)
-    }
-}
-
-
-private struct CoffeeBag: View {
-    let item: CoffeeShelf.Item
-    let height: CGFloat
-
-    var body: some View {
-        CoffeeBagIndicator(roast: item.roast, fill: .level(item.fractionLeft))
-            .frame(width: height * 22 / 30, height: height)
     }
 }
 
