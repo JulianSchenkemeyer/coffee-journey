@@ -1,0 +1,83 @@
+//
+//  MachineCare.swift
+//  coffee-journey
+//
+
+import Foundation
+import SwiftData
+
+
+/// All equipment with its use and last maintenance, in the order of a list to choose from. Holds plain
+/// values, because a widget shows them after its store is closed.
+public nonisolated struct MachineCare: Equatable, Sendable {
+    public struct Item: Equatable, Sendable {
+        public let name: String
+        public let brand: String
+        public let type: EquipmentType
+        /// `nil` if uses aren't counted (`Equipment.countsUses`). Without a maintenance, all uses so far.
+        public let usesSinceMaintenance: Int?
+        /// `nil` if uses aren't counted.
+        public let totalUses: Int?
+        /// `nil` if the equipment was never maintained.
+        public let lastMaintenance: Date?
+
+        public init(name: String, brand: String, type: EquipmentType, usesSinceMaintenance: Int?,
+                    totalUses: Int?, lastMaintenance: Date?) {
+            self.name = name
+            self.brand = brand
+            self.type = type
+            self.usesSinceMaintenance = usesSinceMaintenance
+            self.totalUses = totalUses
+            self.lastMaintenance = lastMaintenance
+        }
+
+        /// Calendar days, as on the page of the equipment. `nil` if it was never maintained.
+        public func daysSinceMaintenance(on date: Date, calendar: Calendar = .current) -> Int? {
+            lastMaintenance.flatMap {
+                calendar.dateComponents([.day], from: calendar.startOfDay(for: $0), to: calendar.startOfDay(for: date)).day
+            }.map { max(0, $0) }
+        }
+    }
+
+    /// Sorted by type, in the order of the shelf in the app, and then by name and brand.
+    public let items: [Item]
+
+    public init(items: [Item]) {
+        func order(_ item: Item) -> (Int, String, String) {
+            (EquipmentType.allCases.firstIndex(of: item.type) ?? 0, item.name, item.brand)
+        }
+        self.items = items.sorted { order($0) < order($1) }
+    }
+
+    @MainActor public init(in context: ModelContext) throws {
+        self.init(items: try context.fetch(FetchDescriptor<Equipment>()).map(Item.init))
+    }
+
+    /// The first one if several have the same name. `nil` if the equipment was deleted or renamed.
+    public func item(named name: String) -> Item? {
+        items.first { $0.name == name }
+    }
+
+    /// What to show until something is chosen: the grinder used most, because its dirt can't be seen.
+    /// Without one, the machine used most or the first equipment of the list. `nil` without equipment.
+    public var suggestion: Item? {
+        mostUsed(.grinder) ?? mostUsed(.machine) ?? items.first
+    }
+
+    private func mostUsed(_ type: EquipmentType) -> Item? {
+        items.filter { $0.type == type }.max { ($0.totalUses ?? 0) < ($1.totalUses ?? 0) }
+    }
+}
+
+private extension MachineCare.Item {
+    @MainActor init(_ equipment: Equipment) {
+        self.init(
+            name: equipment.name,
+            brand: equipment.brand,
+            type: equipment.type,
+            usesSinceMaintenance: equipment.countsUses ? equipment.usesSinceLastMaintenance ?? 0 : nil,
+            totalUses: equipment.countsUses ? equipment.totalUses ?? 0 : nil,
+            lastMaintenance: equipment.lastMaintenance
+        )
+    }
+}
