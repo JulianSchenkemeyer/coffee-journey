@@ -110,41 +110,14 @@ struct CoffeeShelfEntryView: View {
         let freshness = BeanFreshness(roastDate: roastDate)
 
         return HStack(spacing: 4) {
-            if let symbol = symbol(for: freshness.phase) {
+            if let symbol = freshness.symbol {
                 Image(systemName: symbol)
                     .imageScale(.small)
                     .accessibilityHidden(true)
             }
             Text(roastDate, format: Date.RelativeFormatStyle(allowedFields: [.day, .week], presentation: .numeric))
         }
-        .foregroundStyle(color(for: freshness))
-    }
-
-    private func symbol(for phase: BeanFreshness.Phase) -> String? {
-        switch phase {
-        case .resting: CJSymbol.Freshness.resting
-        case .peak: CJSymbol.Freshness.peak
-        case .good: nil
-        case .fading: CJSymbol.Freshness.fading
-        case .stale: CJSymbol.Freshness.stale
-        }
-    }
-
-    private func color(for freshness: BeanFreshness) -> Color {
-        switch freshness.phase {
-        case .resting: .semanticWarning
-        case .peak: .semanticPositive
-        case .good: .secondary
-        case .fading:
-            // Deepens towards stale.
-            switch freshness.days {
-            case ..<45: .semanticNegative.opacity(0.4)
-            case ..<60: .semanticNegative.opacity(0.5)
-            case ..<68: .semanticNegative.opacity(0.75)
-            default: .semanticNegative
-            }
-        case .stale: .semanticNegative
-        }
+        .foregroundStyle(freshness.color)
     }
 }
 
