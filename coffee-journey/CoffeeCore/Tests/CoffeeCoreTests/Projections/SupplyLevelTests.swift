@@ -60,4 +60,9 @@ struct SupplyLevelTests {
 
         #expect(level.amountAtRefill == 350)
     }
+
+    @Test func `the supply is low below a fifth`() {
+        #expect(SupplyLevel.isLow(0.19))
+        #expect(!SupplyLevel.isLow(0.2))
+    }
 }

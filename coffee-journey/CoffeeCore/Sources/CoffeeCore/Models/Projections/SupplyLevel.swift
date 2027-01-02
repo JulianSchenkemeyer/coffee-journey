@@ -24,4 +24,9 @@ public struct SupplyLevel {
         self.amountAtRefill = amountLeft + usedSinceRefill
         self.fraction = amountLeft / amountAtRefill
     }
+
+    /// Whether so few beans are left that the shelf warns about it.
+    public static func isLow(_ fraction: Double) -> Bool {
+        fraction < CoffeeConstants.Amount.lowLevelFraction
+    }
 }

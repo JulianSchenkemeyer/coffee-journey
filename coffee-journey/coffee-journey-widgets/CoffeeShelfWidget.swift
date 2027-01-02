@@ -313,7 +313,7 @@ private struct MoreCoffees: View {
 private extension CoffeeShelf.Item {
     var url: URL { AppLink.coffee(roaster: roaster, name: name).url }
 
-    var isLow: Bool { fractionLeft < CoffeeConstants.Amount.lowLevelFraction }
+    var isLow: Bool { SupplyLevel.isLow(fractionLeft) }
 
     var grams: String { amountLeft.formatted(.number.precision(.fractionLength(0))) }
 

@@ -28,7 +28,7 @@ struct CoffeeShelfEntryView: View {
 
             HStack(spacing: 12) {
                 bag(.level(fraction), height: min(bagHeight, 30 * maxBagScale))
-                details(isLow: fraction < CoffeeConstants.Amount.lowLevelFraction)
+                details(isLow: SupplyLevel.isLow(fraction))
             }
             .accessibilityElement(children: .combine)
             .accessibilityValue(Text(fraction, format: .percent.precision(.fractionLength(0))))
