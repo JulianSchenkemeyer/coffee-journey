@@ -13,14 +13,24 @@ struct AppLinkHandlerTests {
     private let context: ModelContext
     private let useCases: UseCases
     private let sheetCoordinator = SheetCoordinator()
+    private let tabCoordinator = TabCoordinator()
 
     init() {
         context = ModelContext(ContainerFactory.createInMemory())
         useCases = UseCaseFactory.makeAll(context: context)
     }
 
+    private func follow(_ link: AppLink, isAlertOpen: Bool = false) throws {
+        try AppLinkOpener(sheetCoordinator: sheetCoordinator, tabCoordinator: tabCoordinator,
+                          context: context, isAlertOpen: isAlertOpen).open(link)
+    }
+
     private func addCoffee(_ name: String) throws -> Coffee {
-        try useCases.coffee.create(CoffeeDraft(name: name, roaster: "Roaster").createRequest)
+        try addCoffee(name, roaster: "Roaster")
+    }
+
+    private func addCoffee(_ name: String, roaster: String) throws -> Coffee {
+        try useCases.coffee.create(CoffeeDraft(name: name, roaster: roaster).createRequest)
     }
 
     private func brew(_ coffee: Coffee) async throws {
@@ -34,7 +44,7 @@ struct AppLinkHandlerTests {
         try await brew(coffees[0])
         try await brew(coffees[1])
 
-        try sheetCoordinator.open(.nextBrew, in: context)
+        try follow(.nextBrew)
 
         guard case .brew(let coffee, let recipe) = sheetCoordinator.activeSheet else {
             Issue.record("The brew form is not open")
@@ -50,7 +60,7 @@ struct AppLinkHandlerTests {
         try await brew(addCoffee("Brewed last"))
         sheetCoordinator.present(.brew(open, nil))
 
-        try sheetCoordinator.open(.nextBrew, in: context)
+        try follow(.nextBrew)
 
         guard case .brew(let coffee, _) = sheetCoordinator.activeSheet else {
             Issue.record("The brew form is not open")
@@ -62,8 +72,80 @@ struct AppLinkHandlerTests {
     @Test func `nothing opens without a coffee to brew`() throws {
         _ = try addCoffee("Never brewed")
 
-        try sheetCoordinator.open(.nextBrew, in: context)
+        try follow(.nextBrew)
 
         #expect(sheetCoordinator.activeSheet == nil)
+    }
+
+    @Test func `the link to a coffee opens its page on the Coffee tab`() throws {
+        _ = try addCoffee("Same name", roaster: "Other roaster")
+        _ = try addCoffee("Other name", roaster: "Roaster")
+        let coffee = try addCoffee("Same name", roaster: "Roaster")
+        tabCoordinator.selectedTab = .stats
+
+        try follow(.coffee(roaster: "Roaster", name: "Same name"))
+
+        #expect(tabCoordinator.selectedTab == .coffee)
+        #expect(tabCoordinator.coffeeRouter.selection == .coffeeDetails(coffee))
+        #expect(sheetCoordinator.activeSheet == nil)
+    }
+
+    @Test func `the link to a coffee replaces the page of another one`() throws {
+        let other = try addCoffee("Other")
+        let coffee = try addCoffee("Coffee")
+        tabCoordinator.coffeeRouter.selection = .coffeeDetails(other)
+        tabCoordinator.coffeeRouter.path = [.brewHistory(other, nil)]
+
+        try follow(.coffee(roaster: "Roaster", name: "Coffee"))
+
+        #expect(tabCoordinator.coffeeRouter.selection == .coffeeDetails(coffee))
+        #expect(tabCoordinator.coffeeRouter.path.isEmpty)
+    }
+
+    @Test func `the link to a coffee leaves an open sheet as it is`() throws {
+        _ = try addCoffee("Coffee")
+        sheetCoordinator.present(.addCoffee)
+        tabCoordinator.selectedTab = .equipment
+
+        try follow(.coffee(roaster: "Roaster", name: "Coffee"))
+
+        #expect(sheetCoordinator.activeSheet?.id == "addCoffee")
+        #expect(tabCoordinator.selectedTab == .equipment)
+        #expect(tabCoordinator.coffeeRouter.selection == nil)
+    }
+
+    @Test func `the link to a coffee leaves an open edit screen as it is`() throws {
+        let edited = try addCoffee("Being edited")
+        _ = try addCoffee("Coffee")
+        tabCoordinator.coffeeRouter.selection = .coffeeDetails(edited)
+        tabCoordinator.coffeeRouter.path = [.editCoffee(edited)]
+
+        try follow(.coffee(roaster: "Roaster", name: "Coffee"))
+
+        #expect(tabCoordinator.coffeeRouter.selection == .coffeeDetails(edited))
+        #expect(tabCoordinator.coffeeRouter.path == [.editCoffee(edited)])
+    }
+
+    @Test func `the link to a coffee leaves the page below an open alert as it is`() throws {
+        let other = try addCoffee("Other")
+        _ = try addCoffee("Coffee")
+        tabCoordinator.coffeeRouter.selection = .coffeeDetails(other)
+
+        try follow(.coffee(roaster: "Roaster", name: "Coffee"), isAlertOpen: true)
+
+        #expect(tabCoordinator.coffeeRouter.selection == .coffeeDetails(other))
+    }
+
+    @Test func `the link to a coffee that no longer exists changes nothing`() throws {
+        let other = try addCoffee("Other")
+        tabCoordinator.selectedTab = .equipment
+        tabCoordinator.coffeeRouter.selection = .coffeeDetails(other)
+        tabCoordinator.coffeeRouter.path = [.brewHistory(other, nil)]
+
+        try follow(.coffee(roaster: "Roaster", name: "Deleted"))
+
+        #expect(tabCoordinator.selectedTab == .equipment)
+        #expect(tabCoordinator.coffeeRouter.selection == .coffeeDetails(other))
+        #expect(tabCoordinator.coffeeRouter.path == [.brewHistory(other, nil)])
     }
 }

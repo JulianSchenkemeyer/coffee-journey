@@ -29,7 +29,7 @@ struct ContentView: View {
                     }
                 }
             }
-            .handlesAppLinks()
+            .handlesAppLinks(tabCoordinator: tabCoordinator)
         }
     }
 }

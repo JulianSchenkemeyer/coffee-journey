@@ -68,12 +68,13 @@ No step changes the schema, and the widget only reads the store ([ADR 0012](../d
 
 ## Step 2: Open a coffee from a link
 
-- [ ] Add a case for a coffee to `AppLink`, as decided in step 0. Names can contain spaces, umlauts, `&` or `/`, so build and read the URL with `URLComponents`.
-- [ ] Give `ContentView` a selected tab. So far no code can switch tabs, and the link has to open the Coffee tab from everywhere.
-- [ ] Open the page through the router of the Coffee tab ([ADR 0006](../decisions/0006-present-screens-through-coordinators-and-routers.md)): select the coffee and remove the pages on top of it.
-- [ ] `SheetCoordinator.open(_:in:)` only knows sheets. Move the handling of links to a place that can reach the sheets, the tab and the router, and keep the one rule for open sheets there.
-- [ ] Do nothing except open the app if a sheet is open, a coffee is being edited, or the coffee no longer exists.
-- [ ] Add tests, and prove for each that it can fail:
+- [x] Add a case for a coffee to `AppLink`, as decided in step 0. Names can contain spaces, umlauts, `&` or `/`, so build and read the URL with `URLComponents`.
+- [x] Give `ContentView` a selected tab. So far no code can switch tabs, and the link has to open the Coffee tab from everywhere.
+- [x] Open the page through the router of the Coffee tab ([ADR 0006](../decisions/0006-present-screens-through-coordinators-and-routers.md)): select the coffee and remove the pages on top of it.
+- [x] `SheetCoordinator.open(_:in:)` only knows sheets. Move the handling of links to a place that can reach the sheets, the tab and the router, and keep the one rule for open sheets there.
+- [x] Do nothing except open the app if a sheet is open, a coffee is being edited, an alert is open, or the coffee no longer exists.
+  - **Result:** the alert was added after a check in the simulator. The alert to delete a recipe stayed open above the page of another coffee.
+- [x] Add tests, and prove for each that it can fail:
   - a link survives being written and read, also with special characters in the name
   - the right coffee opens if two coffees share the name or the roaster
   - the Coffee tab is selected, and pages on top of the coffee are gone
