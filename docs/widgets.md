@@ -50,7 +50,7 @@ If the rating page is never reached, there is no reminder. The Live Activity on 
 
 **Purpose:** know what is there, how much is left and what to use up first. Beans are kept in containers without a label, so the widget acts as the label.
 
-- Shows the name, brews left and age of each coffee, with a symbol for the freshness. The grams are only shown if there is a single coffee, or if it was never brewed. Brews left matter more than grams.
+- Shows the name, brews left and age of each coffee, with a symbol for the freshness. A coffee that was never brewed shows its grams instead of the brews left. Medium shows both if there is a single coffee. Brews left matter more than grams.
 - Starts with the oldest roast, because it should be used up first.
 - Small shows only this coffee. Medium shows up to three, or two and how many are missing.
 - Shows only coffees that are not empty.
