@@ -60,11 +60,11 @@ No step changes the schema, and the widget only reads the store ([ADR 0012](../d
 
 ## Step 1: Derive the facts
 
-- [ ] Add `CoffeeFact` to `Models/Projections/` in `CoffeeCore`. A fact has a kind, its values and its time span, without any text. Like the other projections for widgets, it holds plain values that outlive the store.
-- [ ] Take the values from `BrewStatistics`, so that they can't differ from the Stats tab. Load only the brews of the time span that a fact needs.
-- [ ] Calculate the facts for a given date. The time span moves with the day, so a fact prepared for next Tuesday can have another value than today.
-- [ ] Choose the fact of a day at random, with the day as the seed. Put all facts in a random order and take the first one with enough data, so that each of them has the same chance.
-- [ ] Add tests, and prove for each that it can fail:
+- [x] Add `CoffeeFact` to `Models/Projections/` in `CoffeeCore`. A fact has a kind, its values and its time span, without any text. Like the other projections for widgets, it holds plain values that outlive the store.
+- [x] Take the values from `BrewStatistics`, so that they can't differ from the Stats tab. Load only the brews of the time span that a fact needs.
+- [x] Calculate the facts for a given date. The time span moves with the day, so a fact prepared for next Tuesday can have another value than today.
+- [x] Choose the fact of a day at random, with the day as the seed. Put all facts in a random order and take the first one with enough data, so that each of them has the same chance.
+- [x] Add tests, and prove for each that it can fail:
   - each fact has the value of `BrewStatistics` for its time span
   - the same day always has the same fact, at any time of the day and after another brew
   - every fact has about the same chance, also if some are left out
