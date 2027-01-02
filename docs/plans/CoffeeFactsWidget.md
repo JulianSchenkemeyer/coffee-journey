@@ -134,7 +134,7 @@ No step changes the schema, and the widget only reads the store ([ADR 0012](../d
 
 ## Step 5: Check on the device
 
-- [ ] Run all tests in debug and release, and the release build, with the commands from the [architecture page](../architecture.md#tests-previews-and-sample-data).
+- [x] Run all tests in debug and release, and the release build, with the commands from the [architecture page](../architecture.md#tests-previews-and-sample-data).
 - [ ] Install the app on the iPhone over the current one, and repeat the checks of step 3 with the real data.
 - [ ] Keep the widget on the Home Screen for a week, and see whether the facts stay interesting.
 
