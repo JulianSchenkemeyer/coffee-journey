@@ -46,7 +46,7 @@ No step changes the schema.
 
 ## Step 1: Derive the values
 
-- [ ] Add a projection to `Models/Projections/` in `CoffeeCore`, with plain values like `NextBrew` and `CoffeeShelf`:
+- [x] Add a projection to `Models/Projections/` in `CoffeeCore`, with plain values like `NextBrew` and `CoffeeShelf`:
 
   | Value | Source |
   | --- | --- |
@@ -55,10 +55,10 @@ No step changes the schema.
   | Last maintenance | `lastMaintenance`. Missing if there was none |
   | Total uses | `totalUses`. Missing if uses aren't counted |
 
-- [ ] Keep the date of the last maintenance, and calculate the days since then for a given date, because they change every day.
-- [ ] Don't use `EquipmentStatistics`. It goes through all brews, and the widget needs none of its other numbers.
-- [ ] Hold all equipment in the order of the list to choose from: by type, name and then brand. Find one by its name, and the one for a new widget as decided in step 0.
-- [ ] Add tests, and prove for each that it can fail:
+- [x] Keep the date of the last maintenance, and calculate the days since then for a given date, because they change every day.
+- [x] Don't use `EquipmentStatistics`. It goes through all brews, and the widget needs none of its other numbers.
+- [x] Hold all equipment in the order of the list to choose from: by type, name and then brand. Find one by its name, and the one for a new widget as decided in step 0.
+- [x] Add tests, and prove for each that it can fail:
   - the values equal those on the page of the equipment
   - equipment without counted uses has no uses, only the date
   - equipment that was never maintained has no date
