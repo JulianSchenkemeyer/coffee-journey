@@ -39,8 +39,11 @@ No step changes the schema.
   - **Decision:** all kinds of equipment can be chosen. Without a count, the widget shows only the days since the last maintenance.
 - [x] **Where does a tap lead?**
   - **Decision:** to the page of the equipment.
-- [ ] **Which sizes and layout?** Decide with the prototypes in step 4.
-  - **Suggestion:** only small. The concept places several of them next to each other, and there are only three values.
+- [x] **Which sizes and layout?** Decided with the prototypes in step 4.
+  - **Decision:** only small, laid out like the equipment page: the name, one large number with what it counts below, and the date of the last maintenance.
+  - **The other prototypes** were like the small Coffee Shelf, which was the fullest, and like Next Brew, which left gaps for equipment without a count.
+- [x] **Which number is shown?**
+  - **Decision:** a setting of the widget, "Show", switches between the uses since the last maintenance and the total uses. New widgets show the uses since the last maintenance. Equipment without a count shows the days with either choice.
 
 **Outcome:** the questions have an answer.
 
@@ -106,18 +109,20 @@ Build this with a plain layout first. It is the part with the most unknowns, bec
 
 ## Step 4: Finish the widget
 
-- [ ] Build a prototype of the layout with sample data: a grinder, a machine with four-digit total uses, a kettle and equipment that was never maintained. Look at one alone and at two next to each other, and decide together before finishing the widget.
+- [x] Build a prototype of the layout with sample data: a grinder, a machine with four-digit total uses, a kettle and equipment that was never maintained. Look at one alone and at two next to each other, and decide together before finishing the widget.
   - The number since the last maintenance is the main value. It must be clear what it counts.
   - Use the name, number and label styles from `WidgetStyle.swift`, and the symbols of the equipment types from the app.
-- [ ] Prepare the timeline for the next 7 days with an entry at each midnight, if the widget shows days or "3 weeks ago". Calculate them from the date of the entry, as in Coffee Shelf.
+- [ ] Add the setting "Show" to the configuration, and decide in `CoffeeCore` which number a piece of equipment shows.
+- [ ] Show the last maintenance as a date such as "10 Dec", and add the year once it is a year ago or more.
+- [ ] Prepare the timeline for the next 7 days with an entry at each midnight. Calculate the days from the date of the entry, as in Coffee Shelf.
 - [ ] Link the widget to the page of its equipment.
 - [ ] Show the content for each state:
 
   | State | Content |
   | --- | --- |
-  | Machine or grinder | Uses since the last maintenance, its date and the total uses |
+  | Machine or grinder | Uses since the last maintenance or total uses, and the date of the last maintenance |
   | Kettle or milk frother | Days since the last maintenance and its date |
-  | Never maintained | "Never maintained", with the uses so far if they are counted |
+  | Never maintained | "Never maintained", with the uses so far or total uses if they are counted |
   | No equipment in the app | A hint to add some |
   | Chosen equipment deleted or renamed | The request to configure the widget, and how: touch and hold it |
   | Store can't be read | The request to open the app |
