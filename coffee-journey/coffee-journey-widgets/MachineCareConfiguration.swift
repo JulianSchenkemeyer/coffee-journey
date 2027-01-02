@@ -47,11 +47,27 @@ struct EquipmentEntity: AppEntity {
     private let detail: String
     private let symbol: String?
 
-    /// `item` is `nil` if there is no equipment with this name.
-    @MainActor init(name: String, item: MachineCare.Item?) {
-        id = name
-        symbol = item?.type.symbol
-        detail = item.map { [$0.type.description.capitalized, $0.brand].filter { !$0.isEmpty }.joined(separator: " · ") } ?? "Not found"
+    @MainActor init(_ item: MachineCare.Item) {
+        id = item.name
+        symbol = item.type.symbol
+        detail = [item.type.description.capitalized, item.brand].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    @MainActor init(_ choice: MachineCare.StoredChoice) {
+        switch choice.status {
+        case .found(let item):
+            self.init(item)
+        case .notFound:
+            self.init(id: choice.name, detail: "Not found", symbol: nil)
+        case .unknown:
+            self.init(id: choice.name, detail: "Open Coffee Journey first", symbol: nil)
+        }
+    }
+
+    private init(id: String, detail: String, symbol: String?) {
+        self.id = id
+        self.detail = detail
+        self.symbol = symbol
     }
 
     var displayRepresentation: DisplayRepresentation {
@@ -60,14 +76,12 @@ struct EquipmentEntity: AppEntity {
 }
 
 struct EquipmentQuery: EntityQuery {
-    /// Returns an entity for every name, also for deleted and renamed equipment. iOS would drop the
-    /// choice otherwise, and the widget couldn't tell it from one where nothing was chosen yet.
+    /// Must return an entity for every name, see `MachineCare.storedChoices(named:in:)`.
     @MainActor func entities(for names: [String]) async throws -> [EquipmentEntity] {
-        let machineCare = WidgetStore.read(MachineCare.init(in:))
-        return names.map { EquipmentEntity(name: $0, item: machineCare?.item(named: $0)) }
+        MachineCare.storedChoices(named: names, in: WidgetStore.read(MachineCare.init(in:))).map(EquipmentEntity.init)
     }
 
     @MainActor func suggestedEntities() async throws -> [EquipmentEntity] {
-        (WidgetStore.read(MachineCare.init(in:))?.choices ?? []).map { EquipmentEntity(name: $0.name, item: $0) }
+        (WidgetStore.read(MachineCare.init(in:))?.choices ?? []).map(EquipmentEntity.init)
     }
 }
