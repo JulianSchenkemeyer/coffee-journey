@@ -37,9 +37,13 @@ No step changes the schema, and the widget only reads the store ([ADR 0012](../d
   - **A new ID in the model** would be the cleanest, but needs a new schema version and a migration of the real data.
 - [x] **What if there are more coffees than rows?**
   - **Decision:** show the first ones in the chosen order and "+2 more" below. Usually there are one to three coffees, so this is rare.
-- [ ] **Which sizes?** Left open until the prototype in step 4.
+- [x] **Which layout and sizes?** Decided with the prototypes in step 4.
+  - **Decision:** rows like the shelf in the app, in small and medium. They come closest to the experience in the app and reuse its visual language.
+  - **Small** shows only the coffee to use up first. **Medium** shows up to three, or two and "+2 more".
+  - **Large** was left out, because it is mostly empty with the usual one to three coffees.
+  - The alternatives were labels that fill like a container, and rows that start with a large number.
 
-**Outcome:** the questions have an answer, except for the sizes.
+**Outcome:** the questions have an answer.
 
 ## Step 1: Derive the values
 
@@ -104,15 +108,15 @@ No step changes the schema, and the widget only reads the store ([ADR 0012](../d
 
 ## Step 4: Build the widget
 
-- [ ] Build a prototype of the layout with sample data, in small, medium and large. Look at them with one, two, three and five coffees and decide together which sizes to offer, before finishing the widget.
+- [x] Build a prototype of the layout with sample data, in small, medium and large. Look at them with one, two, three and five coffees and decide together which sizes to offer, before finishing the widget.
   - Each row needs the name, the brews left and the freshness. Grams only fit if there is room.
   - Rows must be easy to hit, at least 44 points high. That leaves about two to three rows in medium.
   - Small could show only the first coffee, or up to two with less detail.
-- [ ] Add `CoffeeShelfWidget` with the kind `coffee-shelf`, in the chosen sizes.
-- [ ] Prepare the timeline for the next 7 days, with a new entry at each midnight, because the freshness changes with the day. WidgetKit then asks for new entries. A save in the app still reloads the widget right away.
-- [ ] Calculate the age of the beans from the date of the entry. The relative date format of the app counts from the current time, but WidgetKit draws the entries in advance.
-- [ ] Link each row to its coffee. A tap next to the rows only opens the app.
-- [ ] Show the content for each state:
+- [x] Add `CoffeeShelfWidget` with the kind `coffee-shelf`, in the chosen sizes.
+- [x] Prepare the timeline for the next 7 days, with a new entry at each midnight, because the freshness changes with the day. WidgetKit then asks for new entries. A save in the app still reloads the widget right away.
+- [x] Calculate the age of the beans from the date of the entry. The relative date format of the app counts from the current time, but WidgetKit draws the entries in advance.
+- [x] Link each row to its coffee. A tap next to the rows only opens the app.
+- [x] Show the content for each state:
 
   | State | Content |
   | --- | --- |
@@ -123,10 +127,10 @@ No step changes the schema, and the widget only reads the store ([ADR 0012](../d
   | No beans left | A hint to refill or add a coffee |
   | Store can't be read | The request to open the app |
 
-- [ ] Show the stored data in the widget gallery, or a sample if the shelf is empty.
-- [ ] Don't rely on color alone for freshness and low supply. Tinted widgets lose their colors, so the symbols have to be enough.
-- [ ] Give each row one label for VoiceOver.
-- [ ] Add previews for every state and a long coffee name. Render each one and look at it, also in dark mode, tinted and with large text.
+- [x] Show the stored data in the widget gallery, or a sample if the shelf is empty.
+- [x] Don't rely on color alone for freshness and low supply. Tinted widgets lose their colors, so the symbols have to be enough.
+- [x] Give each row one label for VoiceOver.
+- [x] Add previews for every state and a long coffee name. Render each one and look at it, also in dark mode, tinted and with large text.
 
 **Verify:** in a simulator with sample data, in this order:
 
