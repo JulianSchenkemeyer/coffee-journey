@@ -115,7 +115,6 @@ private struct FirstCoffee: View {
                     Spacer()
                     MoreCoffees(count: items.count - 1)
                 }
-                .accessibilityHidden(true)
                 Spacer(minLength: 4)
                 VStack(alignment: .leading, spacing: 0) {
                     WidgetCoffeeName(name: item.name, style: .subheadline, lines: 2)
