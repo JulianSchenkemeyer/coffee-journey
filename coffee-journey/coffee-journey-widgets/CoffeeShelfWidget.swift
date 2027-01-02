@@ -315,7 +315,14 @@ private extension CoffeeShelf.Item {
 
     var isLow: Bool { SupplyLevel.isLow(fractionLeft) }
 
-    var grams: String { amountLeft.formatted(.number.precision(.fractionLength(0))) }
+    var grams: String { amountLeft.formatted(Self.gramsFormat) }
+
+    var spokenGrams: String {
+        Measurement(value: amountLeft, unit: UnitMass.grams)
+            .formatted(.measurement(width: .wide, usage: .asProvided, numberFormatStyle: Self.gramsFormat))
+    }
+
+    private static var gramsFormat: FloatingPointFormatStyle<Double> { .number.precision(.fractionLength(0...1)) }
 
     /// WidgetKit draws the entries in advance, so the age counts to the date of the entry.
     func freshness(on date: Date) -> BeanFreshness? {
@@ -327,7 +334,7 @@ private extension CoffeeShelf.Item {
         if let brewsLeft {
             parts.append(Text("about ^[\(brewsLeft) brew](inflect: true) left"))
         } else {
-            parts.append(Text("^[\(Int(amountLeft.rounded())) gram](inflect: true) left"))
+            parts.append(Text("\(spokenGrams) left"))
         }
         if isLow { parts.append(Text("running low")) }
         if let freshness = freshness(on: date) {
