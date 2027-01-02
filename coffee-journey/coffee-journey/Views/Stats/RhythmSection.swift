@@ -81,24 +81,6 @@ struct RhythmSection: View {
 }
 
 
-/// Hours of the day as times on a fixed day in UTC, where no clock change can merge or skip
-/// an hour. Views that show them set this calendar's time zone in the environment, so
-/// 09:00 stays 09:00.
-private enum ClockHour {
-    static let calendar: Calendar = {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = .gmt
-        return calendar
-    }()
-
-    static let format = Date.FormatStyle.dateTime.hour().minute()
-
-    static func date(_ hour: Int) -> Date {
-        Date(timeIntervalSinceReferenceDate: Double(hour) * 60 * 60)
-    }
-}
-
-
 /// Brews per hour, limited to the hours around the first and last brew time so the
 /// bars aren't lost in a day of empty hours.
 private struct TimeOfDayChart: View {
