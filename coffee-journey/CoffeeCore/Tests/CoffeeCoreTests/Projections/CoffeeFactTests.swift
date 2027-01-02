@@ -64,45 +64,50 @@ struct CoffeeFactTests {
         try CoffeeFact.ofDay(date, in: context, calendar: calendar)
     }
 
-    /// The facts that come up in the days around now. The brews stay in the same time spans.
-    private func facts(among count: Int = 400, from stats: [StatsPeriod: BrewStatistics]) -> [CoffeeFact] {
-        (0..<count).compactMap { offset in
-            CoffeeFact.Kind.shuffled(for: date(daysAgo: offset), calendar: calendar).lazy
-                .compactMap { kind in stats[kind.period].flatMap { CoffeeFact(kind, from: $0) } }.first
-        }
-    }
-
-    private func statistics() throws -> [StatsPeriod: BrewStatistics] {
-        let brews = try context.fetch(FetchDescriptor<Brew>())
-        return Dictionary(uniqueKeysWithValues: StatsPeriod.allCases.map {
-            ($0, BrewStatistics(brews: brews, refills: [], period: $0, now: now, calendar: calendar))
-        })
-    }
-
     private func fact(_ kind: CoffeeFact.Kind) throws -> CoffeeFact? {
-        try statistics()[kind.period].flatMap { CoffeeFact(kind, from: $0) }
+        try CoffeeFact(kind, on: now, in: context, calendar: calendar)
+    }
+
+    /// How often each kind is chosen on this many days, if only these kinds have enough data.
+    private func chosenCounts(among available: [CoffeeFact.Kind], days: Int) -> [CoffeeFact.Kind: Int] {
+        // The value tells the kinds apart.
+        let facts = Dictionary(uniqueKeysWithValues: available.enumerated().map { ($1, CoffeeFact.brews($0)) })
+        let chosen = (0..<days).compactMap { day in
+            CoffeeFact.firstAvailable(on: date(daysAgo: day), calendar: calendar) { facts[$0] }
+        }
+        return facts.mapValues { fact in chosen.count { $0 == fact } }
     }
 
     // MARK: Values
 
-    @Test func `each fact has the value of its time span`() throws {
-        try insertBrewsForEveryFact()
-
-        #expect(try fact(.brews) == .brews(4))
-        #expect(try fact(.favoriteCoffee) == .favoriteCoffee(roaster: "Small", name: "Recent", brewCount: 3))
-        #expect(try fact(.peakHour) == .peakHour(9))
-        #expect(try fact(.differentCoffees) == .differentCoffees(2))
-        #expect(try fact(.beansUsed) == .beansUsed(grams: 172))
-        #expect(try fact(.favoriteRoaster) == .favoriteRoaster("Big", brewCount: 6))
-        #expect(try fact(.busiestDay) == .busiestDay(date(daysAgo: 100, hour: 0), brewCount: 5))
-        #expect(try fact(.allBrews) == .allBrews(11))
+    /// The values of `insertBrewsForEveryFact`.
+    private var expectedFacts: [CoffeeFact.Kind: CoffeeFact] {
+        [
+            .brews: .brews(4),
+            .favoriteCoffee: .favoriteCoffee("Recent", brewCount: 3),
+            .peakHour: .peakHour(9),
+            .differentCoffees: .differentCoffees(2),
+            .beansUsed: .beansUsed(grams: 172),
+            .favoriteRoaster: .favoriteRoaster("Big", brewCount: 6),
+            .busiestDay: .busiestDay(date(daysAgo: 100, hour: 0), brewCount: 5),
+            .allBrews: .allBrews(11)
+        ]
     }
 
     @Test(arguments: CoffeeFact.Kind.allCases)
-    func `a fact knows its kind`(_ kind: CoffeeFact.Kind) throws {
+    func `each fact has the value of its time span`(_ kind: CoffeeFact.Kind) throws {
         try insertBrewsForEveryFact()
 
-        #expect(try fact(kind)?.kind == kind)
+        #expect(try fact(kind) == expectedFacts[kind])
+    }
+
+    @Test func `brews after the day don't count`() throws {
+        insertBrews(4, daysAgo: 0, hour: 23)
+        insertBrews(3, daysAgo: -1, hour: 0)
+        try context.save()
+
+        #expect(try fact(.allBrews) == .allBrews(4))
+        #expect(try fact(.brews) == .brews(4))
     }
 
     // MARK: Too little data
@@ -144,19 +149,25 @@ struct CoffeeFactTests {
 
     // MARK: Fact of the day
 
-    @Test func `the fact stays the same all day, also after another brew`() throws {
+    @Test func `each day has the first fact of its random order`() throws {
         try insertBrewsForEveryFact()
+        // The brews stay in the same time spans on all of these days.
+        let days = (0..<25).map { date(daysAgo: -$0) }
+        let kinds = days.compactMap { CoffeeFact.Kind.shuffled(for: $0, calendar: calendar).first }
+        #expect(Set(kinds).count == CoffeeFact.Kind.allCases.count)
 
-        for day in 0..<20 {
-            let morning = try factOfDay(date(daysAgo: -day, hour: 0))
-            #expect(morning != nil)
-            #expect(try factOfDay(date(daysAgo: -day, hour: 23)) == morning)
-        }
+        #expect(try days.map(factOfDay) == kinds.map { expectedFacts[$0] })
+    }
 
-        let before = try (0..<20).map { try factOfDay(date(daysAgo: -$0))?.kind }
+    @Test func `the fact stays the same after another brew`() throws {
+        insertBrews(4, daysAgo: 800)
+        try context.save()
+        #expect(try factOfDay(now) == .allBrews(4))
+
         insertBrews(1, daysAgo: 0)
         try context.save()
-        #expect(try (0..<20).map { try factOfDay(date(daysAgo: -$0))?.kind } == before)
+
+        #expect(try factOfDay(now) == .allBrews(5))
     }
 
     @Test(arguments: ["GMT", "Europe/Berlin", "America/New_York", "Pacific/Auckland"])
@@ -174,23 +185,16 @@ struct CoffeeFactTests {
         }
     }
 
-    @Test func `every fact has about the same chance`() throws {
-        try insertBrewsForEveryFact()
+    @Test func `every fact has about the same chance`() {
+        let counts = chosenCounts(among: CoffeeFact.Kind.allCases, days: 8000)
 
-        let counts = Dictionary(grouping: facts(among: 8000, from: try statistics()), by: \.kind).mapValues(\.count)
-
-        for kind in CoffeeFact.Kind.allCases {
-            #expect(850...1150 ~= counts[kind] ?? 0, "\(kind)")
-        }
+        #expect(counts.count == 8)
+        #expect(counts.values.allSatisfy { 850...1150 ~= $0 })
     }
 
-    @Test func `the chance stays the same for all others if a fact is skipped`() throws {
-        // Brews without a coffee: no favorites and no different coffees.
-        insertBrews(4, daysAgo: 1)
+    @Test func `the chance stays the same for all others if a fact is skipped`() {
+        let counts = chosenCounts(among: [.brews, .peakHour, .beansUsed, .busiestDay, .allBrews], days: 5000)
 
-        let counts = Dictionary(grouping: facts(among: 5000, from: try statistics()), by: \.kind).mapValues(\.count)
-
-        #expect(Set(counts.keys) == [.brews, .peakHour, .beansUsed, .busiestDay, .allBrews])
         #expect(counts.values.allSatisfy { 850...1150 ~= $0 })
     }
 

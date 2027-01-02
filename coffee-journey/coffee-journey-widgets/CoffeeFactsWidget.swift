@@ -200,7 +200,7 @@ private extension CoffeeFact {
     var detail: LocalizedStringKey {
         switch self {
         case .brews: "in the last month"
-        case .favoriteCoffee(_, _, let brewCount): "\(brewCount) brews in the last month"
+        case .favoriteCoffee(_, let brewCount): "\(brewCount) brews in the last month"
         case .peakHour: "most brews in the last month"
         case .differentCoffees, .beansUsed: "in the last 12 months"
         case .favoriteRoaster(_, let brewCount): "\(brewCount) brews in the last 12 months"
@@ -232,7 +232,7 @@ private extension CoffeeFact {
     var value: String {
         switch self {
         case .brews(let count), .differentCoffees(let count), .allBrews(let count): StatsFormat.count(count)
-        case .favoriteCoffee(_, let name, _): name
+        case .favoriteCoffee(let name, _): name
         case .favoriteRoaster(let roaster, _): roaster
         case .peakHour(let hour): ClockHour.text(hour).unbroken
         case .beansUsed(let grams): StatsFormat.mass(grams: grams).unbroken
@@ -254,8 +254,8 @@ private extension CoffeeFactsEntry {
         let day = Calendar.current.date(from: DateComponents(year: 2026, month: 9, day: 28)) ?? .now
         let facts: [CoffeeFact] = [
             .brews(52),
-            .favoriteCoffee(roaster: "Kaffeemacher", name: "Apas", brewCount: 31),
-            .favoriteCoffee(roaster: "Kaffeemacher", name: "Ethiopia Yirgacheffe Kochere Natural", brewCount: 31),
+            .favoriteCoffee("Apas", brewCount: 31),
+            .favoriteCoffee("Ethiopia Yirgacheffe Kochere Natural", brewCount: 31),
             .peakHour(9),
             .differentCoffees(14),
             .beansUsed(grams: 9_430),

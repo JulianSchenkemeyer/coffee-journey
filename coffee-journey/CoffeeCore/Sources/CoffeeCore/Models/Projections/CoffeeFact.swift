@@ -11,7 +11,7 @@ import SwiftData
 /// widget shows them after its store is closed.
 public nonisolated enum CoffeeFact: Equatable, Sendable {
     case brews(Int)
-    case favoriteCoffee(roaster: String, name: String, brewCount: Int)
+    case favoriteCoffee(String, brewCount: Int)
     /// 0...23
     case peakHour(Int)
     case differentCoffees(Int)
@@ -21,17 +21,16 @@ public nonisolated enum CoffeeFact: Equatable, Sendable {
     case busiestDay(Date, brewCount: Int)
     case allBrews(Int)
 
-    public var period: StatsPeriod { kind.period }
-
     /// The fact of the day, or `nil` if there is too little data for any. It is random, but the same
     /// all day. Every fact with enough data has the same chance.
     @MainActor public static func ofDay(_ date: Date, in context: ModelContext, calendar: Calendar = .current) throws -> CoffeeFact? {
-        var statistics: [StatsPeriod: BrewStatistics] = [:]
+        try firstAvailable(on: date, calendar: calendar) { try CoffeeFact($0, on: date, in: context, calendar: calendar) }
+    }
+
+    /// Goes through all kinds in the random order of the day, until `fact` returns something.
+    @MainActor static func firstAvailable(on date: Date, calendar: Calendar, fact: (Kind) throws -> CoffeeFact?) rethrows -> CoffeeFact? {
         for kind in Kind.shuffled(for: date, calendar: calendar) {
-            let stats = try statistics[kind.period]
-                ?? BrewStatistics(in: context, period: kind.period, now: date, calendar: calendar)
-            statistics[kind.period] = stats
-            if let fact = CoffeeFact(kind, from: stats) { return fact }
+            if let fact = try fact(kind) { return fact }
         }
         return nil
     }
@@ -46,14 +45,6 @@ extension CoffeeFact {
         case differentCoffees, beansUsed, favoriteRoaster, busiestDay
         case allBrews
 
-        var period: StatsPeriod {
-            switch self {
-            case .brews, .favoriteCoffee, .peakHour: .month
-            case .differentCoffees, .beansUsed, .favoriteRoaster, .busiestDay: .year
-            case .allBrews: .all
-            }
-        }
-
         /// All kinds in a random order that depends only on the day. A widget can't remember what it
         /// has chosen, and this way it doesn't have to.
         static func shuffled(for date: Date, calendar: Calendar) -> [Kind] {
@@ -63,19 +54,6 @@ extension CoffeeFact {
             let day = calendar.days(from: firstDay, to: date)
             var generator = SeededGenerator(seed: UInt64(bitPattern: Int64(day)))
             return allCases.shuffled(using: &generator)
-        }
-    }
-
-    nonisolated var kind: Kind {
-        switch self {
-        case .brews: .brews
-        case .favoriteCoffee: .favoriteCoffee
-        case .peakHour: .peakHour
-        case .differentCoffees: .differentCoffees
-        case .beansUsed: .beansUsed
-        case .favoriteRoaster: .favoriteRoaster
-        case .busiestDay: .busiestDay
-        case .allBrews: .allBrews
         }
     }
 }
@@ -89,35 +67,45 @@ extension CoffeeFact {
     static let minimumCoffees = 2
 
     /// `nil` if there is too little data.
-    @MainActor init?(_ kind: Kind, from stats: BrewStatistics) {
+    @MainActor init?(_ kind: Kind, on date: Date, in context: ModelContext, calendar: Calendar) throws {
+        func statistics(_ period: StatsPeriod) throws -> BrewStatistics {
+            try BrewStatistics(in: context, period: period, now: date, calendar: calendar)
+        }
         func isEnough(_ brewCount: Int) -> Bool { brewCount >= Self.minimumBrews }
 
         switch kind {
         case .brews:
-            guard isEnough(stats.brewCount) else { return nil }
-            self = .brews(stats.brewCount)
+            let count = try statistics(.month).brewCount
+            guard isEnough(count) else { return nil }
+            self = .brews(count)
         case .favoriteCoffee:
-            guard let favorite = stats.favorites.coffee, isEnough(favorite.brewCount) else { return nil }
-            self = .favoriteCoffee(roaster: favorite.subject.roaster, name: favorite.subject.name, brewCount: favorite.brewCount)
+            guard let favorite = try statistics(.month).favorites.coffee, isEnough(favorite.brewCount) else { return nil }
+            self = .favoriteCoffee(favorite.subject.name, brewCount: favorite.brewCount)
         case .peakHour:
-            guard let hour = stats.rhythm.peakHour, isEnough(stats.rhythm.byHour[hour].count) else { return nil }
+            let rhythm = try statistics(.month).rhythm
+            guard let hour = rhythm.peakHour, isEnough(rhythm.byHour[hour].count) else { return nil }
             self = .peakHour(hour)
         case .differentCoffees:
-            let count = stats.consumption.coffees.count
+            let count = try statistics(.year).consumption.coffees.count
             guard count >= Self.minimumCoffees else { return nil }
             self = .differentCoffees(count)
         case .beansUsed:
+            let stats = try statistics(.year)
             guard isEnough(stats.brewCount), stats.consumption.gramsBrewed > 0 else { return nil }
             self = .beansUsed(grams: stats.consumption.gramsBrewed)
         case .favoriteRoaster:
-            guard let favorite = stats.favorites.roaster, isEnough(favorite.brewCount) else { return nil }
+            guard let favorite = try statistics(.year).favorites.roaster, isEnough(favorite.brewCount) else { return nil }
             self = .favoriteRoaster(favorite.subject, brewCount: favorite.brewCount)
         case .busiestDay:
-            guard let busiest = stats.rhythm.busiestDays.first, isEnough(busiest.count) else { return nil }
+            guard let busiest = try statistics(.year).rhythm.busiestDays.first, isEnough(busiest.count) else { return nil }
             self = .busiestDay(busiest.day, brewCount: busiest.count)
         case .allBrews:
-            guard isEnough(stats.brewCount) else { return nil }
-            self = .allBrews(stats.brewCount)
+            // Only counted, because loading every brew could take most of the memory a widget has.
+            // Ends with the day, like `BrewStatistics`.
+            let end = calendar.dateInterval(of: .day, for: date)?.end ?? date
+            let count = try context.fetchCount(FetchDescriptor<Brew>(predicate: #Predicate { $0.date < end }))
+            guard isEnough(count) else { return nil }
+            self = .allBrews(count)
         }
     }
 }
