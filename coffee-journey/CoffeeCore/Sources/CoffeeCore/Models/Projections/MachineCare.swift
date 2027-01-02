@@ -37,6 +37,33 @@ public nonisolated struct MachineCare: Equatable, Sendable {
                 calendar.dateComponents([.day], from: calendar.startOfDay(for: $0), to: calendar.startOfDay(for: date)).day
             }.map { max(0, $0) }
         }
+
+        /// The number to show. Equipment whose uses aren't counted has its days, also if the total is preferred.
+        /// `nil` if it was never maintained either.
+        public func count(prefersTotal: Bool, on date: Date, calendar: Calendar = .current) -> Count? {
+            guard let usesSinceMaintenance, let totalUses else {
+                return daysSinceMaintenance(on: date, calendar: calendar).map { .daysSinceMaintenance($0) }
+            }
+            if prefersTotal { return .totalUses(totalUses) }
+            return lastMaintenance == nil ? .usesSoFar(usesSinceMaintenance) : .usesSinceMaintenance(usesSinceMaintenance)
+        }
+
+        /// Until then, day and month are enough to know which date is meant.
+        public func lastMaintenanceNeedsYear(on date: Date, calendar: Calendar = .current) -> Bool {
+            guard let lastMaintenance,
+                  let yearLater = calendar.date(byAdding: .year, value: 1, to: calendar.startOfDay(for: lastMaintenance))
+            else { return false }
+            return date >= yearLater
+        }
+    }
+
+    /// A number together with what it counts.
+    public enum Count: Equatable, Sendable {
+        case usesSinceMaintenance(Int)
+        /// The equipment was never maintained.
+        case usesSoFar(Int)
+        case totalUses(Int)
+        case daysSinceMaintenance(Int)
     }
 
     /// Sorted by type, in the order of the shelf in the app, and then by name and brand.

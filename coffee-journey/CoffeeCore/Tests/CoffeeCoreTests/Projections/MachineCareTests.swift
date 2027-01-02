@@ -86,6 +86,44 @@ struct MachineCareTests {
         #expect(item.daysSinceMaintenance(on: try date(day: 3, hour: 12), calendar: calendar) == 0)
     }
 
+    @Test func `counted equipment shows its uses since the maintenance or its total uses`() throws {
+        let item = MachineCare.Item(name: "Equipment", brand: "", type: .grinder, usesSinceMaintenance: 42,
+                                    totalUses: 318, lastMaintenance: try date(day: 4, hour: 9))
+
+        #expect(item.count(prefersTotal: false, on: .now) == .usesSinceMaintenance(42))
+        #expect(item.count(prefersTotal: true, on: .now) == .totalUses(318))
+    }
+
+    @Test func `counted equipment that was never maintained shows its uses so far`() {
+        let item = MachineCare.Item(name: "Equipment", brand: "", type: .grinder, usesSinceMaintenance: 12,
+                                    totalUses: 12, lastMaintenance: nil)
+
+        #expect(item.count(prefersTotal: false, on: .now) == .usesSoFar(12))
+        #expect(item.count(prefersTotal: true, on: .now) == .totalUses(12))
+    }
+
+    @Test(arguments: [false, true])
+    func `equipment without a count shows its days with either choice`(prefersTotal: Bool) throws {
+        func item(lastMaintenance: Date?) -> MachineCare.Item {
+            MachineCare.Item(name: "Equipment", brand: "", type: .kettle, usesSinceMaintenance: nil,
+                             totalUses: nil, lastMaintenance: lastMaintenance)
+        }
+        let now = try date(day: 10, hour: 8)
+
+        #expect(item(lastMaintenance: try date(day: 4, hour: 9))
+            .count(prefersTotal: prefersTotal, on: now, calendar: calendar) == .daysSinceMaintenance(6))
+        #expect(item(lastMaintenance: nil).count(prefersTotal: prefersTotal, on: now, calendar: calendar) == nil)
+    }
+
+    @Test func `the last maintenance needs its year from the same day a year later`() throws {
+        let item = MachineCare.Item(name: "Equipment", brand: "", type: .kettle, usesSinceMaintenance: nil,
+                                    totalUses: nil, lastMaintenance: try date(day: 4, hour: 22))
+        let yearLater = try #require(calendar.date(byAdding: .year, value: 1, to: try date(day: 4, hour: 0)))
+
+        #expect(!item.lastMaintenanceNeedsYear(on: yearLater.addingTimeInterval(-1), calendar: calendar))
+        #expect(item.lastMaintenanceNeedsYear(on: yearLater, calendar: calendar))
+    }
+
     // Without the store, which could return the equipment in the right order by chance.
     @Test func `the equipment is sorted by type, name and brand`() {
         func item(_ name: String, _ brand: String, _ type: EquipmentType) -> MachineCare.Item {
