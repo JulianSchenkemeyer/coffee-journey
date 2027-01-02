@@ -147,8 +147,8 @@ No step changes the schema, and the widget only reads the store ([ADR 0012](../d
 
 ## Step 5: Update the docs
 
-- [ ] `architecture.md`: describe how a link opens a page, what the widgets share, and how to plan a timeline for values that change with time.
-- [ ] `widgets.md`: note that Coffee Shelf is built, and correct what was decided differently.
+- [x] `architecture.md`: describe how a link opens a page, what the widgets share, and how to plan a timeline for values that change with time.
+- [x] `widgets.md`: note that Coffee Shelf is built, and correct what was decided differently.
 
 **Outcome:** a reader finds out how to add the next widget without reading the code of the first two.
 

@@ -1,6 +1,6 @@
 # Widgets, controls and Live Activities
 
-What Coffee Journey should offer outside the app, and why. This is a concept from an interview about one user's routine in January 2027. So far only the Home Screen widget of Next Brew is built. This page doesn't cover the implementation.
+What Coffee Journey should offer outside the app, and why. This is a concept from an interview about one user's routine in January 2027. So far the Home Screen widgets of Next Brew and Coffee Shelf are built. This page doesn't cover the implementation.
 
 ## The routine behind it
 
@@ -50,7 +50,9 @@ If the rating page is never reached, there is no reminder. The Live Activity on 
 
 **Purpose:** know what is there, how much is left and what to use up first. Beans are kept in containers without a label, so the widget acts as the label.
 
-- Shows the name, brews left and freshness of each coffee, and the grams left if there is room. Brews left matter more than grams.
+- Shows the name, brews left and age of each coffee, with a symbol for the freshness. The grams are only shown if there is a single coffee, or if it was never brewed. Brews left matter more than grams.
+- Starts with the oldest roast, because it should be used up first.
+- Small shows only this coffee. Medium shows up to three, or two and how many are missing.
 - Shows only coffees that are not empty.
 - Helps with choosing something different, noticing in time that beans run low, and using up beans before they are too old.
 - Tap opens the page of the coffee. Rows must be large enough to hit, so few large rows are better than many small ones.
