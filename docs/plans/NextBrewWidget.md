@@ -66,15 +66,14 @@ No step changes the schema, and the widget still only reads the store ([ADR 0012
 
 ## Step 2: Open the brew form from a link
 
-- [ ] Add a type for the links, with one case for the next brew. It creates the URL and reads it back. The app and the widget target both need it, so decide where it lives: in `CoffeeCore`, or as a file that belongs to both targets.
-- [ ] Don't put the ID of the coffee in the link. The app looks the coffee up with the function from step 1. Apple notes that a decoded `PersistentIdentifier` doesn't equal one from the store, so Bean Shelf will have to solve this, but Next Brew doesn't.
-- [ ] Handle the link where the store is open, and present `.brew(coffee, nil)` through the `SheetCoordinator` ([ADR 0006](../decisions/0006-present-screens-through-coordinators-and-routers.md)). The sheet belongs to the whole app, so no tab has to be switched.
-- [ ] Follow the rule for open sheets from step 0. This matters most for an open brew form: it would keep its draft but get the new coffee, and could save the brew with a recipe of another coffee.
-- [ ] Do nothing except open the app if the link is unknown or there is no coffee to brew.
-- [ ] Check whether the URL scheme has to be registered. Registering it lets other apps open the link too, so leave it out if the widget works without it.
-- [ ] Add tests for the link and its handling: it survives being written and read, an unknown link is ignored, the right coffee is presented, and an open sheet stays.
+- [x] Add a type for the links, with one case for the next brew. It creates the URL and reads it back. The app and the widget target both need it, so it is in `CoffeeCore`, which both already use.
+- [x] Don't put the ID of the coffee in the link. The app looks the coffee up with the function from step 1. Apple notes that a decoded `PersistentIdentifier` doesn't equal one from the store, so Bean Shelf will have to solve this, but Next Brew doesn't.
+- [x] Handle the link where the store is open, and present `.brew(coffee, nil)` through the `SheetCoordinator` ([ADR 0006](../decisions/0006-present-screens-through-coordinators-and-routers.md)). The sheet belongs to the whole app, so no tab has to be switched.
+- [x] Follow the rule for open sheets from step 0. This matters most for an open brew form: it would keep its draft but get the new coffee, and could save the brew with a recipe of another coffee.
+- [x] Do nothing except open the app if the link is unknown or there is no coffee to brew.
+- [x] Add tests for the link and its handling: it survives being written and read, an unknown link is ignored, the right coffee is presented, and an open sheet stays.
 
-**Verify:** all tests pass. Opening the link from a running app and from a closed one is checked in step 3, because the widget is what sends it.
+**Verify:** all tests pass. The link was also opened in a simulator, in a copy of the app with a registered URL scheme: with the app closed, in the background, and with a changed brew form open. Step 3 repeats this with the widget.
 
 **Outcome:** the app can be told from outside to open the brew form, without losing data that is being entered. Later widgets only add a case.
 
@@ -91,6 +90,7 @@ No step changes the schema, and the widget still only reads the store ([ADR 0012
   | Nothing to brew | A hint to brew a coffee first |
   | Store can't be read | The request to open the app |
 
+- [ ] Check whether the URL scheme has to be registered for the link of the widget to work. Registering it lets other apps open the link too, so leave it out if it isn't needed.
 - [ ] Make the grind setting, temperature and dose the most prominent part. They are what is needed at the machine.
 - [ ] Share `CJSymbol` and the semantic colors with the widget target instead of copying them. Both are only in the app target today.
 - [ ] Don't rely on color for the thumb, because tinted widgets lose it. Give it, the parameters and Start a label for VoiceOver.
