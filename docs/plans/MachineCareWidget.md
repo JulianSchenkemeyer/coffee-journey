@@ -72,10 +72,10 @@ No step changes the schema.
 
 ## Step 2: Open equipment from a link
 
-- [ ] Add a case for equipment to `AppLink`, with the name of the equipment.
-- [ ] Open the page in `AppLinkOpener`: select the equipment, remove the pages on top of it and switch to the Equipment tab.
-- [ ] Keep the rules of ADR 0013: do nothing while a sheet or an alert is open. Equipment is edited in a sheet, so this needs no new rule. Also leave a coffee alone that is being edited in the other tab.
-- [ ] Add tests, and prove for each that it can fail:
+- [x] Add a case for equipment to `AppLink`, with the name of the equipment.
+- [x] Open the page in `AppLinkOpener`: select the equipment, remove the pages on top of it and switch to the Equipment tab.
+- [x] Keep the rules of ADR 0013: do nothing while a sheet or an alert is open. Equipment is edited in a sheet, so this needs no new rule. The link also does nothing while a coffee is being edited in the other tab, because the ADR says so for every link to a page.
+- [x] Add tests, and prove for each that it can fail:
   - the link survives being written and read
   - the Equipment tab is selected, and the maintenance history on top of the page is gone
   - an open sheet or alert stays as it is
