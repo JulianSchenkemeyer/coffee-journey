@@ -24,6 +24,8 @@ struct RouterView: View {
             Group {
                 if let root = router.selection {
                     destinationContent(for: root)
+                        // Otherwise the page of the next coffee keeps the state of this one, such as an open alert.
+                        .id(root)
                 } else {
                     ContentUnavailableView("No Selection", systemImage: CJSymbol.Navigation.coffee)
                 }
