@@ -63,7 +63,7 @@ If the rating page is never reached, there is no reminder. The Live Activity on 
 
 - Shows one large number with what it counts, and the date of the last maintenance. A setting switches the number between the uses since the last maintenance and the total uses.
 - Kettles and milk frothers have no counted uses, so they show the days since the last maintenance.
-- Shows one piece of equipment, chosen by editing the widget. Until then it is the grinder used most. Several widgets can sit next to each other, so there is only a small size.
+- Shows one piece of equipment, chosen by editing the widget. Until then it is the grinder used most, which can change by itself if another one is used more. Several widgets can sit next to each other, so there is only a small size.
 - Asks to choose again if the equipment was deleted or renamed.
 - Needs no comparison or rating of the number, and is useful before fixed maintenance intervals exist.
 - Tap opens the page of the equipment.
