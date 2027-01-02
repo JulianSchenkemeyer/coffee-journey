@@ -144,8 +144,8 @@ Build this with a plain layout first. It is the part with the most unknowns, bec
 
 ## Step 5: Update the docs
 
-- [ ] `architecture.md`: describe how a widget is configured, that equipment is found by its name for now, and what must not be renamed.
-- [ ] `widgets.md`: note that Machine Care is built, and correct what was decided differently.
+- [x] `architecture.md`: describe how a widget is configured, that equipment is found by its name for now, and what must not be renamed.
+- [x] `widgets.md`: note that Machine Care is built, and correct what was decided differently.
 
 **Outcome:** a reader finds out how to build another configurable widget.
 
