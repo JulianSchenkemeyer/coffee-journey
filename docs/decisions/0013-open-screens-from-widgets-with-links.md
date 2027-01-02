@@ -1,4 +1,4 @@
-# NNNN: Open screens from widgets with links
+# 0013: Open screens from widgets with links
 
 - **Status:** Accepted
 - **Date:** 2027-01-02

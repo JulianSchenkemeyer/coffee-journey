@@ -25,7 +25,7 @@ No step changes the schema, and the widget still only reads the store ([ADR 0012
 ## Step 0: Decide
 
 - [x] **How does a widget open a screen?**
-  - **Decision:** links open screens, and App Intents are added only where a feature needs them. See [the ADR](../decisions/NNNN-open-screens-from-widgets-with-links.md).
+  - **Decision:** links open screens, and App Intents are added only where a feature needs them. See [the ADR](../decisions/0013-open-screens-from-widgets-with-links.md).
   - Links (`Link` and `widgetURL` in the widget, `onOpenURL` in the app) are what Apple documents for opening a screen from a widget or a Live Activity.
   - App Intents are required for the Lock Screen button, for starting a Live Activity without opening the app, and for choosing the equipment in Machine Care. Next Brew needs none of this.
   - Opening a screen with an intent is possible too. To deliver one to a SwiftUI view at launch, Apple requires the app to declare support for multiple scenes, even if it has only one.
@@ -114,16 +114,16 @@ No step changes the schema, and the widget still only reads the store ([ADR 0012
 - [x] `architecture.md`: replace `CurrentCoffee` as the example for timeline values, and describe how a link opens a screen and how to add one.
 - [x] `widgets.md`: correct the sentence that nothing is built yet, and note that Start doesn't begin a Brew Session so far.
 - [x] Search `docs/` for `CurrentCoffee` and `Current Coffee`. Only this plan may still name them.
-- [ ] Just before merging, give the ADR its number and add it to the table in `docs/decisions/README.md`.
+- [x] Just before merging, give the ADR its number and add it to the table in `docs/decisions/README.md`.
 
 **Outcome:** a reader finds out how to add the next widget without reading the code of this one.
 
 ## Step 5: Check on the device
 
-- [ ] Run all tests in debug and release, and the release build, with the commands from the [architecture page](../architecture.md#tests-previews-and-sample-data).
-- [ ] Install the app on the iPhone over the current one. The coffees and brews are still there.
-- [ ] Repeat the checks of step 3 with the real data.
-- [ ] Use the widget for a few real brews before starting with Brew Session.
+- [x] Run all tests in debug and release, and the release build, with the commands from the [architecture page](../architecture.md#tests-previews-and-sample-data).
+- [x] Install the app on the iPhone over the current one. The coffees and brews are still there.
+- [x] Repeat the checks of step 3 with the real data.
+- [x] Use the widget for a few real brews before starting with Brew Session.
 
 **Judgement:** whether the widget replaces opening the app to look up the parameters. If not, change it before the next widget copies its structure.
 
