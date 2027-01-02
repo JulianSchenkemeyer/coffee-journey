@@ -364,6 +364,16 @@ private extension CoffeeShelf.Item {
         sample("Ethiopia Yirgacheffe", roaster: "Northside Coffee", roast: .light, daysOffRoast: 14,
                amountLeft: 210, fractionLeft: 0.84, brewsLeft: 11)
     }
+    /// Never brewed.
+    nonisolated static var kenya: CoffeeShelf.Item {
+        sample("Kenya Nyeri AA", roaster: "Harbor Roasters", roast: .light, daysOffRoast: 1,
+               amountLeft: 187.5, fractionLeft: 1, brewsLeft: nil)
+    }
+    /// Without a roast date.
+    nonisolated static var brazil: CoffeeShelf.Item {
+        sample("Brazil Santos", roaster: "Harbor Roasters", roast: .medium, daysOffRoast: nil,
+               amountLeft: 20, fractionLeft: 0.08, brewsLeft: 1)
+    }
 }
 
 private extension CoffeeShelfEntry {
@@ -373,23 +383,17 @@ private extension CoffeeShelfEntry {
     }
 
     nonisolated static var neverBrewed: CoffeeShelfEntry {
-        .shelf(.sample("Kenya Nyeri AA", roaster: "Harbor Roasters", roast: .light, daysOffRoast: 1,
-                       amountLeft: 250, fractionLeft: 1, brewsLeft: nil))
+        .shelf(.kenya)
     }
     nonisolated static var noRoastDate: CoffeeShelfEntry {
-        .shelf(.sample("Brazil Santos", roaster: "Harbor Roasters", roast: .medium, daysOffRoast: nil,
-                       amountLeft: 20, fractionLeft: 0.08, brewsLeft: 1), .ethiopia)
+        .shelf(.brazil, .ethiopia)
     }
     nonisolated static var longName: CoffeeShelfEntry {
         .shelf(.sample("Colombia Huila Pink Bourbon Anaerobic Natural", roaster: "Northside Coffee", roast: .medium,
                        daysOffRoast: 128, amountLeft: 1000, fractionLeft: 0.1, brewsLeft: 55), .colombia, .ethiopia)
     }
     nonisolated static var five: CoffeeShelfEntry {
-        .shelf(.sumatra, .colombia, .ethiopia,
-               .sample("Kenya Nyeri AA", roaster: "Harbor Roasters", roast: .light, daysOffRoast: 5,
-                       amountLeft: 250, fractionLeft: 1, brewsLeft: nil),
-               .sample("Brazil Santos", roaster: "Harbor Roasters", roast: .medium, daysOffRoast: nil,
-                       amountLeft: 90, fractionLeft: 0.36, brewsLeft: 5))
+        .shelf(.sumatra, .colombia, .ethiopia, .kenya, .brazil)
     }
 }
 
