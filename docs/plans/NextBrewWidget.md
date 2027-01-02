@@ -47,18 +47,14 @@ No step changes the schema, and the widget still only reads the store ([ADR 0012
   | --- | --- |
   | Coffee name | The coffee brewed last that still has beans, as in `CurrentCoffee` |
   | Grind setting with its number of decimals, temperature, dose | The suggested values of `coffee.lastUsedRecipe`, with which the brew form starts too. Missing if the coffee has no recipe |
-  | Last shot: date, thumb, taste | The latest brew of that coffee |
 
 - [x] Put the search for the coffee in one function that returns the `Coffee`. Step 2 needs the model, and both must find the same one.
 - [x] Add tests, and prove for each that it can fail:
   - the coffee brewed last is used, and one that is used up is skipped
   - there is no next brew without a brew
   - the parameters equal those of a new `BrewDraft` for the coffee
-  - the last shot is the latest one of the coffee, not of another coffee
-  - a coffee without a recipe has no parameters, but still a last shot
+  - a coffee without a recipe has no parameters
   - a stepless grinder keeps its decimal
-
-**Watch out:** creating a recipe also marks it as last used. The parameters can then belong to another recipe than the last shot. This matches the brew form, so it stays.
 
 **Verify:** `swift test` in `coffee-journey/CoffeeCore` passes.
 
@@ -79,23 +75,26 @@ No step changes the schema, and the widget still only reads the store ([ADR 0012
 
 ## Step 3: Build the widget
 
-- [ ] Build a prototype of the layout with sample data, in small and medium. Look at both as previews and decide together which sizes to offer, before finishing the widget.
-- [ ] Add `NextBrewWidget` with the kind `next-brew`, in the chosen sizes. Take over the timeline provider of the sample: it opens the store each time and plans the next update for midnight, because the age of the last shot changes by itself.
-- [ ] Show the content for each state:
+- [x] Build a prototype of the layout with sample data, in small and medium. Look at both as previews and decide together which sizes to offer, before finishing the widget.
+  - **Decision:** no last shot. It was part of the first prototype and didn't seem helpful. Only the coffee, its parameters and Start remain.
+  - **Decision:** small and medium. All three values are equally large, and Start is a round button in line with them. In small it takes the place of a fourth value.
+- [x] Add `NextBrewWidget` with the kind `next-brew`, in the chosen sizes. Take over the timeline provider of the sample: it opens the store each time. Nothing in the widget changes by itself, so it needs no planned updates, only the reload after each save.
+- [x] Show the content for each state:
 
   | State | Content |
   | --- | --- |
-  | Normal | Coffee, grind setting, temperature, dose, last shot with its age, thumb and taste, and Start |
-  | Coffee without a recipe | Coffee, last shot and Start, with a short note instead of the parameters |
+  | Normal | Coffee, grind setting, temperature, dose and Start |
+  | Coffee without a recipe | Coffee and Start, with a short note instead of the parameters |
   | Nothing to brew | A hint to brew a coffee first |
   | Store can't be read | The request to open the app |
 
-- [ ] Check whether the URL scheme has to be registered for the link of the widget to work. Registering it lets other apps open the link too, so leave it out if it isn't needed.
-- [ ] Make the grind setting, temperature and dose the most prominent part. They are what is needed at the machine.
-- [ ] Share `CJSymbol` and the semantic colors with the widget target instead of copying them. Both are only in the app target today.
-- [ ] Don't rely on color for the thumb, because tinted widgets lose it. Give it, the parameters and Start a label for VoiceOver.
-- [ ] Add previews for every state, a long coffee name and a grind setting with a decimal. Render each one and look at it, also in dark mode, tinted and with large text.
-- [ ] Remove `CurrentCoffeeWidget`, `CurrentCoffee` and `CurrentCoffeeTests`. `WidgetReloader` and `openForReading()` stay.
+- [x] Check whether the URL scheme has to be registered for the link of the widget to work. Registering it lets other apps open the link too, so leave it out if it isn't needed.
+  - **Result:** it isn't needed. Start also works in the small widget, and a tap next to it only opens the app.
+- [x] Make the grind setting, temperature and dose the most prominent part. They are what is needed at the machine.
+- [x] Share `CJSymbol` and the colors with the widget target instead of copying them. Both are only in the app target today.
+- [x] Keep Start readable in tinted widgets, which lose its color. Give the parameters and Start a label for VoiceOver.
+- [x] Add previews for every state, a long coffee name and a grind setting with a decimal. Render each one and look at it, also in dark mode, tinted and with large text.
+- [x] Remove `CurrentCoffeeWidget`, `CurrentCoffee` and `CurrentCoffeeTests`. `WidgetReloader` and `openForReading()` stay.
 
 **Verify:** in a simulator with sample data, in this order:
 
@@ -103,7 +102,7 @@ No step changes the schema, and the widget still only reads the store ([ADR 0012
 2. The widget shows the same parameters as the brew form of that coffee.
 3. Start opens the brew form for that coffee, once with the app closed and once with it in the background.
 4. Start with an open form leaves that form as it is.
-5. After saving a brew, the widget shows it as the last shot.
+5. After saving a brew that changes the recipe, the widget shows the new parameters.
 6. After emptying the coffee, the widget moves on to the next one.
 
 **Judgement:** whether the parameters can be read at a glance from the distance of a coffee machine.
@@ -112,9 +111,9 @@ No step changes the schema, and the widget still only reads the store ([ADR 0012
 
 ## Step 4: Update the docs
 
-- [ ] `architecture.md`: replace `CurrentCoffee` as the example for timeline values, and describe how a link opens a screen and how to add one.
-- [ ] `widgets.md`: correct the sentence that nothing is built yet, and note that Start doesn't begin a Brew Session so far.
-- [ ] Search `docs/` for `CurrentCoffee` and `Current Coffee`. Only this plan may still name them.
+- [x] `architecture.md`: replace `CurrentCoffee` as the example for timeline values, and describe how a link opens a screen and how to add one.
+- [x] `widgets.md`: correct the sentence that nothing is built yet, and note that Start doesn't begin a Brew Session so far.
+- [x] Search `docs/` for `CurrentCoffee` and `Current Coffee`. Only this plan may still name them.
 - [ ] Just before merging, give the ADR its number and add it to the table in `docs/decisions/README.md`.
 
 **Outcome:** a reader finds out how to add the next widget without reading the code of this one.
@@ -123,7 +122,7 @@ No step changes the schema, and the widget still only reads the store ([ADR 0012
 
 - [ ] Run all tests in debug and release, and the release build, with the commands from the [architecture page](../architecture.md#tests-previews-and-sample-data).
 - [ ] Install the app on the iPhone over the current one. The coffees and brews are still there.
-- [ ] Repeat the checks of step 3 with the real data, and check the next morning that the age of the last shot has moved on.
+- [ ] Repeat the checks of step 3 with the real data.
 - [ ] Use the widget for a few real brews before starting with Brew Session.
 
 **Judgement:** whether the widget replaces opening the app to look up the parameters. If not, change it before the next widget copies its structure.

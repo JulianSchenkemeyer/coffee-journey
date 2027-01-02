@@ -1,6 +1,6 @@
 # Widgets, controls and Live Activities
 
-What Coffee Journey should offer outside the app, and why. This is a concept from an interview about one user's routine in January 2027. Nothing in it is built yet, and it doesn't cover the implementation.
+What Coffee Journey should offer outside the app, and why. This is a concept from an interview about one user's routine in January 2027. So far only the Home Screen widget of Next Brew is built. This page doesn't cover the implementation.
 
 ## The routine behind it
 
@@ -26,9 +26,8 @@ What Coffee Journey should offer outside the app, and why. This is a concept fro
 **Home Screen widget**
 
 - Shows the coffee, grind setting, temperature and dose.
-- Shows the last shot with its thumb and taste. This replaces a look at the brew history, mostly when the last espresso was days ago. The thumb is enough once a coffee is dialed in.
 - Uses the coffee that was brewed last.
-- Start opens the brew form and starts a Brew Session.
+- Start opens the brew form and starts a Brew Session. Until Brew Session is built, it only opens the form.
 
 **Start button for the Lock Screen and Control Center**
 
@@ -82,7 +81,8 @@ If the rating page is never reached, there is no reminder. The Live Activity on 
 ## Considered and dropped
 
 - **Peak Countdown and Fuel Gauge:** Bean Shelf covers freshness and supply.
-- **Dialing-In Coach:** Next Brew shows the last shot.
+- **Dialing-In Coach:** the last shot in Next Brew was meant to cover it, before that was dropped too.
+- **The last shot in Next Brew**, with its thumb and taste: it didn't seem helpful once it was seen in a prototype.
 - **Coffee Year**, a grid of brew days: replaced by Coffee Facts.
 - **Same Again**, logging a copy of the last brew: not selected.
 - **A shot timer:** Brew Session is about the taste instead.

@@ -65,6 +65,14 @@
 			);
 			target = 24FF9D4B30E80F9C0030A9FC /* coffee-journey-widgetsExtension */;
 		};
+		24FF9D7030E80F9D0030A9FC /* Exceptions for "coffee-journey" folder in "coffee-journey-widgetsExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Assets.xcassets,
+				Constants/CJSymbol.swift,
+			);
+			target = 24FF9D4B30E80F9C0030A9FC /* coffee-journey-widgetsExtension */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -81,6 +89,9 @@
 		};
 		24CFACBA2EABCA19004C952A /* coffee-journey */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				24FF9D7030E80F9D0030A9FC /* Exceptions for "coffee-journey" folder in "coffee-journey-widgetsExtension" target */,
+			);
 			path = "coffee-journey";
 			sourceTree = "<group>";
 		};

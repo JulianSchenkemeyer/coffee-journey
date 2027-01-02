@@ -27,9 +27,9 @@ struct NextBrewTests {
         return coffee
     }
 
-    private func insertBrew(of coffee: Coffee, daysAgo days: Double, rating: BrewRating = .thumbsUp, taste: BrewTaste = .balanced) {
+    private func insertBrew(of coffee: Coffee, daysAgo days: Double) {
         let brew = Brew(date: daysAgo(days), beanAge: nil, amountCoffee: 20, grindSetting: 30, temperature: 99,
-                        extractionTime: 30, taste: taste.rawValue, output: 36, rating: rating)
+                        extractionTime: 30, taste: 3, output: 36, rating: .thumbsUp)
         context.insert(brew)
         brew.coffee = coffee
     }
@@ -106,23 +106,11 @@ struct NextBrewTests {
         #expect(parameters.grindFractionDigits == 1)
     }
 
-    @Test func `the last shot is the latest one of the coffee`() throws {
-        let coffee = insertCoffee("Coffee")
-        insertBrew(of: coffee, daysAgo: 4, rating: .thumbsUp, taste: .balanced)
-        insertBrew(of: coffee, daysAgo: 2, rating: .thumbsDown, taste: .bitter)
-        insertBrew(of: insertCoffee("Used up", amountLeft: 0), daysAgo: 1, rating: .thumbsUp, taste: .sour)
-        try context.save()
-
-        #expect(try NextBrew(in: context)?.lastShot
-            == NextBrew.LastShot(date: daysAgo(2), rating: .thumbsDown, taste: .bitter))
-    }
-
-    @Test func `a coffee without a recipe has a last shot but no parameters`() throws {
+    @Test func `a coffee without a recipe has no parameters`() throws {
         insertBrew(of: insertCoffee("Coffee"), daysAgo: 1)
         try context.save()
 
         let nextBrew = try #require(try NextBrew(in: context))
         #expect(nextBrew.parameters == nil)
-        #expect(nextBrew.lastShot.date == daysAgo(1))
     }
 }
