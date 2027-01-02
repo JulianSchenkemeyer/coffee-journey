@@ -32,6 +32,12 @@ struct MachineCareTests {
         return equipment
     }
 
+    private func item(_ type: EquipmentType, _ name: String = "Equipment", brand: String = "", uses: Int? = nil,
+                      totalUses: Int? = nil, lastMaintenance: Date? = nil) -> MachineCare.Item {
+        MachineCare.Item(name: name, brand: brand, type: type, usesSinceMaintenance: uses, totalUses: totalUses,
+                         lastMaintenance: lastMaintenance)
+    }
+
     private func machineCare() throws -> MachineCare {
         try context.save()
         return try MachineCare(in: context)
@@ -78,8 +84,7 @@ struct MachineCareTests {
     }
 
     @Test func `the days since a maintenance change at midnight and are never negative`() throws {
-        let item = MachineCare.Item(name: "Equipment", brand: "", type: .kettle, usesSinceMaintenance: nil,
-                                    totalUses: nil, lastMaintenance: try date(day: 4, hour: 22))
+        let item = item(.kettle, lastMaintenance: try date(day: 4, hour: 22))
 
         #expect(item.daysSinceMaintenance(on: try date(day: 4, hour: 23), calendar: calendar) == 0)
         #expect(item.daysSinceMaintenance(on: try date(day: 5, hour: 0), calendar: calendar) == 1)
@@ -87,37 +92,31 @@ struct MachineCareTests {
     }
 
     @Test func `counted equipment shows its uses since the maintenance or its total uses`() throws {
-        let item = MachineCare.Item(name: "Equipment", brand: "", type: .grinder, usesSinceMaintenance: 42,
-                                    totalUses: 318, lastMaintenance: try date(day: 4, hour: 9))
+        let item = item(.grinder, uses: 42, totalUses: 318, lastMaintenance: try date(day: 4, hour: 9))
 
         #expect(item.count(prefersTotal: false, on: .now) == .usesSinceMaintenance(42))
         #expect(item.count(prefersTotal: true, on: .now) == .totalUses(318))
     }
 
     @Test func `counted equipment that was never maintained shows its uses so far`() {
-        let item = MachineCare.Item(name: "Equipment", brand: "", type: .grinder, usesSinceMaintenance: 12,
-                                    totalUses: 12, lastMaintenance: nil)
+        // Equal in the app, but different here, so that a mix-up is noticed.
+        let item = item(.grinder, uses: 12, totalUses: 13)
 
         #expect(item.count(prefersTotal: false, on: .now) == .usesSoFar(12))
-        #expect(item.count(prefersTotal: true, on: .now) == .totalUses(12))
+        #expect(item.count(prefersTotal: true, on: .now) == .totalUses(13))
     }
 
     @Test(arguments: [false, true])
     func `equipment without a count shows its days with either choice`(prefersTotal: Bool) throws {
-        func item(lastMaintenance: Date?) -> MachineCare.Item {
-            MachineCare.Item(name: "Equipment", brand: "", type: .kettle, usesSinceMaintenance: nil,
-                             totalUses: nil, lastMaintenance: lastMaintenance)
-        }
         let now = try date(day: 10, hour: 8)
 
-        #expect(item(lastMaintenance: try date(day: 4, hour: 9))
+        #expect(item(.kettle, lastMaintenance: try date(day: 4, hour: 9))
             .count(prefersTotal: prefersTotal, on: now, calendar: calendar) == .daysSinceMaintenance(6))
-        #expect(item(lastMaintenance: nil).count(prefersTotal: prefersTotal, on: now, calendar: calendar) == nil)
+        #expect(item(.kettle).count(prefersTotal: prefersTotal, on: now, calendar: calendar) == nil)
     }
 
     @Test func `the last maintenance needs its year from the same day a year later`() throws {
-        let item = MachineCare.Item(name: "Equipment", brand: "", type: .kettle, usesSinceMaintenance: nil,
-                                    totalUses: nil, lastMaintenance: try date(day: 4, hour: 22))
+        let item = item(.kettle, lastMaintenance: try date(day: 4, hour: 22))
         let yearLater = try #require(calendar.date(byAdding: .year, value: 1, to: try date(day: 4, hour: 0)))
 
         #expect(!item.lastMaintenanceNeedsYear(on: yearLater.addingTimeInterval(-1), calendar: calendar))
@@ -126,11 +125,8 @@ struct MachineCareTests {
 
     // Without the store, which could return the equipment in the right order by chance.
     @Test func `the equipment is sorted by type, name and brand`() {
-        func item(_ name: String, _ brand: String, _ type: EquipmentType) -> MachineCare.Item {
-            MachineCare.Item(name: name, brand: brand, type: type, usesSinceMaintenance: nil, totalUses: nil, lastMaintenance: nil)
-        }
-        let sorted = [item("Z", "", .machine), item("A", "Third", .grinder), item("B", "First", .grinder),
-                      item("B", "Second", .grinder), item("A", "", .kettle), item("A", "", .milkFrother)]
+        let sorted = [item(.machine, "Z"), item(.grinder, "A", brand: "Third"), item(.grinder, "B", brand: "First"),
+                      item(.grinder, "B", brand: "Second"), item(.kettle, "A"), item(.milkFrother, "A")]
 
         #expect(MachineCare(items: sorted.reversed()).items == sorted)
     }
@@ -146,10 +142,8 @@ struct MachineCareTests {
     }
 
     @Test func `of equipment with the same name, only the one that can be found is a choice`() {
-        func item(_ name: String, _ brand: String) -> MachineCare.Item {
-            MachineCare.Item(name: name, brand: brand, type: .grinder, usesSinceMaintenance: nil, totalUses: nil, lastMaintenance: nil)
-        }
-        let machineCare = MachineCare(items: [item("Same", "B"), item("Same", "A"), item("Other", "C")])
+        let machineCare = MachineCare(items: [item(.grinder, "Same", brand: "B"), item(.grinder, "Same", brand: "A"),
+                                              item(.grinder, "Other", brand: "C")])
 
         #expect(machineCare.choices.map(\.brand) == ["C", "A"])
         #expect(machineCare.choices.map { machineCare.item(named: $0.name) } == machineCare.choices)
