@@ -55,6 +55,7 @@ struct CoffeeFactsProvider: AppIntentTimelineProvider {
 
     func timeline(for configuration: CoffeeFactsConfiguration, in context: Context) async -> Timeline<CoffeeFactsEntry> {
         let now = Date.now
+        // Each day has its own fact, and the time spans move with it.
         let dates = [now] + Calendar.current.midnights(after: now, count: Self.daysAhead)
         guard let entries = entries(for: dates, style: configuration.style) else {
             return Timeline(entries: [CoffeeFactsEntry(date: now, content: .appNeeded)], policy: .retry(after: now))
@@ -75,32 +76,38 @@ struct CoffeeFactsProvider: AppIntentTimelineProvider {
 
 
 struct CoffeeFactsWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+
     let entry: CoffeeFactsEntry
 
     var body: some View {
         Group {
             switch entry.content {
-            case .fact(let fact, .sentence): FactSentence(fact: fact).modifier(FactContainer(fact: fact))
-            case .fact(let fact, .value): FactValue(fact: fact).modifier(FactContainer(fact: fact))
+            case .fact(let fact, let style): FactDetails(fact: fact, style: style)
             case .tooFewBrews: WidgetMessage("Log a few more brews to see facts about them here.")
             case .appNeeded: WidgetMessage("Open Coffee Journey to see facts about your coffee here.")
             }
         }
         // Beyond this, the text would no longer fit.
-        .dynamicTypeSize(...(.xLarge))
+        .dynamicTypeSize(...(family == .systemSmall ? .xLarge : .xxxLarge))
     }
 }
 
-/// What both styles have in common.
-private struct FactContainer: ViewModifier {
+private struct FactDetails: View {
     let fact: CoffeeFact
+    let style: FactStyle
 
-    func body(content: Content) -> some View {
-        content
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(fact.sentence { $0 })
-            .widgetURL(AppLink.stats.url)
+    var body: some View {
+        Group {
+            switch style {
+            case .sentence: FactSentence(fact: fact)
+            case .value: FactValue(fact: fact)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(fact.spokenSentence)
+        .widgetURL(AppLink.stats.url)
     }
 }
 
@@ -117,7 +124,7 @@ private struct FactSentence: View {
                 .font(.caption.weight(.medium))
                 .foregroundStyle(.widgetLabel)
             Spacer(minLength: 6)
-            fact.sentence { $0.foregroundStyle(Color(.accent)).fontWeight(.bold) }
+            fact.sentence(Text(fact.value).foregroundStyle(Color(.accent)).fontWeight(.bold))
                 .font(.system(family == .systemSmall ? .body : .title2, design: .serif, weight: .medium))
                 .minimumScaleFactor(0.7)
             Spacer(minLength: 0)
@@ -170,18 +177,27 @@ private struct FactValue: View {
 // MARK: - Words
 
 private extension CoffeeFact {
-    /// The time spans are worded like this because those of the Stats tab end today. They aren't calendar months or years.
-    func sentence(highlight: (Text) -> Text) -> Text {
-        let value = highlight(Text(value))
-        return switch self {
+    /// Says "last month" instead of "this month", because the time spans of the Stats tab end today and
+    /// aren't calendar months or years.
+    func sentence(_ value: Text) -> Text {
+        switch self {
         case .brews: Text("You brewed \(value) coffees in the last month.")
         case .favoriteCoffee: Text("Your top coffee of the last month is \(value).")
-        case .peakHour: Text("Your coffee o’clock is around \(value).")
+        case .peakHour: Text("In the last month, your coffee o’clock was around \(value).")
         case .differentCoffees: Text("You brewed \(value) different coffees in the last 12 months.")
         case .beansUsed: Text("You ground \(value) of beans in the last 12 months.")
         case .favoriteRoaster: Text("Your top roaster of the last 12 months is \(value).")
-        case .busiestDay(_, let brewCount): Text("Your busiest day was \(value) with \(brewCount) brews.")
+        case .busiestDay(_, let brewCount): Text("Your busiest day of the last 12 months was \(value) with \(brewCount) brews.")
         case .allBrews: Text("You have brewed \(value) coffees so far.")
+        }
+    }
+
+    /// Includes the number of brews, which only one of the styles shows for a name.
+    var spokenSentence: Text {
+        let sentence = sentence(Text(spokenValue))
+        return switch self {
+        case .favoriteCoffee(_, let brewCount), .favoriteRoaster(_, let brewCount): Text("\(sentence) \(brewCount) brews.")
+        default: sentence
         }
     }
 
@@ -204,7 +220,7 @@ private extension CoffeeFact {
         case .peakHour: "most brews in the last month"
         case .differentCoffees, .beansUsed: "in the last 12 months"
         case .favoriteRoaster(_, let brewCount): "\(brewCount) brews in the last 12 months"
-        case .busiestDay(_, let brewCount): "\(brewCount) brews in one day"
+        case .busiestDay(_, let brewCount): "\(brewCount) brews, the most in the last 12 months"
         case .allBrews: "so far"
         }
     }
@@ -232,11 +248,19 @@ private extension CoffeeFact {
     var value: String {
         switch self {
         case .brews(let count), .differentCoffees(let count), .allBrews(let count): StatsFormat.count(count)
-        case .favoriteCoffee(let name, _): name
-        case .favoriteRoaster(let roaster, _): roaster
+        case .favoriteCoffee(let name, _), .favoriteRoaster(let name, _): name
         case .peakHour(let hour): ClockHour.text(hour).unbroken
         case .beansUsed(let grams): StatsFormat.mass(grams: grams).unbroken
         case .busiestDay(let day, _): day.formatted(.dateTime.day().month(.abbreviated)).unbroken
+        }
+    }
+
+    /// Without abbreviations.
+    var spokenValue: String {
+        switch self {
+        case .beansUsed(let grams): StatsFormat.mass(grams: grams, width: .wide)
+        case .busiestDay(let day, _): day.formatted(.dateTime.day().month(.wide))
+        default: value
         }
     }
 }
