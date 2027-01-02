@@ -84,10 +84,10 @@ No step changes the schema, and the widget only reads the store ([ADR 0012](../d
 - [x] Open the tab in `AppLinkOpener`, with the same rules as for a page: nothing happens while a sheet or an alert is open, or while a coffee is being edited.
 - [x] Add tests, and prove for each that it can fail:
   - the link survives being written and read
-  - the Stats tab opens, and keeps the selected time span
+  - the Stats tab opens, and the pages of the other tabs stay
   - an open sheet, an open alert and an open edit screen stay as they are
 
-**Verify:** all tests pass. Open the link in a simulator, in a copy of the app with a registered URL scheme, with the app closed and in the background.
+**Verify:** all tests pass. Open the link in a simulator, in a copy of the app with a registered URL scheme, with the app closed and in the background. The tab keeps the selected time span.
 
 **Outcome:** the app can be told from outside to open the stats.
 
