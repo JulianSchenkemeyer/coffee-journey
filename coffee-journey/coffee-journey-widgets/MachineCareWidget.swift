@@ -24,7 +24,7 @@ struct MachineCareWidget: Widget {
 
 nonisolated struct MachineCareEntry: TimelineEntry {
     enum Content {
-        case equipment(MachineCare.Item)
+        case equipment(MachineCare.Item, prefersTotal: Bool)
         case noEquipment
         /// The chosen equipment was deleted or renamed.
         case notFound
@@ -34,10 +34,9 @@ nonisolated struct MachineCareEntry: TimelineEntry {
 
     let date: Date
     let content: Content
-    var prefersTotal = false
 
     static var sample: MachineCareEntry {
-        MachineCareEntry(date: .now, content: .equipment(.grinder))
+        MachineCareEntry(date: .now, content: .equipment(.grinder, prefersTotal: false))
     }
 }
 
@@ -52,7 +51,7 @@ struct MachineCareProvider: AppIntentTimelineProvider {
         if context.isPreview {
             guard case .equipment = content else { return .sample }
         }
-        return MachineCareEntry(date: .now, content: content, prefersTotal: configuration.number == .totalUses)
+        return MachineCareEntry(date: .now, content: content)
     }
 
     func timeline(for configuration: MachineCareConfiguration, in context: Context) async -> Timeline<MachineCareEntry> {
@@ -62,9 +61,7 @@ struct MachineCareProvider: AppIntentTimelineProvider {
         case .equipment:
             // The days since the maintenance change without a save that would reload the widget.
             let dates = [now] + Calendar.current.midnights(after: now, count: Self.daysAhead)
-            let prefersTotal = configuration.number == .totalUses
-            return Timeline(entries: dates.map { MachineCareEntry(date: $0, content: content, prefersTotal: prefersTotal) },
-                            policy: .atEnd)
+            return Timeline(entries: dates.map { MachineCareEntry(date: $0, content: content) }, policy: .atEnd)
         case .noEquipment, .notFound:
             return Timeline(entries: [MachineCareEntry(date: now, content: content)], policy: .never)
         case .appNeeded:
@@ -74,9 +71,11 @@ struct MachineCareProvider: AppIntentTimelineProvider {
 
     private func content(for configuration: MachineCareConfiguration) -> MachineCareEntry.Content {
         guard let machineCare = WidgetStore.read(MachineCare.init(in:)) else { return .appNeeded }
-        guard let suggestion = machineCare.suggestion else { return .noEquipment }
-        guard let chosen = configuration.equipment else { return .equipment(suggestion) }
-        return machineCare.item(named: chosen.id).map { .equipment($0) } ?? .notFound
+        return switch machineCare.selection(named: configuration.equipment?.id) {
+        case .equipment(let item): .equipment(item, prefersTotal: configuration.number == .totalUses)
+        case .notFound: .notFound
+        case .noEquipment: .noEquipment
+        }
     }
 }
 
@@ -87,8 +86,8 @@ struct MachineCareWidgetView: View {
     var body: some View {
         Group {
             switch entry.content {
-            case .equipment(let item):
-                EquipmentCare(item: item, count: item.count(prefersTotal: entry.prefersTotal, on: entry.date), date: entry.date)
+            case .equipment(let item, let prefersTotal):
+                EquipmentCare(item: item, count: item.count(prefersTotal: prefersTotal, on: entry.date), date: entry.date)
             case .noEquipment: WidgetMessage("Add your equipment in the app to see it here.")
             case .notFound: WidgetMessage("Equipment not found. Touch and hold to edit this widget.")
             case .appNeeded: WidgetMessage("Open Coffee Journey to see your equipment here.")
@@ -199,7 +198,7 @@ private extension MachineCare.Item {
 private extension MachineCareEntry {
     nonisolated static func equipment(_ item: MachineCare.Item, prefersTotal: Bool = false, daysFromNow days: Int = 0) -> MachineCareEntry {
         MachineCareEntry(date: Calendar.current.date(byAdding: .day, value: days, to: .now) ?? .now,
-                         content: .equipment(item), prefersTotal: prefersTotal)
+                         content: .equipment(item, prefersTotal: prefersTotal))
     }
 }
 
