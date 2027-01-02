@@ -134,7 +134,8 @@ private struct EquipmentCare: View {
         text
             .font(.caption)
             .foregroundStyle(.widgetLabel)
-            .minimumScaleFactor(0.8)
+            // Otherwise large text would cut off what the number counts on most iPhones.
+            .minimumScaleFactor(0.65)
     }
 
     private var accessibilityLabel: Text {
