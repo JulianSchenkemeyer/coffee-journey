@@ -193,6 +193,7 @@ To change a stored property:
 
 `ContentView` hosts the Coffee, Equipment and Stats tabs. Shared state objects are passed through the environment ([ADR 0006](decisions/0006-present-screens-through-coordinators-and-routers.md)):
 
+- **`TabCoordinator`:** holds the selected tab and the routers, so that code outside of a tab can open one of its pages.
 - **`Router`:** each tab that pushes pages has its own. The Stats tab only displays numbers, so it has none. The tab is a `NavigationSplitView`: `selection` is the item picked on the shelf, and `path` holds the pages pushed on top of it. `RouterView` maps each `Route` to its screen.
 - **`SheetCoordinator`:** holds the one active sheet for the whole app. `SheetCoordinatorView` maps each `ActiveSheet` to its screen.
 - **`AlertCoordinator`:** views catch errors and pass them to `show(_:)`. Errors that conform to `PresentableError` supply their own title and message. Each sheet has its own coordinator, so an alert appears above the sheet that caused it.

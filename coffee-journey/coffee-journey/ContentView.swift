@@ -8,25 +8,23 @@
 import SwiftUI
 
 struct ContentView: View {
-    // Each tab gets its own independent router instance, scoped via .environment below.
-    // This ensures navigation state is isolated per tab.
-    @State private var coffeeRouter = Router()
-    @State private var equipmentRouter = Router()
+    @State private var tabCoordinator = TabCoordinator()
 
     var body: some View {
+        @Bindable var tabCoordinator = tabCoordinator
+
         AlertCoordinatorView {
             SheetCoordinatorView {
-                TabView {
-                    Tab("Coffee", systemImage: CJSymbol.Navigation.coffee) {
+                TabView(selection: $tabCoordinator.selectedTab) {
+                    Tab("Coffee", systemImage: CJSymbol.Navigation.coffee, value: .coffee) {
                         CoffeeShelfView()
-                            .environment(\.router, coffeeRouter)
+                            .environment(\.router, tabCoordinator.coffeeRouter)
                     }
-                    Tab("Equipment", systemImage: CJSymbol.Navigation.equipment) {
+                    Tab("Equipment", systemImage: CJSymbol.Navigation.equipment, value: .equipment) {
                         EquipmentShelfView()
-                            .environment(\.router, equipmentRouter)
+                            .environment(\.router, tabCoordinator.equipmentRouter)
                     }
-                    // Display-only, so it needs no router of its own.
-                    Tab("Stats", systemImage: CJSymbol.Navigation.stats) {
+                    Tab("Stats", systemImage: CJSymbol.Navigation.stats, value: .stats) {
                         StatsView()
                     }
                 }
