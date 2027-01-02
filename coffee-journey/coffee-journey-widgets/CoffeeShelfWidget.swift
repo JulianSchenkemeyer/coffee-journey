@@ -161,7 +161,7 @@ private struct CoffeeRows: View {
             MoreCoffees(count: items.count - shown.count)
         }
         // Reaches into the margins, so that three rows are easy to hit on small iPhones too.
-        .padding(.vertical, -6)
+        .padding(.vertical, -8)
     }
 
     // A coffee that is alone has room for more.
