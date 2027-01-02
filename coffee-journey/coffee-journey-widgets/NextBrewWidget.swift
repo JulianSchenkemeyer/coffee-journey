@@ -156,7 +156,7 @@ private struct NextBrewDetails: View {
     }
 
     private func name(_ style: Font.TextStyle, lines: Int) -> some View {
-        WidgetCoffeeName(name: nextBrew.coffeeName, style: style, lines: lines)
+        WidgetName(name: nextBrew.coffeeName, style: style, lines: lines)
     }
 
     private var noRecipe: some View {

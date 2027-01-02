@@ -24,7 +24,7 @@ extension Font {
 }
 
 
-struct WidgetCoffeeName: View {
+struct WidgetName: View {
     let name: String
     let style: Font.TextStyle
     let lines: Int
