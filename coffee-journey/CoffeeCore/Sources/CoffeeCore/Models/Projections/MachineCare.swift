@@ -100,12 +100,13 @@ public nonisolated struct MachineCare: Equatable, Sendable {
 
     /// What to show until something is chosen: the grinder used most, because its dirt can't be seen.
     /// Without one, the machine used most or the first equipment of the list. `nil` without equipment.
+    /// Only from the choices, so that the link of the widget opens the same equipment.
     public var suggestion: Item? {
-        mostUsed(.grinder) ?? mostUsed(.machine) ?? items.first
+        mostUsed(.grinder) ?? mostUsed(.machine) ?? choices.first
     }
 
     private func mostUsed(_ type: EquipmentType) -> Item? {
-        items.filter { $0.type == type }.max { ($0.totalUses ?? 0) < ($1.totalUses ?? 0) }
+        choices.filter { $0.type == type }.max { ($0.totalUses ?? 0) < ($1.totalUses ?? 0) }
     }
 }
 

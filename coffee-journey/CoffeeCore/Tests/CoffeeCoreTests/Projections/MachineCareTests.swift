@@ -169,6 +169,17 @@ struct MachineCareTests {
         #expect(try machineCare().suggestion?.name == "B")
     }
 
+    // Otherwise the widget would show one and its link would open the other.
+    @Test func `only equipment that can be found by its name is suggested`() {
+        let sameType = MachineCare(items: [item(.grinder, "Same", brand: "A", totalUses: 10),
+                                           item(.grinder, "Same", brand: "B", totalUses: 300)])
+        let otherType = MachineCare(items: [item(.machine, "Same", totalUses: 10), item(.grinder, "Same", totalUses: 300),
+                                            item(.grinder, "Other", totalUses: 5)])
+
+        #expect(sameType.suggestion?.brand == "A")
+        #expect(otherType.suggestion?.name == "Other")
+    }
+
     @Test func `without a grinder, the machine used most is suggested`() throws {
         insert("A", .machine, totalUses: 10)
         insert("B", .machine, totalUses: 300)
