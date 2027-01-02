@@ -6,7 +6,7 @@ The steps are ordered so that the app builds and works after each one. Use atomi
 
 **Not in this plan:**
 
-- **Choosing a fact:** the widget has no settings. The surprise is the point.
+- **Choosing a fact:** the only setting is the style. The surprise is the point.
 - **New statistics:** every fact comes from numbers that the Stats tab already calculates.
 - **Advice or goals:** the facts don't rate how much or how well you brew.
 
@@ -53,8 +53,10 @@ No step changes the schema, and the widget only reads the store ([ADR 0012](../d
     - The number of different coffees needs at least 2.
 - [x] **Where does a tap lead?**
   - **Decision:** to the Stats tab, without changing the time span that is selected there.
-- [ ] **Which sizes and layout?** Decide with the prototypes in step 3.
-  - **Suggestion:** small and medium. Some facts have a long name in them, but one fact doesn't fill the large size.
+- [x] **Which sizes and layout?** Decided with the prototypes in step 3.
+  - **Decision:** two styles to choose from in the settings of the widget. **Sentence** tells the fact in words and highlights the value. It is the default, because it reads most like a fun fact. **Large value** shows the value with a title and the time span.
+  - Both come in small and medium. Some facts have a long name in them, but one fact doesn't fill the large size.
+  - The alternative was a coffee-colored card with a large symbol. It didn't match the other widgets.
 
 **Outcome:** the questions have an answer.
 
@@ -91,14 +93,15 @@ No step changes the schema, and the widget only reads the store ([ADR 0012](../d
 
 ## Step 3: Build the widget
 
-- [ ] Build a prototype of the layout with sample data: a number, a long coffee name, a time and a date. Look at it in small and medium, and decide together before finishing the widget.
-  - All facts need to fit one layout, so that the widget doesn't look like a different one every day.
+- [x] Build a prototype of the layout with sample data: a number, a long coffee name, a time and a date. Look at it in small and medium, and decide together before finishing the widget.
+  - All facts need to fit one layout for each style, so that the widget doesn't look like a different one every day.
   - It should be fun to look at, and clear what the value means and which time it covers.
-- [ ] Add `CoffeeFactsWidget` with the kind `coffee-facts`, in the chosen sizes.
-- [ ] Prepare the timeline for the next 7 days with an entry at each midnight, as in Coffee Shelf. Each entry has the fact and the value of its day.
-- [ ] Link the widget to the stats.
-- [ ] Format numbers and weights like the Stats tab. Share `StatsFormat` with the widget target for this.
-- [ ] Show the content for each state:
+- [x] Add `CoffeeFactsWidget` with the kind `coffee-facts`, in the chosen sizes.
+- [x] Prepare the timeline for the next 7 days with an entry at each midnight, as in Coffee Shelf. Each entry has the fact and the value of its day.
+- [x] Add the configuration: an intent with one parameter for the style. Its names must not change later, because widgets on the Home Screen store them.
+- [x] Link the widget to the stats.
+- [x] Format numbers and weights like the Stats tab. Share `StatsFormat` and the format for hours with the widget target for this.
+- [x] Show the content for each state:
 
   | State | Content |
   | --- | --- |
@@ -106,10 +109,10 @@ No step changes the schema, and the widget only reads the store ([ADR 0012](../d
   | No brews, or too few for any fact | A hint to log some |
   | Store can't be read | The request to open the app |
 
-- [ ] Show a real fact in the widget gallery, or a sample if there is none.
-- [ ] Give the widget one label for VoiceOver that reads like a sentence.
-- [ ] Add previews for every fact, every state and a long name. Render each one and look at it, also in dark mode, tinted and with large text.
-- [ ] Measure the time and memory for reading all brews and preparing a week. A widget has much less memory than the app.
+- [x] Show a real fact in the widget gallery, or a sample if there is none.
+- [x] Give the widget one label for VoiceOver that reads like a sentence.
+- [x] Add previews for every fact, every state and a long name. Render each one and look at it, also in dark mode, tinted and with large text.
+- [x] Measure the time and memory for reading all brews and preparing a week. A widget has much less memory than the app.
 
 **Verify:** in a simulator with sample data:
 
@@ -124,8 +127,8 @@ No step changes the schema, and the widget only reads the store ([ADR 0012](../d
 
 ## Step 4: Update the docs
 
-- [ ] `architecture.md`: add the widget to the description of the timelines.
-- [ ] `widgets.md`: note that Coffee Facts is built, and correct what was decided differently.
+- [x] `architecture.md`: add the widget to the description of the timelines.
+- [x] `widgets.md`: note that Coffee Facts is built, and correct what was decided differently.
 
 **Outcome:** the docs match the app.
 

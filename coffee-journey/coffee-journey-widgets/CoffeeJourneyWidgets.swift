@@ -13,5 +13,6 @@ struct CoffeeJourneyWidgets: WidgetBundle {
         NextBrewWidget()
         CoffeeShelfWidget()
         MachineCareWidget()
+        CoffeeFactsWidget()
     }
 }
