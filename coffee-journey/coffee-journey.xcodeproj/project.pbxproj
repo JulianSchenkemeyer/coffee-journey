@@ -71,6 +71,7 @@
 				Constants/CJSymbol.swift,
 				"Views/Components/BeanFreshness+Style.swift",
 				Views/Components/CoffeeBagIndicator.swift,
+				"Views/Components/EquipmentType+Symbol.swift",
 				"Views/Components/RoastCategory+Color.swift",
 			);
 			target = 24FF9D4B30E80F9C0030A9FC /* coffee-journey-widgetsExtension */;
