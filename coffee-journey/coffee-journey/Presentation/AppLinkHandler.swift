@@ -31,12 +31,17 @@ struct AppLinkOpener {
         case .equipment(let name):
             guard let equipment = try MachineCare.equipment(named: name, in: context) else { return }
             openPage(.equipmentDetails(equipment), with: tabCoordinator.equipmentRouter, on: .equipment)
+        case .stats:
+            guard canLeavePage else { return }
+            tabCoordinator.selectedTab = .stats
         }
     }
 
+    /// An alert would stay open and seem to belong to the new page. Only coffees are edited on a page.
+    private var canLeavePage: Bool { !isAlertOpen && !tabCoordinator.coffeeRouter.isEditing }
+
     private func openPage(_ page: Router.Route, with router: Router, on tab: TabCoordinator.AppTab) {
-        // The alert would stay open and seem to belong to the new page. Only coffees are edited on a page.
-        guard !isAlertOpen, !tabCoordinator.coffeeRouter.isEditing else { return }
+        guard canLeavePage else { return }
         router.path = []
         router.selection = page
         tabCoordinator.selectedTab = tab

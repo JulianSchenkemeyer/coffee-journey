@@ -65,6 +65,10 @@ enum CJSymbol {
         static let averageDose = "scalemass"
         static let thumbsUp = "hand.thumbsup.fill"
         static let ratio = "divide"
+        static let favorite = "heart.fill"
+        static let peakHour = "clock.fill"
+        static let differentCoffees = "square.grid.2x2.fill"
+        static let busiestDay = "calendar"
     }
 
     enum Equipment {

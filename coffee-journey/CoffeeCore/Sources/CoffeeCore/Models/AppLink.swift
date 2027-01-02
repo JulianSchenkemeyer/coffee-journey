@@ -15,6 +15,8 @@ public nonisolated enum AppLink: Equatable, Sendable {
     case coffee(roaster: String, name: String)
     /// The page of a piece of equipment. Names may not be unique, see `MachineCare.equipment(named:in:)`.
     case equipment(name: String)
+    /// The Stats tab, with the time span that was selected there last.
+    case stats
 
     private static let scheme = "coffee-journey"
 
@@ -30,6 +32,8 @@ public nonisolated enum AppLink: Equatable, Sendable {
         case .equipment(let name):
             components.host = "equipment"
             components.queryItems = [URLQueryItem(name: "name", value: name)]
+        case .stats:
+            components.host = "stats"
         }
         return components.url!
     }
@@ -50,6 +54,8 @@ public nonisolated enum AppLink: Equatable, Sendable {
         case "equipment":
             guard let name = value("name") else { return nil }
             self = .equipment(name: name)
+        case "stats":
+            self = .stats
         default:
             return nil
         }

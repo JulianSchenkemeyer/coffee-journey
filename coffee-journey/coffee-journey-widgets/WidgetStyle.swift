@@ -28,12 +28,13 @@ struct WidgetName: View {
     let name: String
     let style: Font.TextStyle
     let lines: Int
+    var minimumScale = 0.85
 
     var body: some View {
         Text(name)
             .font(.system(style, design: .serif, weight: .semibold))
             .lineLimit(lines)
-            .minimumScaleFactor(0.85)
+            .minimumScaleFactor(minimumScale)
     }
 }
 

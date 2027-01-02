@@ -1,6 +1,6 @@
 # Widgets, controls and Live Activities
 
-What Coffee Journey should offer outside the app, and why. This is a concept from an interview about one user's routine in January 2027. So far the Home Screen widgets of Next Brew, Coffee Shelf and Machine Care are built. This page doesn't cover the implementation.
+What Coffee Journey should offer outside the app, and why. This is a concept from an interview about one user's routine in January 2027. So far all Home Screen widgets are built: Next Brew, Coffee Shelf, Machine Care and Coffee Facts. This page doesn't cover the implementation.
 
 ## The routine behind it
 
@@ -72,8 +72,12 @@ If the rating page is never reached, there is no reminder. The Live Activity on 
 
 **Purpose:** fun and curiosity. It doesn't lead to an action, which is why it has the lowest priority.
 
-- Shows one fact that changes, for example the brews this month, the most used coffee this month or the number of different beans this year.
-- Changes daily and opens the Stats tab on tap (assumptions, not discussed in detail).
+- Shows one random fact a day: the brews, the top coffee or the usual time of the last month, the different coffees, the beans used, the top roaster or the busiest day of the last 12 months, or all brews so far.
+- Every fact has the same chance, so the same one can come up several days in a row.
+- Leaves out facts with too little data to be interesting, such as a top coffee with two brews.
+- Uses the time spans of the Stats tab instead of calendar months and years. The numbers are the same in both places, and there is something to tell on the first days of a year.
+- A setting switches between a sentence, such as "You brewed 52 coffees in the last month", and a large value. It comes in small and medium.
+- Tap opens the Stats tab.
 
 ## Later
 

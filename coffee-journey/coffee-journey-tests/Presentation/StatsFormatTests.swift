@@ -29,6 +29,15 @@ struct StatsFormatTests {
         #expect(StatsFormat.mass(grams: 18.4, gramDigits: 0...1).contains(18.4.formatted()))
     }
 
+    @Test(arguments: [999.0, 1_540.0])
+    func `a spelled out mass doesn't use the symbol`(_ grams: Double) {
+        let symbol = grams < 1_000 ? "g" : "kg"
+        let words = { (text: String) in text.split { $0.isWhitespace }.map(String.init) }
+
+        #expect(words(StatsFormat.mass(grams: grams)).contains(symbol))
+        #expect(!words(StatsFormat.mass(grams: grams, width: .wide)).contains(symbol))
+    }
+
     @Test func countIsShortenedFromTenThousand() {
         #expect(StatsFormat.count(9_999) == 9_999.formatted())
         #expect(StatsFormat.count(12_000) == 12_000.formatted(.number.notation(.compactName)))
