@@ -122,12 +122,9 @@ extension EquipmentStatistics {
         public let typical: Int?
 
         fileprivate init(equipment: Equipment, brewDates: [Date], now: Date, calendar: Calendar) {
-            func days(from start: Date, to end: Date) -> Int {
-                calendar.dateComponents([.day], from: calendar.startOfDay(for: start), to: calendar.startOfDay(for: end)).day ?? 0
-            }
             func distance(from start: Date, to end: Date) -> Int {
                 // A brew at the time of a maintenance counts as after it, as in `DeleteBrew`.
-                equipment.countsUses ? brewDates.count { $0 >= start && $0 < end } : days(from: start, to: end)
+                equipment.countsUses ? brewDates.count { $0 >= start && $0 < end } : calendar.days(from: start, to: end)
             }
 
             let instances = (equipment.maintenanceTemplate?.instances ?? []).sorted { $0.completedAt > $1.completedAt }
@@ -142,7 +139,7 @@ extension EquipmentStatistics {
             }
             sinceLast = equipment.countsUses
                 ? equipment.usesSinceLastMaintenance ?? 0
-                : equipment.lastMaintenance.map { max(0, days(from: $0, to: now)) }
+                : equipment.lastMaintenance.map { max(0, calendar.days(from: $0, to: now)) }
             typical = Self.median(entries.compactMap(\.sincePrevious).filter { $0 > 0 })
         }
 

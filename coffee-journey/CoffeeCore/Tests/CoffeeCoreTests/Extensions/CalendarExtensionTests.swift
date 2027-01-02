@@ -40,6 +40,20 @@ struct CalendarExtensionTests {
         #expect(midnights == [try date(month: month, day: day + 1), try date(month: month, day: day + 2)])
     }
 
+    @Test func `days are counted by the calendar and not by hours`() throws {
+        let evening = try date(month: 5, day: 4, hour: 22)
+
+        #expect(calendar.days(from: evening, to: try date(month: 5, day: 4, hour: 1)) == 0)
+        #expect(calendar.days(from: evening, to: try date(month: 5, day: 5, hour: 1)) == 1)
+        #expect(calendar.days(from: evening, to: try date(month: 5, day: 3, hour: 23)) == -1)
+    }
+
+    // The days are 23 and 25 hours long.
+    @Test(arguments: [(3, 29), (10, 25)])
+    func `a day counts as one when the clocks change`(month: Int, day: Int) throws {
+        #expect(calendar.days(from: try date(month: month, day: day), to: try date(month: month, day: day + 1)) == 1)
+    }
+
     // In Egypt, April 24 starts at 1:00.
     @Test func `the day after one without a midnight starts at midnight`() throws {
         var calendar = calendar

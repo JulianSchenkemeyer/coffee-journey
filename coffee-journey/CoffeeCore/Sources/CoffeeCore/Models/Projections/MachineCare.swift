@@ -33,9 +33,7 @@ public nonisolated struct MachineCare: Equatable, Sendable {
 
         /// Calendar days, as on the page of the equipment. `nil` if it was never maintained.
         public func daysSinceMaintenance(on date: Date, calendar: Calendar = .current) -> Int? {
-            lastMaintenance.flatMap {
-                calendar.dateComponents([.day], from: calendar.startOfDay(for: $0), to: calendar.startOfDay(for: date)).day
-            }.map { max(0, $0) }
+            lastMaintenance.map { max(0, calendar.days(from: $0, to: date)) }
         }
 
         /// The number to show. Equipment whose uses aren't counted has its days, also if the total is preferred.
